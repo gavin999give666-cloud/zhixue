@@ -7,6 +7,7 @@
 
 import json
 
+from django.db import models
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
@@ -145,6 +146,13 @@ def recommend_study_buddies(request):
     try:
         dang_qian_yonghu = User.objects.get(id=user_id)
         potential_partners = User.objects.exclude(id=user_id)
+
+        # 已经搭过对、或者已经发过邀请的人不再推，避免同一个人的卡片反复出现
+        related_ids = StudyPartner.objects.filter(
+            models.Q(user_id=user_id) | models.Q(partner_id=user_id)
+        ).values_list('user_id', 'partner_id')
+        yijing_lianxi = {rid for pair in related_ids for rid in pair}
+        potential_partners = potential_partners.exclude(id__in=yijing_lianxi)
 
         partners_list = []
         for partner in potential_partners:
