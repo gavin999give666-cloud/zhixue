@@ -66,7 +66,7 @@ class Command(BaseCommand):
         for (nickname, sid, college, major, stt, sp, goal, dur, mbti, plan, status) in profile:
             u = User.objects.create(
                 nickname=nickname,
-                phone=f'13{80000000 + int(sid):08d}',
+                phone=f'138{int(sid):08d}',
                 password=hash_password('demo123456'),
                 student_id=sid,
                 real_name=nickname,
