@@ -100,8 +100,8 @@ class User(models.Model):
 
 
 class ChatMessage(models.Model):
-    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages', verbose_name='发送者')
-    receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages', verbose_name='接收者')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages', db_index=True, verbose_name='发送者')
+    receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages', db_index=True, verbose_name='接收者')
     content = models.TextField(verbose_name='消息内容')
     is_read = models.BooleanField(default=False, verbose_name='是否已读')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
@@ -117,7 +117,7 @@ class ChatMessage(models.Model):
 
 
 class Task(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='用户')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, db_index=True, verbose_name='用户')
     name = models.CharField(max_length=100, verbose_name='任务名称')
     is_completed = models.BooleanField(default=False, verbose_name='是否完成')
     repeat_type = models.CharField(max_length=10, choices=[('daily', '每日'), ('once', '单次')], default='once', verbose_name='重复类型')
@@ -135,8 +135,8 @@ class Task(models.Model):
 
 
 class StudyPartner(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_partner_requests', verbose_name='发起用户')
-    partner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_partner_requests', verbose_name='目标用户')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_partner_requests', db_index=True, verbose_name='发起用户')
+    partner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_partner_requests', db_index=True, verbose_name='目标用户')
     match_rate = models.IntegerField(default=0, verbose_name='匹配度')
     status = models.CharField(max_length=10, choices=[('pending', '待处理'), ('accepted', '已接受'), ('rejected', '已拒绝')], default='pending', verbose_name='状态')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
@@ -188,8 +188,8 @@ class Topic(models.Model):
 
 
 class TopicComment(models.Model):
-    topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name='comments', verbose_name='话题')
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='topic_comments', verbose_name='用户')
+    topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name='comments', db_index=True, verbose_name='话题')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='topic_comments', db_index=True, verbose_name='用户')
     content = models.TextField(verbose_name='评论内容')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
 
@@ -236,8 +236,8 @@ class GroupMember(models.Model):
         ('rejected', '已拒绝'),
     ]
 
-    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='members', verbose_name='小组')
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='group_memberships', verbose_name='用户')
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='members', db_index=True, verbose_name='小组')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='group_memberships', db_index=True, verbose_name='用户')
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='member', verbose_name='角色')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='accepted', verbose_name='状态')
     joined_at = models.DateTimeField(auto_now_add=True, verbose_name='加入时间')
@@ -253,8 +253,8 @@ class GroupMember(models.Model):
 
 
 class GroupMessage(models.Model):
-    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='messages', verbose_name='小组')
-    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='group_messages', verbose_name='发送者')
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='messages', db_index=True, verbose_name='小组')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='group_messages', db_index=True, verbose_name='发送者')
     content = models.TextField(verbose_name='消息内容')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
 
@@ -269,7 +269,7 @@ class GroupMessage(models.Model):
 
 
 class UploadedFile(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='上传用户')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, db_index=True, verbose_name='上传用户')
     file = models.FileField(upload_to='uploads/%Y/%m/%d/', verbose_name='文件')
     filename = models.CharField(max_length=255, verbose_name='原始文件名')
     file_size = models.IntegerField(verbose_name='文件大小(字节)')
@@ -300,7 +300,7 @@ class Notification(models.Model):
         ('interaction', '互动通知'),
     )
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications', verbose_name='接收用户')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications', db_index=True, verbose_name='接收用户')
     category = models.CharField(max_length=20, choices=CATEGORY, verbose_name='通知类型')
     title = models.CharField(max_length=255, verbose_name='标题')
     content = models.TextField(verbose_name='内容')
