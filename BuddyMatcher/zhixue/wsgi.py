@@ -1,0 +1,9 @@
+"""挚学平台 WSGI 入口，供部署服务器加载。"""
+
+import os
+
+from django.core.wsgi import get_wsgi_application
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'zhixue.settings')
+
+application = get_wsgi_application()
