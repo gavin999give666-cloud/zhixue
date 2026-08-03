@@ -36,7 +36,7 @@ Zhixue/
 │   ├── urls.py           # 根路由
 │   └── wsgi.py / asgi.py # 部署入口
 ├── xueban/               # 学伴应用
-│   ├── models.py         # 12 个数据模型
+│   ├── models.py         # 13 个数据模型
 │   ├── admin.py          # 管理后台
 │   ├── urls.py           # 应用路由（页面 + 接口）
 │   ├── library_score.py  # 图书馆行为数据评分算法
