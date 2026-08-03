@@ -19,8 +19,8 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
-# 通义千问 API Key。本地开发直接写默认值，线上用环境变量覆盖
-QIANWEN_API_KEY = os.environ.get('QIANWEN_API_KEY', 'sk-2c4ac86c9f2445bd82270da0f3ee932a')
+# 通义千问 API Key。仓库只保留占位符，使用前请通过环境变量注入或填入真实密钥
+QIANWEN_API_KEY = os.environ.get('QIANWEN_API_KEY', 'sk-请填入你的通义千问密钥')
 QIANWEN_BASE_URL = os.environ.get('QIANWEN_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1')
 QIANWEN_MODEL = os.environ.get('QIANWEN_MODEL', 'qwen-plus')
 

@@ -20,3 +20,11 @@ BuddyMatcher/*.csv
 BuddyMatcher/library_data/
 BuddyMatcher/myapp/config/
 BuddyMatcher/myapp/sql/
+
+# 软著申请材料不入库（公开仓库只推代码）
+软著修改总体规划.md
+软著雷同问题诊断报告.md
+BuddyMatcher/软著申请指南.md
+挚学-*.md
+第一阶段修改报告.md
+第三阶段修改报告.md

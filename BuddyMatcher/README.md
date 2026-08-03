@@ -74,4 +74,4 @@ set QIANWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 set QIANWEN_MODEL=qwen-plus
 ```
 
-不设置环境变量时使用 settings.py 里的本地默认值（仅限开发调试）。
+仓库内仅保留占位符，使用前请在 settings.py 中填入真实密钥或设置环境变量。
