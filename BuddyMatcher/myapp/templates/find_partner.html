@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习室 - 觅友广场</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #fff9ef;
+        }
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF7A2E;
+        }
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        .nav-menu li a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+        .nav-menu li a.active {
+            color: #FF7A2E;
+        }
+        .nav-menu li a:hover {
+            color: #FF7A2E;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        .user-status {
+            font-size: 12px;
+            color: #10B981;
+            background-color: #ECFDF5;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .user-points {
+            font-size: 14px;
+            font-weight: 500;
+            color: #FF7A2E;
+            cursor: pointer;
+        }
+        .notification {
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: #FF7A2E;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .container {
+            display: flex;
+            margin-top: 60px;
+        }
+        .sidebar {
+            width: 220px;
+            background-color: white;
+            height: calc(100vh - 60px);
+            position: fixed;
+            left: 0;
+            padding: 20px;
+            box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+        }
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .sidebar-menu {
+            list-style: none;
+        }
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #666;
+            border-radius: 6px;
+        }
+        .sidebar-menu li a.active {
+            background-color: #FF7A2E;
+            color: white;
+        }
+        .sidebar-menu li a:hover {
+            background-color: #FFF3E6;
+            color: #FF7A2E;
+        }
+        .sidebar-menu li a.active:hover {
+            background-color: #FF7A2E;
+            color: white;
+        }
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+        .main-content {
+            margin-left: 220px;
+            padding: 20px;
+            flex: 1;
+        }
+        .section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .group-card {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .group-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .match-rate {
+            background-color: #FFF3E6;
+            color: #FF7A2E;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .group-info {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .apply-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .apply-btn:hover {
+            background-color: #e66a18;
+        }
+        .partner-card {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 15px;
+        }
+        .partner-avatar {
+            width: 60px;
+            height: 60px;
+            background-color: #FF7A2E;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+        }
+        .partner-info {
+            flex: 1;
+        }
+        .partner-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        .partner-detail {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .partner-tags {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .tag {
+            background-color: #E6F7FF;
+            color: #1890FF;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .partner-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .invite-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .invite-btn:hover {
+            background-color: #e66a18;
+        }
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+        }
+        .favorite-btn:hover {
+            color: #FFD700;
+        }
+        .hint-text {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 14px;
+        }
+        .hot-tag {
+            background-color: #FF4D4F;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .recruiting-tag {
+            background-color: #52C41A;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        /* 顶部切换按钮 */
+        .top-tabs {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        .tab-btn {
+            padding: 8px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            background-color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .tab-btn.active {
+            background-color: #FF7A2E;
+            color: white;
+            border-color: #FF7A2E;
+        }
+        /* 协作者小组部分 */
+        .collaboration-section {
+            margin-bottom: 30px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .section-subtitle {
+            font-size: 14px;
+            color: #999;
+            margin-top: 5px;
+        }
+        /* 小组卡片 */
+        .group-card {
+            background-color: white;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .group-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .group-info {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .apply-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        /* 小组推荐网格 */
+        .group-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .group-recommendation {
+            background-color: white;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .group-recommendation .group-name {
+            margin-bottom: 5px;
+        }
+        .group-recommendation .group-info {
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        /* 学习搭子部分 */
+        .partner-section {
+            margin-top: 30px;
+        }
+        .partner-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        .partner-card {
+            background-color: white;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 15px;
+        }
+        .partner-avatar {
+            width: 50px;
+            height: 50px;
+            background-color: #FF7A2E;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        .partner-info {
+            flex: 1;
+        }
+        .partner-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        .partner-detail {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .partner-tags {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            background-color: #E6F7FF;
+            color: #1890FF;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .partner-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .invite-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .invite-btn:hover {
+            background-color: #e66a18;
+        }
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+        }
+        .favorite-btn:hover {
+            color: #FFD700;
+        }
+        /* 帖子广场样式 */
+        #postSquare {
+            display: none;
+        }
+        #postSquare.active {
+            display: block;
+        }
+        #recommendation {
+            display: block;
+        }
+        #recommendation.hidden {
+            display: none;
+        }
+        .post-square-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .post-square-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .recruit-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .filter-btn {
+            background: none;
+            border: 1px solid #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .category-tab {
+            padding: 6px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            background-color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .category-tab.active {
+            background-color: #FF7A2E;
+            color: white;
+            border-color: #FF7A2E;
+        }
+        .my-recruitment {
+            margin-bottom: 20px;
+        }
+        .recruitment-item {
+            background-color: white;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .recruitment-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        .recruitment-info {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .recruitment-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+        .manage-btn {
+            background: none;
+            border: 1px solid #e0e0e0;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .post-card {
+            background-color: white;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .post-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .post-member-count {
+            font-size: 12px;
+            color: #999;
+        }
+        .post-info {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .post-tags {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .apply-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .post-footer {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #999;
+        }
+        .message-btn {
+            background: none;
+            border: 1px solid #e0e0e0;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        /* 发起招募弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .cancel-btn {
+            background-color: #f0f0f0;
+            color: #333;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .publish-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        /* 留言弹窗 */
+        .message-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .message-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .message-modal {
+            position: fixed;
+            bottom: -300px;
+            left: 0;
+            right: 0;
+            background-color: white;
+            border-radius: 12px 12px 0 0;
+            padding: 20px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+            transition: bottom 0.3s ease;
+        }
+        .message-modal-overlay.active .message-modal {
+            bottom: 0;
+        }
+        .message-modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .message-note {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+        .message-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 15px;
+        }
+        .message-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+        .confirm-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">觅知-智能学习伙伴匹配系统</div>
+            <ul class="nav-menu">
+                <li><a href="/">发现</a></li>
+                <li><a href="/dashboard/" class="active">学习室</a></li>
+                <li><a href="/resource-station/">资源驿站</a></li>
+                <li><a href="/growth-track/">成长轨迹</a></li>
+            </ul>
+            <div class="user-info" onclick="goToSettings()">
+                <span class="user-name" id="navUserName">王小二</span>
+                <span class="user-status" id="navUserStatus">期末冲刺中</span>
+                <span class="user-points" id="navUserPoints">🍊 20</span>
+                <div class="user-avatar" id="navUserAvatar">王</div>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-title">学习室</div>
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard/">Dashboard</a></li>
+                <li><a href="/study-partner/">学习搭子</a></li>
+                <li><a href="/find-partner/" class="active">觅友广场</a></li>
+                <li><a href="/my-group/">我的小组</a></li>
+            </ul>
+            <div class="sidebar-footer">觅知 LearnMate 2026</div>
+        </div>
+        <div class="main-content">
+            <div class="top-tabs">
+                <button class="tab-btn active" onclick="switchTab('recommendation')">推荐</button>
+                <button class="tab-btn" onclick="switchTab('postSquare')">帖子广场</button>
+            </div>
+            <div id="recommendation">
+                <div class="collaboration-section">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">协作小组</h2>
+                            <p class="section-subtitle">可能感兴趣的小组</p>
+                        </div>
+                    </div>
+                    <div class="group-card">
+                        <div class="group-header">
+                            <div class="group-name">Python Web进阶实战营</div>
+                            <div class="match-rate">匹配度 96%</div>
+                        </div>
+                        <div class="group-info">等你加入 · Django/React/AI框架，适合有一定基础想要扩大技术广度的同学</div>
+                        <button class="apply-btn" onclick="applyGroup(1)">申请加入</button>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">小组推荐</h2>
+                    </div>
+                    <div class="group-grid">
+                        <div class="group-recommendation">
+                            <div class="group-name">量子力学互助小组</div>
+                            <div class="group-info">难度系数：高 · 已匹配15人</div>
+                            <button class="apply-btn" onclick="applyGroup(2)">申请加入</button>
+                        </div>
+                        <div class="group-recommendation">
+                            <div class="group-name">开源前端项目小组</div>
+                            <div class="group-info">难度系数：中 · 已匹配12人</div>
+                            <button class="apply-btn" onclick="applyGroup(3)">申请加入</button>
+                        </div>
+                        <div class="group-recommendation">
+                            <div class="group-name">考研数学冲刺小组</div>
+                            <div class="group-info">难度系数：高 · 已匹配20人</div>
+                            <button class="apply-btn" onclick="applyGroup(4)">申请加入</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="partner-section">
+                    <div class="section-header">
+                        <h2 class="section-title">学习搭子</h2>
+                    </div>
+                    <div class="partner-grid">
+                        <div class="partner-card">
+                            <div class="partner-avatar">林</div>
+                            <div class="partner-info">
+                                <div class="partner-name">林清月</div>
+                                <div class="partner-detail">物理学专业 · 匹配度 98%</div>
+                                <div class="partner-tags">
+                                    <span class="tag">#深夜自习</span>
+                                    <span class="tag">#考研党</span>
+                                    <span class="tag">#学习作息近似</span>
+                                </div>
+                                <div class="partner-actions">
+                                    <button class="invite-btn">发起邀请</button>
+                                    <button class="favorite-btn">☆</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="partner-card">
+                            <div class="partner-avatar">李</div>
+                            <div class="partner-info">
+                                <div class="partner-name">李华</div>
+                                <div class="partner-detail">计算机学院软件工程 · 匹配度 92%</div>
+                                <div class="partner-tags">
+                                    <span class="tag">#后端开发</span>
+                                    <span class="tag">#极客</span>
+                                </div>
+                                <div class="partner-actions">
+                                    <button class="invite-btn">发起邀请</button>
+                                    <button class="favorite-btn">☆</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="postSquare">
+                <div class="post-square-header">
+                    <h2 class="post-square-title">帖子广场</h2>
+                    <button class="recruit-btn" onclick="openRecruitModal()">发起招募</button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" class="search-input" id="postSearchInput" placeholder="搜索技术、技能、比赛项目..." onkeyup="handleSearchKeyup(event)">
+                    <button class="filter-btn">⚙️</button>
+                </div>
+                <div class="category-tabs">
+                    <button class="category-tab active" data-type="all" onclick="filterPosts('all')">全部</button>
+                    <button class="category-tab" data-type="group" onclick="filterPosts('group')">学习小组</button>
+                    <button class="category-tab" data-type="partner" onclick="filterPosts('partner')">1对1搭子</button>
+                    <button class="category-tab" data-type="virtual" onclick="filterPosts('virtual')">虚拟小组</button>
+                </div>
+                <div class="my-recruitment">
+                    <h3>我发起的招募</h3>
+                    <div id="myRecruitmentList">
+                        <div class="recruitment-item">
+                            <div class="recruitment-title">2026 暑期数学冲刺班</div>
+                            <div class="recruitment-info">招募状态：正在招募 · 已进阶：数学分析</div>
+                            <div class="recruitment-actions">
+                                <button class="manage-btn">管理招募</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-list" id="postList">
+                    <div class="loading-state">加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="recruitModal">
+        <div class="modal">
+            <div class="modal-title">发起招募</div>
+            <form>
+                <div class="form-group">
+                    <label class="form-label">小组名称:</label>
+                    <input type="text" class="form-input" placeholder="请输入">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">小组ID (不可修改):</label>
+                    <input type="text" class="form-input" value="9578130" disabled>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">小组类型:</label>
+                    <select class="form-select">
+                        <option>专业课互补</option>
+                        <option>兴趣小组</option>
+                        <option>竞赛组队</option>
+                        <option>考研备考</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">小组人数限制:</label>
+                    <select class="form-select">
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                        <option>6</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">预计周期 (周) :</label>
+                    <select class="form-select">
+                        <option>1</option>
+                        <option>2</option>
+                        <option>4</option>
+                        <option>8</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">为您的小组创建标签:</label>
+                    <input type="text" class="form-input" placeholder="请输入">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">小组简介 (可选) :</label>
+                    <textarea class="form-textarea" placeholder="请输入"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" onclick="closeRecruitModal()">取消</button>
+                    <button type="button" class="publish-btn" onclick="publishRecruitment()">发布招募</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="message-modal-overlay" id="messageModal">
+        <div class="message-modal">
+            <div class="message-modal-title">留言</div>
+            <div class="message-note">在对方接受您的邀请前，您仅可向陌生人发送一条50字以内的留言</div>
+            <textarea class="message-textarea" placeholder="请输入"></textarea>
+            <div class="message-actions">
+                <button class="confirm-btn" onclick="sendMessage()">确认发送</button>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/api.js"></script>
+    <script>
+        // 切换标签
+        async function applyGroup(groupId) {
+            try {
+                const response = await fetch('/api/groups/apply/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    body: JSON.stringify({ group_id: groupId })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('申请已提交，请等待审核');
+                } else {
+                    alert(result.message || '申请失败');
+                }
+            } catch (error) {
+                console.error('申请失败:', error);
+                alert('申请失败，请重试');
+            }
+        }
+        function getCSRFToken() {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, 10) === 'csrftoken=') {
+                        cookieValue = decodeURIComponent(cookie.substring(10));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        let currentFilter = 'all';
+        let currentKeyword = '';
+        async function loadPosts() {
+            try {
+                let url = '/api/posts/?type=' + currentFilter;
+                if (currentKeyword) {
+                    url += '&keyword=' + encodeURIComponent(currentKeyword);
+                }
+                const response = await fetch(url);
+                const result = await response.json();
+                if (result.success) {
+                    renderPosts(result.posts);
+                } else {
+                    document.getElementById('postList').innerHTML = '<div class="empty-state">获取帖子失败</div>';
+                }
+            } catch (error) {
+                console.error('加载帖子失败:', error);
+                document.getElementById('postList').innerHTML = '<div class="empty-state">加载失败，请刷新页面</div>';
+            }
+        }
+        function renderPosts(posts) {
+            if (posts.length === 0) {
+                document.getElementById('postList').innerHTML = '<div class="empty-state">暂无相关招募</div>';
+                return;
+            }
+            let html = '';
+            posts.forEach(post => {
+                const isPartner = post.type === 'partner';
+                const actionText = isPartner ? '发起邀请' : '申请加入';
+                html += `
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="post-name">${post.name}</div>
+                            <div class="post-member-count">${post.member_count}/${post.max_members}人</div>
+                        </div>
+                        <div class="post-info">${post.description}</div>
+                        <div class="post-actions">
+                            <button class="apply-btn" onclick="handleApply(${post.id}, ${isPartner})">${actionText}</button>
+                            <div class="post-footer">
+                                <span>${isPartner ? '搭子' : '小组'}</span>
+                                <button class="message-btn" onclick="openMessageModal(${post.id})">留言</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('postList').innerHTML = html;
+        }
+        function filterPosts(type) {
+            currentFilter = type;
+            document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`.category-tab[data-type="${type}"]`).classList.add('active');
+            loadPosts();
+        }
+        function handleSearchKeyup(event) {
+            if (event.key === 'Enter') {
+                currentKeyword = document.getElementById('postSearchInput').value.trim();
+                loadPosts();
+            }
+        }
+        async function handleApply(postId, isPartner) {
+            try {
+                if (isPartner) {
+                    // 1对1搭子：发送搭子邀请
+                    const response = await fetch('/api/partners/connect/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCSRFToken()
+                        },
+                        body: JSON.stringify({ partner_id: postId })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('邀请已发送，请等待对方确认');
+                        loadPosts();
+                    } else {
+                        alert(result.message || '操作失败');
+                    }
+                } else {
+                    // 小组：申请加入
+                    const response = await fetch('/api/groups/apply/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCSRFToken()
+                        },
+                        body: JSON.stringify({ group_id: postId })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('申请已提交，请等待审核');
+                        loadPosts();
+                    } else {
+                        alert(result.message || '操作失败');
+                    }
+                }
+            } catch (error) {
+                console.error('操作失败:', error);
+                alert('操作失败，请重试');
+            }
+        }
+        function switchTab(tabId) {
+            document.getElementById('recommendation').classList.add('hidden');
+            document.getElementById('postSquare').classList.remove('active');
+            if (tabId === 'recommendation') {
+                document.getElementById('recommendation').classList.remove('hidden');
+            } else if (tabId === 'postSquare') {
+                document.getElementById('postSquare').classList.add('active');
+                loadPosts();
+            }
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+        // 打开发起招募弹窗
+        function openRecruitModal() {
+            document.getElementById('recruitModal').classList.add('active');
+        }
+        // 关闭发起招募弹窗
+        function closeRecruitModal() {
+            document.getElementById('recruitModal').classList.remove('active');
+        }
+        // 发布招募
+        async function publishRecruitment() {
+            // 获取表单数据
+            const groupName = document.querySelector('input[placeholder="请输入"]').value;
+            const groupType = document.querySelector('.form-select').value;
+            try {
+                // 这里可以添加发布招募的API调用
+                // 暂时使用模拟数据
+                alert('招募发布成功！');
+                closeRecruitModal();
+            } catch (error) {
+                console.error('发布招募失败:', error);
+                alert('发布招募失败，请重试');
+            }
+        }
+        // 打开留言弹窗
+        function openMessageModal() {
+            document.getElementById('messageModal').classList.add('active');
+        }
+        // 发送留言
+        async function sendMessage() {
+            const textarea = document.querySelector('.message-textarea');
+            const message = textarea.value.trim();
+            if (message) {
+                try {
+                    // 这里可以添加发送留言的API调用
+                    // 暂时使用模拟数据
+                    alert('留言发送成功！');
+                    document.getElementById('messageModal').classList.remove('active');
+                    textarea.value = '';
+                } catch (error) {
+                    console.error('发送留言失败:', error);
+                    alert('发送留言失败，请重试');
+                }
+            } else {
+                alert('请输入留言内容');
+            }
+        }
+        // 发起邀请
+        async function sendInvitation(partnerId) {
+            try {
+                const result = await API.partner.connect(partnerId);
+                if (result.success) {
+                    alert('邀请发送成功！');
+                } else {
+                    alert(result.message || '邀请发送失败');
+                }
+            } catch (error) {
+                console.error('发送邀请失败:', error);
+                alert('发送邀请失败，请重试');
+            }
+        }
+        // 从后端加载用户信息
+        async function loadUserInfo() {
+            try {
+                const result = await API.user.getInfo();
+                if (result.success) {
+                    const user = result.user;
+                    document.getElementById('navUserName').textContent = user.nickname;
+                    document.getElementById('navUserStatus').textContent = user.status || '学习中';
+                    document.getElementById('navUserPoints').textContent = `🍊 ${user.points || 0}`;
+                    if (user.avatar) {
+                        document.getElementById('navUserAvatar').innerHTML = `<img src="${user.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                    } else {
+                        document.getElementById('navUserAvatar').textContent = user.nickname.charAt(0);
+                    }
+                    // 同时保存到localStorage
+                    localStorage.setItem('userInfo', JSON.stringify(user));
+                } else {
+                    // 如果未登录，尝试从localStorage加载
+                    const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+                    if (userInfo.nickname) {
+                        document.getElementById('navUserName').textContent = userInfo.nickname;
+                        if (userInfo.status) {
+                            document.getElementById('navUserStatus').textContent = userInfo.status;
+                        }
+                        if (userInfo.points !== undefined) {
+                            document.getElementById('navUserPoints').textContent = `🍊 ${userInfo.points}`;
+                        }
+                        if (userInfo.avatar) {
+                            document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+                // 从localStorage加载作为备选
+                const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+                if (userInfo.nickname) {
+                    document.getElementById('navUserName').textContent = userInfo.nickname;
+                    if (userInfo.status) {
+                        document.getElementById('navUserStatus').textContent = userInfo.status;
+                    }
+                    if (userInfo.points !== undefined) {
+                        document.getElementById('navUserPoints').textContent = `🍊 ${userInfo.points}`;
+                    }
+                    if (userInfo.avatar) {
+                        document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                    }
+                }
+            }
+        }
+        // 加载推荐学习搭子
+        async function loadRecommendedPartners() {
+            try {
+                const result = await API.partner.getRecommended();
+                if (result.success) {
+                    const partnerGrid = document.querySelector('.partner-grid');
+                    partnerGrid.innerHTML = '';
+                    if (result.partners.length === 0) {
+                        partnerGrid.innerHTML = '<div style="text-align: center; color: #999; padding: 20px; grid-column: 1 / -1;">暂无推荐搭子</div>';
+                        return;
+                    }
+                    result.partners.forEach(partner => {
+                        const partnerCard = document.createElement('div');
+                        partnerCard.className = 'partner-card';
+                        partnerCard.innerHTML = `
+                            <div class="partner-avatar">${partner.nickname.charAt(0)}</div>
+                            <div class="partner-info">
+                                <div class="partner-name">${partner.nickname}</div>
+                                <div class="partner-detail">${partner.major || '未设置专业'} · 匹配度 ${partner.match_rate}%</div>
+                                <div class="partner-tags">
+                                    ${partner.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                                </div>
+                                <div class="partner-actions">
+                                    <button class="invite-btn" onclick="sendInvitation(${partner.id})")">发起邀请</button>
+                                    <button class="favorite-btn">☆</button>
+                                </div>
+                            </div>
+                        `;
+                        partnerGrid.appendChild(partnerCard);
+                    });
+                }
+            } catch (error) {
+                console.error('加载推荐搭子失败:', error);
+            }
+        }
+        // 点击留言弹窗背景关闭
+        document.getElementById('messageModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                this.classList.remove('active');
+            }
+        });
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadUserInfo();
+            await loadRecommendedPartners();
+        });
+        // 跳转到设置页面
+        function goToSettings() {
+            window.location.href = '/settings/';
+        }
+    </script>

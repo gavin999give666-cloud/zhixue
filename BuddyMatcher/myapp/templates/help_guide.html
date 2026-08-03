@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>使用帮助 - 觅知-智能学习伙伴匹配系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #fff9ef;
+        }
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF7A2E;
+        }
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        .nav-menu li a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+        .nav-menu li a:hover {
+            color: #FF7A2E;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+        .user-name {
+            font-weight: 500;
+        }
+        .user-status {
+            font-size: 12px;
+            color: #666;
+            background-color: #f0f0f0;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #f77a28;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .container {
+            margin-top: 80px;
+            padding: 40px 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .help-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .help-header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .help-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .help-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .help-section {
+            margin-bottom: 40px;
+        }
+        .help-section:last-child {
+            margin-bottom: 0;
+        }
+        .help-section h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-left: 12px;
+            border-left: 4px solid #FF7A2E;
+        }
+        .help-item {
+            margin-bottom: 24px;
+        }
+        .help-item:last-child {
+            margin-bottom: 0;
+        }
+        .help-item h3 {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .help-item p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+        .help-item ul {
+            margin-left: 20px;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .help-item li {
+            margin-bottom: 4px;
+        }
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">觅知-智能学习伙伴匹配系统</div>
+            <ul class="nav-menu">
+                <li><a href="/">发现</a></li>
+                <li><a href="/dashboard/">学习室</a></li>
+                <li><a href="/resource-station/">资源驿站</a></li>
+                <li><a href="/growth-track/">成长轨迹</a></li>
+            </ul>
+            <div class="user-info" onclick="goToSettings()">
+                <span class="user-name" id="navUserName">王小二</span>
+                <span class="user-status" id="navUserStatus">学习中</span>
+                <div class="user-avatar" id="navUserAvatar">王</div>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="help-header">
+            <h1>📖 使用帮助</h1>
+            <p>了解如何使用觅知智能学习伙伴匹配系统的各项功能</p>
+        </div>
+        <div class="help-content">
+            <div class="help-section">
+                <h2>账号注册与登录</h2>
+                <div class="help-item">
+                    <h3>如何注册账号？</h3>
+                    <p>1. 点击页面右上角的"注册"按钮</p>
+                    <p>2. 输入手机号并获取验证码</p>
+                    <p>3. 设置登录密码</p>
+                    <p>4. 完善个人资料（昵称、学院、专业等）</p>
+                    <p>5. 完成注册，开始使用系统</p>
+                </div>
+                <div class="help-item">
+                    <h3>忘记密码怎么办？</h3>
+                    <p>在登录页面点击"忘记密码"，输入注册手机号获取验证码，然后设置新密码即可。</p>
+                </div>
+            </div>
+            <div class="help-section">
+                <h2>寻找学习伙伴</h2>
+                <div class="help-item">
+                    <h3>如何匹配学习搭子？</h3>
+                    <p>系统会根据您的学习习惯、目标和专业，智能推荐匹配度高的学习伙伴。您可以：</p>
+                    <ul>
+                        <li>浏览推荐的学习伙伴列表</li>
+                        <li>查看伙伴详情和匹配度分析</li>
+                        <li>发送搭子邀请或接受他人邀请</li>
+                        <li>建立学习小组共同学习</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="help-section">
+                <h2>学习功能</h2>
+                <div class="help-item">
+                    <h3>如何使用专注学习功能？</h3>
+                    <p>进入学习室，点击"开始专注"按钮，设置专注时长后开始计时。专注期间系统会记录您的学习时间，完成后可获得积分奖励。</p>
+                </div>
+                <div class="help-item">
+                    <h3>任务管理功能</h3>
+                    <p>您可以创建学习任务，设置重复规则（每日、每周），完成任务后打卡获得积分。任务进度会同步到您的成长轨迹中。</p>
+                </div>
+            </div>
+            <div class="help-section">
+                <h2>积分系统</h2>
+                <div class="help-item">
+                    <h3>如何获取积分？</h3>
+                    <ul>
+                        <li>完成专注学习获得积分</li>
+                        <li>完成每日任务获得积分</li>
+                        <li>参与话题讨论获得积分</li>
+                        <li>邀请好友注册获得积分</li>
+                    </ul>
+                </div>
+                <div class="help-item">
+                    <h3>积分有什么用？</h3>
+                    <p>积分可以兑换学习资源、解锁高级功能、参与抽奖活动等。</p>
+                </div>
+            </div>
+            <div class="help-section">
+                <h2>资源驿站</h2>
+                <div class="help-item">
+                    <h3>如何获取学习资源？</h3>
+                    <p>进入资源驿站，浏览各类学习资料（课件、笔记、题库等），下载或收藏您需要的资源。部分资源可能需要消耗积分获取。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <p>&copy; 2026 觅知-智能学习伙伴匹配系统. All rights reserved.</p>
+    </div>
+    <script>
+        function goToSettings() {
+            window.location.href = '/settings/';
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+            if (userInfo.nickname) {
+                document.getElementById('navUserName').textContent = userInfo.nickname;
+            }
+            if (userInfo.status) {
+                document.getElementById('navUserStatus').textContent = userInfo.status;
+            }
+            if (userInfo.avatar) {
+                document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+            }
+        });
+    </script>
+</body>
+</html>

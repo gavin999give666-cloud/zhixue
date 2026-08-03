@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>觅友账号注册 - 学习偏好</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            padding: 30px 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .logo-text {
+            font-size: 22px;
+            font-weight: bold;
+            color: #FF7A2E;
+        }
+        .main-content {
+            flex: 1;
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 60px;
+        }
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            margin-bottom: 50px;
+            gap: 30px;
+            justify-content: center;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #999;
+        }
+        .step.active {
+            color: #FF7A2E;
+        }
+        .step.completed {
+            color: #52C41A;
+        }
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .step.completed .step-number {
+            background-color: #52C41A;
+            border-color: #52C41A;
+            color: white;
+        }
+        .step.active .step-number {
+            background-color: #FF7A2E;
+            border-color: #FF7A2E;
+            color: white;
+        }
+        .step-line {
+            width: 60px;
+            height: 2px;
+            background-color: #e0e0e0;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px 60px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .form-label {
+            width: 120px;
+            font-size: 15px;
+            color: #333;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .form-select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+            background-color: white;
+        }
+        .form-select:focus {
+            border-color: #FF7A2E;
+            box-shadow: 0 0 0 2px rgba(255, 122, 46, 0.1);
+        }
+        .mbti-group {
+            grid-column: 1 / -1;
+        }
+        .mbti-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mbti-btn {
+            padding: 8px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            background: white;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .mbti-btn:hover {
+            border-color: #FF7A2E;
+            color: #FF7A2E;
+        }
+        .mbti-btn.selected {
+            background: #FF7A2E;
+            border-color: #FF7A2E;
+            color: white;
+        }
+        .agreement-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 40px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .agreement-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #FF7A2E;
+        }
+        .agreement-link {
+            color: #4285f4;
+            text-decoration: none;
+        }
+        .agreement-link:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            padding: 30px 60px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .back-btn, .submit-btn {
+            padding: 12px 50px;
+            border-radius: 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .back-btn {
+            background: white;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        .back-btn:hover {
+            border-color: #999;
+        }
+        .submit-btn {
+            background: white;
+            color: #FF7A2E;
+            border: 1px solid #FF7A2E;
+        }
+        .submit-btn:hover {
+            background: #FF7A2E;
+            color: white;
+        }
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .success-content {
+            background: white;
+            padding: 40px 60px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .success-title {
+            font-size: 24px;
+            color: #52C41A;
+            margin-bottom: 10px;
+        }
+        .success-text {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .success-btn {
+            padding: 12px 40px;
+            background: #52C41A;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-icon">👤</div>
+        <div class="logo-text">觅友账号注册</div>
+    </div>
+    <div class="main-content">
+        <div class="step-indicator">
+            <div class="step completed">
+                <div class="step-number">✓</div>
+                <span>设置账号</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step completed">
+                <div class="step-number">✓</div>
+                <span>身份信息</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step active">
+                <div class="step-number">3</div>
+                <span>学习偏好</span>
+            </div>
+        </div>
+        <form id="step3Form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">学习时间类型：</label>
+                    <select class="form-select" id="studyTimeType">
+                        <option value="">请选择</option>
+                        <option value="early">早起型</option>
+                        <option value="night">夜猫子型</option>
+                        <option value="flexible">灵活型</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">偏好学习节奏：</label>
+                    <select class="form-select" id="studyPace">
+                        <option value="">请选择</option>
+                        <option value="high">高频</option>
+                        <option value="stable">稳定</option>
+                        <option value="flexible">弹性</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">当下目标：</label>
+                    <select class="form-select" id="currentGoal">
+                        <option value="">请选择</option>
+                        <option value="exam">期末冲刺</option>
+                        <option value="postgraduate">考研</option>
+                        <option value="certificate">考证</option>
+                        <option value="interest">兴趣学习</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">每日平均自习时长：</label>
+                    <select class="form-select" id="dailyStudyDuration">
+                        <option value="">请选择</option>
+                        <option value="1">&lt;1小时</option>
+                        <option value="2">1-2小时</option>
+                        <option value="3">2-4小时</option>
+                        <option value="4">4-6小时</option>
+                        <option value="5">&gt;6小时</option>
+                    </select>
+                </div>
+                <div class="form-group mbti-group">
+                    <label class="form-label">您的MBTI：</label>
+                    <div class="mbti-options" id="mbtiOptions">
+                        <button type="button" class="mbti-btn" data-value="INTJ">INTJ</button>
+                        <button type="button" class="mbti-btn" data-value="INTP">INTP</button>
+                        <button type="button" class="mbti-btn" data-value="ENTJ">ENTJ</button>
+                        <button type="button" class="mbti-btn" data-value="ENTP">ENTP</button>
+                        <button type="button" class="mbti-btn" data-value="INFJ">INFJ</button>
+                        <button type="button" class="mbti-btn" data-value="INFP">INFP</button>
+                        <button type="button" class="mbti-btn" data-value="ENFJ">ENFJ</button>
+                        <button type="button" class="mbti-btn" data-value="ENFP">ENFP</button>
+                        <button type="button" class="mbti-btn" data-value="ISTJ">ISTJ</button>
+                        <button type="button" class="mbti-btn" data-value="ISFJ">ISFJ</button>
+                        <button type="button" class="mbti-btn" data-value="ESTJ">ESTJ</button>
+                        <button type="button" class="mbti-btn" data-value="ESFJ">ESFJ</button>
+                        <button type="button" class="mbti-btn" data-value="ISTP">ISTP</button>
+                        <button type="button" class="mbti-btn" data-value="ISFP">ISFP</button>
+                        <button type="button" class="mbti-btn" data-value="ESTP">ESTP</button>
+                        <button type="button" class="mbti-btn" data-value="ESFP">ESFP</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">未来打算：</label>
+                    <select class="form-select" id="futurePlan">
+                        <option value="">请选择</option>
+                        <option value="postgraduate">考研</option>
+                        <option value="job">就业</option>
+                        <option value="abroad">出国</option>
+                        <option value="startup">创业</option>
+                        <option value="undecided">待定</option>
+                    </select>
+                </div>
+            </div>
+            <div class="agreement-section">
+                <input type="checkbox" class="agreement-checkbox" id="agreement">
+                <span>同意</span>
+                <a href="#" class="agreement-link" onclick="showAgreement()">觅知注册协议</a>
+            </div>
+        </form>
+    </div>
+    <div class="footer">
+        <button class="back-btn" onclick="goBack()">上一步</button>
+        <button class="submit-btn" id="submitBtn" onclick="submitRegistration()">完成注册</button>
+    </div>
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">🎉</div>
+            <div class="success-title">注册成功！</div>
+            <div class="success-text">欢迎加入觅友，开启你的学习之旅</div>
+            <button class="success-btn" onclick="goToLogin()">去登录</button>
+        </div>
+    </div>
+    <script src="/static/js/auth.js"></script>
+    <script>
+        // MBTI选择
+        let selectedMBTI = '';
+        document.querySelectorAll('.mbti-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mbti-btn').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedMBTI = this.dataset.value;
+            });
+        });
+        // 返回上一步
+        function goBack() {
+            window.location.href = '/register/step2/';
+        }
+        // 显示协议
+        function showAgreement() {
+            alert('觅知注册协议\n\n1. 用户在使用本服务时应遵守相关法律法规\n2. 用户应提供真实、准确的个人信息\n3. 用户不得利用本服务从事违法活动\n4. 平台有权对违规用户进行处理\n5. 本协议最终解释权归觅知所有');
+        }
+        // 提交注册
+        async function submitRegistration() {
+            const agreement = document.getElementById('agreement').checked;
+            if (!agreement) {
+                alert('请先同意注册协议');
+                return;
+            }
+            // 获取所有步骤的数据
+            const step1Data = JSON.parse(sessionStorage.getItem('register_step1') || '{}');
+            const step2Data = JSON.parse(sessionStorage.getItem('register_step2') || '{}');
+            const registrationData = {
+                ...step1Data,
+                ...step2Data,
+                studyTimeType: document.getElementById('studyTimeType').value,
+                studyPace: document.getElementById('studyPace').value,
+                currentGoal: document.getElementById('currentGoal').value,
+                dailyStudyDuration: document.getElementById('dailyStudyDuration').value,
+                mbti: selectedMBTI,
+                futurePlan: document.getElementById('futurePlan').value
+            };
+            // 使用Auth模块注册
+            const result = await Auth.register(registrationData);
+            if (result.success) {
+                // 显示成功弹窗
+                document.getElementById('successModal').style.display = 'flex';
+                // 清除sessionStorage
+                sessionStorage.removeItem('register_step1');
+                sessionStorage.removeItem('register_step2');
+                sessionStorage.removeItem('register_step3');
+            } else {
+                alert(result.message || '注册失败，请重试');
+            }
+        }
+        // 去登录
+        function goToLogin() {
+            window.location.href = '/login/';
+        }
+        // 恢复已保存的数据
+        const savedData = sessionStorage.getItem('register_step3');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            document.getElementById('studyTimeType').value = data.studyTimeType || '';
+            document.getElementById('studyPace').value = data.studyPace || '';
+            document.getElementById('currentGoal').value = data.currentGoal || '';
+            document.getElementById('dailyStudyDuration').value = data.dailyStudyDuration || '';
+            document.getElementById('futurePlan').value = data.futurePlan || '';
+            if (data.mbti) {
+                selectedMBTI = data.mbti;
+                document.querySelector(`.mbti-btn[data-value="${data.mbti}"]`)?.classList.add('selected');
+            }
+        }
+        // 保存当前步骤数据
+        function saveStep3Data() {
+            const data = {
+                studyTimeType: document.getElementById('studyTimeType').value,
+                studyPace: document.getElementById('studyPace').value,
+                currentGoal: document.getElementById('currentGoal').value,
+                dailyStudyDuration: document.getElementById('dailyStudyDuration').value,
+                mbti: selectedMBTI,
+                futurePlan: document.getElementById('futurePlan').value
+            };
+            sessionStorage.setItem('register_step3', JSON.stringify(data));
+        }
+        // 监听所有表单变化
+        document.querySelectorAll('select').forEach(select => {
+            select.addEventListener('change', saveStep3Data);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习室 - 我的小组</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #fff9ef;
+        }
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF7A2E;
+        }
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        .nav-menu li a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+        .nav-menu li a.active {
+            color: #FF7A2E;
+        }
+        .nav-menu li a:hover {
+            color: #FF7A2E;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        .user-status {
+            font-size: 12px;
+            color: #10B981;
+            background-color: #ECFDF5;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .user-points {
+            font-size: 14px;
+            font-weight: 500;
+            color: #FF7A2E;
+            cursor: pointer;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: #FF7A2E;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            overflow: hidden;
+        }
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .container {
+            display: flex;
+            margin-top: 60px;
+        }
+        .sidebar {
+            width: 240px;
+            background-color: white;
+            height: calc(100vh - 60px);
+            position: fixed;
+            left: 0;
+            padding: 20px;
+            box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+        }
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .sidebar-menu {
+            list-style: none;
+        }
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #666;
+            border-radius: 6px;
+        }
+        .sidebar-menu li a.active {
+            background-color: #FF7A2E;
+            color: white;
+        }
+        .sidebar-menu li a:hover {
+            background-color: #FFF3E6;
+            color: #FF7A2E;
+        }
+        .sidebar-menu li a.active:hover {
+            background-color: #FF7A2E;
+            color: white;
+        }
+        .group-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .group-list h4 {
+            margin-bottom: 10px;
+            color: #999;
+            font-size: 14px;
+        }
+        .group-item {
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .group-item-name {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .group-item:hover {
+            background-color: #f5f5f5;
+        }
+        .group-item.active {
+            background-color: #FFF3E6;
+            color: #FF7A2E;
+        }
+        .group-item.pending {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .group-item.pending:hover {
+            background-color: transparent;
+        }
+        .pending-header {
+            padding: 8px 10px;
+            font-size: 10px;
+            font-weight: 500;
+            color: #999;
+            background-color: #fafafa;
+            border-radius: 6px;
+            margin-bottom: 5px;
+        }
+        .pending-badge {
+            font-size: 9px;
+            background-color: #FF9800;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+        .group-item {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .group-item-role {
+            font-size: 10px;
+            background-color: #FF7A2E;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 5px;
+        }
+        .join-btn {
+            width: 100%;
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .join-btn:hover {
+            background-color: #e66f26;
+        }
+        .create-btn {
+            width: 100%;
+            background-color: white;
+            color: #FF7A2E;
+            border: 1px solid #FF7A2E;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .create-btn:hover {
+            background-color: #FFF3E6;
+        }
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+        .main-content {
+            margin-left: 240px;
+            flex: 1;
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+        }
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .group-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .group-id {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+        .discussion-topic {
+            background-color: #FFF3E6;
+            color: #FF7A2E;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .notice {
+            background-color: #FFF7E6;
+            border-left: 3px solid #FF7A2E;
+            padding: 10px;
+            font-size: 14px;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .message-sender {
+            font-weight: bold;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        .message-bubble {
+            background-color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 14px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .message-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            margin-left: 10px;
+        }
+        .message.mine {
+            align-items: flex-end;
+        }
+        .message.mine .message-header {
+            flex-direction: row-reverse;
+        }
+        .message.mine .message-bubble {
+            background-color: #FF7A2E;
+            color: white;
+        }
+        .chat-footer {
+            padding: 20px;
+            border-top: 1px solid #f0f0f0;
+            background-color: white;
+        }
+        .team-focus {
+            background-color: #FFF3E6;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .focus-label {
+            color: #FF7A2E;
+            font-weight: 500;
+        }
+        .focus-timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF7A2E;
+        }
+        .join-focus-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .message-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .send-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .send-btn:hover {
+            background-color: #e66f26;
+        }
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+        .action-btn {
+            background: none;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .info-sidebar {
+            width: 300px;
+            background-color: white;
+            border-left: 1px solid #f0f0f0;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .info-section {
+            margin-bottom: 20px;
+        }
+        .info-section h4 {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+        .info-card {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .info-card-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .info-card-detail {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .info-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #FF7A2E;
+            width: 0%;
+        }
+        .progress-text {
+            font-size: 14px;
+            color: #FF7A2E;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .metric-label {
+            color: #666;
+            font-size: 14px;
+        }
+        .metric-value {
+            font-weight: bold;
+            color: #333;
+        }
+        .file-list {
+            list-style: none;
+        }
+        .file-list li {
+            padding: 8px;
+            background-color: white;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .permission-note {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .danger-btn {
+            background-color: #FF4D4F;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 12px;
+        }
+        .members-section {
+            margin-top: 20px;
+        }
+        .members-avatars {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #FF7A2E;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            position: relative;
+        }
+        .member-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .member-role {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            font-size: 8px;
+            background-color: #FF7A2E;
+            color: white;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        .member-role.owner {
+            background-color: #FFD700;
+            color: #333;
+        }
+        .member-count {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #999;
+        }
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 400px;
+            max-width: 90%;
+        }
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-close {
+            cursor: pointer;
+            font-size: 24px;
+            color: #999;
+        }
+        .modal-close:hover {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-actions button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #e66f26;
+        }
+        .btn-secondary {
+            background-color: white;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        .btn-secondary:hover {
+            background-color: #f5f5f5;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success {
+            background-color: #52c41a;
+        }
+        .toast.error {
+            background-color: #FF4D4F;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .invite-code-box {
+            background-color: #FFF3E6;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .invite-code {
+            font-weight: bold;
+            color: #FF7A2E;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+        .copy-btn {
+            background: none;
+            border: none;
+            color: #FF7A2E;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .copy-btn:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">觅知-智能学习伙伴匹配系统</div>
+            <ul class="nav-menu">
+                <li><a href="/">发现</a></li>
+                <li><a href="/dashboard/">学习室</a></li>
+                <li><a href="/resource-station/">资源驿站</a></li>
+                <li><a href="/growth-track/">成长轨迹</a></li>
+            </ul>
+            <div class="user-info" onclick="goToSettings()">
+                <span class="user-name" id="navUserName">加载中...</span>
+                <span class="user-status" id="navUserStatus">-</span>
+                <span class="user-points" id="navUserPoints">🍊 0</span>
+                <div class="user-avatar" id="navUserAvatar">-</div>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-title">学习室</div>
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard/">Dashboard</a></li>
+                <li><a href="/study-partner/">学习搭子</a></li>
+                <li><a href="/find-partner/">觅友广场</a></li>
+                <li><a href="/my-group/" class="active">我的小组</a></li>
+            </ul>
+            <div class="group-list" id="groupList">
+                <h4>我的小组</h4>
+                <div id="groupsContainer"></div>
+            </div>
+            <button class="join-btn" onclick="showJoinModal()">口令加入</button>
+            <button class="create-btn" onclick="showCreateModal()">创建小组</button>
+            <div class="sidebar-footer">觅知 LearnMate 2026</div>
+        </div>
+        <div class="main-content">
+            <div class="chat-area" id="chatArea">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">👥</div>
+                    <p>还没有加入任何小组</p>
+                    <p style="font-size: 12px; margin-top: 10px;">创建或加入一个小组开始学习吧！</p>
+                </div>
+                <div id="groupChatContent" style="display: none; height: 100%; display: flex; flex-direction: column;">
+                    <div class="chat-header">
+                        <div class="group-title" id="groupTitle">-</div>
+                        <div class="group-id" id="groupId">ID: -</div>
+                        <div class="discussion-topic" id="discussionTopic">-</div>
+                        <div class="notice" id="groupNotice" style="display: none;">-</div>
+                    </div>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-footer">
+                        <div class="team-focus">
+                            <span class="focus-label">团队同步专注</span>
+                            <span class="focus-timer" id="focusTimer">25:00</span>
+                            <button class="join-focus-btn">加入</button>
+                        </div>
+                        <div class="input-area">
+                            <input type="text" class="message-input" id="messageInput" placeholder="输入消息..." onkeypress="handleKeyPress(event)">
+                            <div class="action-btns">
+                                <button class="action-btn">📎</button>
+                            </div>
+                            <button class="send-btn" onclick="sendMessage()">发送</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="info-sidebar" id="infoSidebar">
+                <div class="empty-state" style="padding: 30px;">
+                    <p style="color: #999;">选择一个小队查看详情</p>
+                </div>
+                <div id="groupInfoContent" style="display: none;">
+                    <div class="info-section">
+                        <h4>共同目标快照</h4>
+                        <div class="info-card">
+                            <div class="info-card-title" id="infoGroupName">-</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="progress-text" id="progressText">进度：0%</div>
+                            <button class="info-btn">进入OA看板</button>
+                        </div>
+                    </div>
+                    <div class="info-section" id="inviteCodeSection" style="display: none;">
+                        <h4>邀请码</h4>
+                        <div class="invite-code-box">
+                            <span class="invite-code" id="inviteCode">-</span>
+                            <button class="copy-btn" onclick="copyInviteCode()">复制</button>
+                        </div>
+                    </div>
+                    <div class="info-section">
+                        <h4>共享文件与资源</h4>
+                        <ul class="file-list">
+                            <li>暂无共享文件</li>
+                        </ul>
+                    </div>
+                    <div class="info-section">
+                        <h4>小队活跃指标</h4>
+                        <div class="info-card">
+                            <div class="metric">
+                                <span class="metric-label">今日专注</span>
+                                <span class="metric-value" id="todayFocus">0h</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">里程碑完成</span>
+                                <span class="metric-value" id="milestones">0/0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-section" id="permissionSection">
+                        <h4>权限管理</h4>
+                        <div class="permission-note">协作模式，成员可编辑共享文件</div>
+                        <button class="danger-btn" id="leaveGroupBtn" onclick="leaveGroup()">退出小组</button>
+                    </div>
+                    <div class="members-section">
+                        <h4>小队成员</h4>
+                        <div class="members-avatars" id="membersAvatars"></div>
+                        <div class="member-count" id="memberCount">0/0人</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="joinModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>加入小组</span>
+                <span class="modal-close" onclick="closeJoinModal()">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>输入邀请码</label>
+                <input type="text" id="inviteCodeInput" placeholder="请输入8位邀请码" maxlength="8">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeJoinModal()">取消</button>
+                <button class="btn-primary" onclick="joinGroup()">加入</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="createModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>创建小组</span>
+                <span class="modal-close" onclick="closeCreateModal()">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>小组名称 *</label>
+                <input type="text" id="createName" placeholder="给小组起个名字" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label>小组描述</label>
+                <textarea id="createDescription" placeholder="介绍一下小组的学习目标..." maxlength="200"></textarea>
+            </div>
+            <div class="form-group">
+                <label>讨论主题</label>
+                <input type="text" id="createTopic" placeholder="例如：Python数据分析" maxlength="50">
+            </div>
+            <div class="form-group">
+                <label>最大成员数</label>
+                <select id="createMaxMembers">
+                    <option value="5">5人</option>
+                    <option value="10" selected>10人</option>
+                    <option value="20">20人</option>
+                    <option value="50">50人</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeCreateModal()">取消</button>
+                <button class="btn-primary" onclick="createGroup()">创建</button>
+            </div>
+        </div>
+    </div>
+    <div class="toast" id="toast" style="display: none;"></div>
+    <script src="/static/js/api.js"></script>
+    <script>
+        let currentGroupId = null;
+        let currentUserId = null;
+        let focusTimerInterval = null;
+        let focusTimeLeft = 25 * 60;
+        async function loadUserInfo() {
+            try {
+                const result = await API.user.getInfo();
+                if (result.success) {
+                    const user = result.user;
+                    currentUserId = user.id;
+                    document.getElementById('navUserName').textContent = user.nickname;
+                    document.getElementById('navUserStatus').textContent = user.status || '学习中';
+                    document.getElementById('navUserPoints').textContent = `🍊 ${user.points || 0}`;
+                    if (user.avatar) {
+                        document.getElementById('navUserAvatar').innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                    } else {
+                        document.getElementById('navUserAvatar').textContent = user.nickname.charAt(0);
+                    }
+                    localStorage.setItem('userInfo', JSON.stringify(user));
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+            }
+        }
+        async function loadMyGroups() {
+            try {
+                const result = await API.group.getMyGroups();
+                const container = document.getElementById('groupsContainer');
+                let html = '';
+                if (result.success && result.groups && result.groups.length > 0) {
+                    html = result.groups.map(group => `
+                        <div class="group-item ${group.id === currentGroupId ? 'active' : ''}"
+                             onclick="selectGroup(${group.id})" data-id="${group.id}">
+                            <span class="group-item-name">${escapeHtml(group.name)}</span>
+                            ${group.role === 'owner' ? '<span class="group-item-role">组长</span>' : ''}
+                            ${group.role === 'admin' ? '<span class="group-item-role">管理</span>' : ''}
+                        </div>
+                    `).join('');
+                    if (!currentGroupId && result.groups.length > 0) {
+                        selectGroup(result.groups[0].id);
+                    }
+                }
+                if (result.success && result.pending_applications && result.pending_applications.length > 0) {
+                    html += '<div class="pending-header">待审核申请</div>';
+                    html += result.pending_applications.map(group => `
+                        <div class="group-item pending" data-id="${group.id}">
+                            <span class="group-item-name">${escapeHtml(group.name)}</span>
+                            <span class="pending-badge">待审核</span>
+                        </div>
+                    `).join('');
+                }
+                if (!result.success || (result.groups.length === 0 && (!result.pending_applications || result.pending_applications.length === 0))) {
+                    html = '<div style="color: #999; font-size: 12px; padding: 10px;">暂无小组</div>';
+                }
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('加载小组列表失败:', error);
+            }
+        }
+        async function selectGroup(groupId) {
+            currentGroupId = groupId;
+            document.querySelectorAll('.group-item').forEach(item => {
+                item.classList.toggle('active', parseInt(item.dataset.id) === groupId);
+            });
+            await loadGroupDetails(groupId);
+            await loadGroupMessages(groupId);
+        }
+        async function loadGroupDetails(groupId) {
+            try {
+                const result = await API.group.getDetail(groupId);
+                if (!result.success) {
+                    showToast(result.message || '加载小组详情失败', 'error');
+                    return;
+                }
+                const group = result.group;
+                document.getElementById('emptyState').style.display = 'none';
+                document.getElementById('groupChatContent').style.display = 'flex';
+                document.getElementById('groupInfoContent').style.display = 'block';
+                document.getElementById('groupTitle').textContent = group.name;
+                document.getElementById('groupId').textContent = `ID: ${group.id}`;
+                document.getElementById('discussionTopic').textContent = group.discussion_topic || '暂无讨论主题';
+                const noticeEl = document.getElementById('groupNotice');
+                if (group.notice) {
+                    noticeEl.textContent = group.notice;
+                    noticeEl.style.display = 'block';
+                } else {
+                    noticeEl.style.display = 'none';
+                }
+                document.getElementById('infoGroupName').textContent = group.name;
+                document.getElementById('progressFill').style.width = `${group.progress}%`;
+                document.getElementById('progressText').textContent = `进度：${group.progress}%`;
+                document.getElementById('memberCount').textContent = `${group.member_count}/${group.max_members}人`;
+                if (group.owner_id === currentUserId) {
+                    document.getElementById('inviteCodeSection').style.display = 'block';
+                    document.getElementById('inviteCode').textContent = group.invite_code;
+                    document.getElementById('leaveGroupBtn').textContent = '解散小组';
+                    document.getElementById('permissionSection').querySelector('.permission-note').textContent = '组长模式，您拥有所有权限';
+                } else {
+                    document.getElementById('inviteCodeSection').style.display = 'none';
+                    document.getElementById('leaveGroupBtn').textContent = '退出小组';
+                    document.getElementById('permissionSection').querySelector('.permission-note').textContent = '协作模式，成员可编辑共享文件';
+                }
+                const membersHtml = group.members.map(member => `
+                    <div class="member-avatar" title="${escapeHtml(member.nickname)}">
+                        ${member.avatar ? `<img src="${member.avatar}" alt="">` : member.nickname.charAt(0)}
+                        ${member.role === 'owner' ? '<span class="member-role owner">长</span>' : ''}
+                        ${member.role === 'admin' ? '<span class="member-role">管</span>' : ''}
+                    </div>
+                `).join('');
+                document.getElementById('membersAvatars').innerHTML = membersHtml;
+            } catch (error) {
+                console.error('加载小组详情失败:', error);
+                showToast('加载小组详情失败', 'error');
+            }
+        }
+        async function loadGroupMessages(groupId) {
+            try {
+                const result = await API.group.getMessages(groupId);
+                const container = document.getElementById('chatMessages');
+                if (result.success && result.messages) {
+                    container.innerHTML = result.messages.map(msg => `
+                        <div class="message ${msg.is_mine ? 'mine' : ''}">
+                            <div class="message-header">
+                                <span class="message-sender">${escapeHtml(msg.sender_nickname)}</span>
+                            </div>
+                            <div class="message-bubble">${escapeHtml(msg.content)}</div>
+                            <div class="message-time">${formatTime(msg.created_at)}</div>
+                        </div>
+                    `).join('');
+                    container.scrollTop = container.scrollHeight;
+                }
+            } catch (error) {
+                console.error('加载消息失败:', error);
+            }
+        }
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+            if (!content) {
+                showToast('请输入消息内容', 'error');
+                return;
+            }
+            if (!currentGroupId) {
+                showToast('请先选择一个小组', 'error');
+                return;
+            }
+            try {
+                const result = await API.group.sendMessage(currentGroupId, content);
+                if (result.success) {
+                    input.value = '';
+                    await loadGroupMessages(currentGroupId);
+                } else {
+                    showToast(result.message || '发送失败', 'error');
+                }
+            } catch (error) {
+                console.error('发送消息失败:', error);
+                showToast('发送消息失败', 'error');
+            }
+        }
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        function showJoinModal() {
+            document.getElementById('joinModal').classList.add('active');
+            document.getElementById('inviteCodeInput').value = '';
+            document.getElementById('inviteCodeInput').focus();
+        }
+        function closeJoinModal() {
+            document.getElementById('joinModal').classList.remove('active');
+        }
+        async function joinGroup() {
+            const inviteCode = document.getElementById('inviteCodeInput').value.trim().toUpperCase();
+            if (!inviteCode) {
+                showToast('请输入邀请码', 'error');
+                return;
+            }
+            try {
+                const result = await API.group.join(inviteCode);
+                if (result.success) {
+                    showToast(result.message || '加入成功', 'success');
+                    closeJoinModal();
+                    await loadMyGroups();
+                } else {
+                    showToast(result.message || '加入失败', 'error');
+                }
+            } catch (error) {
+                console.error('加入小组失败:', error);
+                showToast('加入小组失败', 'error');
+            }
+        }
+        function showCreateModal() {
+            document.getElementById('createModal').classList.add('active');
+            document.getElementById('createName').value = '';
+            document.getElementById('createDescription').value = '';
+            document.getElementById('createTopic').value = '';
+            document.getElementById('createMaxMembers').value = '10';
+        }
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.remove('active');
+        }
+        async function createGroup() {
+            const name = document.getElementById('createName').value.trim();
+            const description = document.getElementById('createDescription').value.trim();
+            const discussion_topic = document.getElementById('createTopic').value.trim();
+            const max_members = parseInt(document.getElementById('createMaxMembers').value);
+            if (!name) {
+                showToast('请输入小组名称', 'error');
+                return;
+            }
+            try {
+                const result = await API.group.create({
+                    name,
+                    description,
+                    discussion_topic,
+                    max_members
+                });
+                if (result.success) {
+                    showToast('小组创建成功', 'success');
+                    closeCreateModal();
+                    await loadMyGroups();
+                    if (result.group && result.group.id) {
+                        selectGroup(result.group.id);
+                    }
+                } else {
+                    showToast(result.message || '创建失败', 'error');
+                }
+            } catch (error) {
+                console.error('创建小组失败:', error);
+                showToast('创建小组失败', 'error');
+            }
+        }
+        async function leaveGroup() {
+            if (!currentGroupId) {
+                showToast('请先选择一个小组', 'error');
+                return;
+            }
+            const isOwner = document.getElementById('leaveGroupBtn').textContent === '解散小组';
+            const confirmText = isOwner ? '确定要解散该小组吗？' : '确定要退出该小组吗？';
+            if (!confirm(confirmText)) {
+                return;
+            }
+            try {
+                const result = await API.group.leave(currentGroupId);
+                if (result.success) {
+                    showToast(isOwner ? '小组已解散' : '已退出小组', 'success');
+                    currentGroupId = null;
+                    document.getElementById('emptyState').style.display = 'flex';
+                    document.getElementById('groupChatContent').style.display = 'none';
+                    document.getElementById('groupInfoContent').style.display = 'none';
+                    await loadMyGroups();
+                } else {
+                    showToast(result.message || '操作失败', 'error');
+                }
+            } catch (error) {
+                console.error('退出小组失败:', error);
+                showToast('退出小组失败', 'error');
+            }
+        }
+        function copyInviteCode() {
+            const code = document.getElementById('inviteCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('邀请码已复制', 'success');
+            }).catch(() => {
+                showToast('复制失败', 'error');
+            });
+        }
+        function startFocusTimer() {
+            if (focusTimerInterval) {
+                clearInterval(focusTimerInterval);
+            }
+            focusTimeLeft = 25 * 60;
+            focusTimerInterval = setInterval(() => {
+                focusTimeLeft--;
+                const minutes = Math.floor(focusTimeLeft / 60);
+                const seconds = focusTimeLeft % 60;
+                document.getElementById('focusTimer').textContent =
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                if (focusTimeLeft <= 0) {
+                    clearInterval(focusTimerInterval);
+                    showToast('专注时间结束！', 'success');
+                }
+            }, 1000);
+        }
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const date = new Date(timeStr);
+            return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        }
+        function goToSettings() {
+            window.location.href = '/settings/';
+        }
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadUserInfo();
+            await loadMyGroups();
+        });
+        document.getElementById('joinModal').addEventListener('click', function(e) {
+            if (e.target === this) closeJoinModal();
+        });
+        document.getElementById('createModal').addEventListener('click', function(e) {
+            if (e.target === this) closeCreateModal();
+        });
+    </script>
+</body>
+</html>

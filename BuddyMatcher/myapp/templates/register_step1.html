@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>觅友账号注册 - 设置账号</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            padding: 30px 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .logo-text {
+            font-size: 22px;
+            font-weight: bold;
+            color: #FF7A2E;
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 60px;
+            gap: 60px;
+        }
+        .form-section {
+            flex: 1;
+            max-width: 500px;
+        }
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            margin-bottom: 50px;
+            gap: 30px;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #999;
+        }
+        .step.active {
+            color: #FF7A2E;
+        }
+        .step.completed {
+            color: #52C41A;
+        }
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .step.active .step-number {
+            background-color: #FF7A2E;
+            border-color: #FF7A2E;
+            color: white;
+        }
+        .step.completed .step-number {
+            background-color: #52C41A;
+            border-color: #52C41A;
+            color: white;
+        }
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background-color: #e0e0e0;
+            max-width: 60px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .form-label {
+            width: 100px;
+            font-size: 15px;
+            color: #333;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .form-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+            max-width: 320px;
+        }
+        .form-input:focus {
+            border-color: #FF7A2E;
+            box-shadow: 0 0 0 2px rgba(255, 122, 46, 0.1);
+        }
+        .form-input::placeholder {
+            color: #bbb;
+        }
+        .error-message {
+            color: #ff4d4f;
+            font-size: 12px;
+            margin-left: 120px;
+            margin-top: -20px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .preview-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .preview-card {
+            width: 380px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+            overflow: hidden;
+        }
+        .preview-header {
+            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 100%);
+            padding: 24px;
+            color: white;
+        }
+        .preview-greeting {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        .preview-name {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .preview-content {
+            padding: 20px;
+        }
+        .preview-section-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .preview-partners {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .preview-partner {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .footer {
+            padding: 30px 60px;
+            display: flex;
+            justify-content: center;
+        }
+        .next-btn {
+            padding: 12px 50px;
+            background: white;
+            color: #FF7A2E;
+            border: 1px solid #FF7A2E;
+            border-radius: 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .next-btn:hover {
+            background: #FF7A2E;
+            color: white;
+        }
+        @media (max-width: 900px) {
+            .preview-section {
+                display: none;
+            }
+            .main-content {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-icon">👤</div>
+        <div class="logo-text">觅友账号注册</div>
+    </div>
+    <div class="main-content">
+        <div class="form-section">
+            <div class="step-indicator">
+                <div class="step active">
+                    <div class="step-number">1</div>
+                    <span>设置账号</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <span>身份信息</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <span>学习偏好</span>
+                </div>
+            </div>
+            <form id="step1Form">
+                <div class="form-group">
+                    <label class="form-label">用户昵称：</label>
+                    <input type="text" class="form-input" id="nickname" placeholder="请输入" maxlength="20">
+                </div>
+                <div class="error-message" id="nicknameError">请输入用户昵称</div>
+                <div class="form-group">
+                    <label class="form-label">手机号码：</label>
+                    <input type="tel" class="form-input" id="phone" placeholder="请输入手机号" maxlength="11">
+                </div>
+                <div class="error-message" id="phoneError">请输入有效的11位手机号码</div>
+                <div class="form-group">
+                    <label class="form-label">登录密码：</label>
+                    <input type="password" class="form-input" id="password" placeholder="请输入" minlength="6">
+                </div>
+                <div class="error-message" id="passwordError">密码至少需要6位</div>
+            </form>
+        </div>
+        <div class="preview-section">
+            <div class="preview-card">
+                <div class="preview-header">
+                    <div class="preview-greeting">下午好，<span id="previewName">王小二</span>！</div>
+                </div>
+                <div class="preview-content">
+                    <div class="preview-section-title">为你推荐的搭子</div>
+                    <div class="preview-partners">
+                        <div class="preview-partner">A</div>
+                        <div class="preview-partner">B</div>
+                        <div class="preview-partner">C</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <button class="next-btn" onclick="goToStep2()">下一步</button>
+    </div>
+    <script src="/static/js/auth.js"></script>
+    <script>
+        // 实时更新预览
+        document.getElementById('nickname').addEventListener('input', function() {
+            const name = this.value || '王小二';
+            document.getElementById('previewName').textContent = name;
+        });
+        // 进入步骤2
+        function goToStep2() {
+            const nickname = document.getElementById('nickname').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            // 重置错误提示
+            document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+            // 验证
+            let hasError = false;
+            if (!nickname) {
+                document.getElementById('nicknameError').style.display = 'block';
+                hasError = true;
+            }
+            if (!phone || !Auth.isValidPhone(phone)) {
+                document.getElementById('phoneError').style.display = 'block';
+                hasError = true;
+            }
+            if (!password || !Auth.isValidPassword(password)) {
+                document.getElementById('passwordError').style.display = 'block';
+                hasError = true;
+            }
+            if (hasError) return;
+            // 保存到sessionStorage
+            const step1Data = {
+                nickname: nickname,
+                phone: phone,
+                password: password
+            };
+            sessionStorage.setItem('register_step1', JSON.stringify(step1Data));
+            // 跳转到步骤2
+            window.location.href = '/register/step2/';
+        }
+        // 检查是否有已保存的数据
+        const savedData = sessionStorage.getItem('register_step1');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            document.getElementById('nickname').value = data.nickname || '';
+            document.getElementById('phone').value = data.phone || '';
+            document.getElementById('password').value = data.password || '';
+            if (data.nickname) {
+                document.getElementById('previewName').textContent = data.nickname;
+            }
+        }
+    </script>
+</body>
+</html>

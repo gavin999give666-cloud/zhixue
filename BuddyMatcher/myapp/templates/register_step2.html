@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>觅友账号注册 - 身份信息</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            padding: 30px 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .logo-text {
+            font-size: 22px;
+            font-weight: bold;
+            color: #FF7A2E;
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 60px;
+            gap: 60px;
+        }
+        .form-section {
+            flex: 1;
+            max-width: 500px;
+        }
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            margin-bottom: 50px;
+            gap: 30px;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #999;
+        }
+        .step.active {
+            color: #FF7A2E;
+        }
+        .step.completed {
+            color: #52C41A;
+        }
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .step.completed .step-number {
+            background-color: #52C41A;
+            border-color: #52C41A;
+            color: white;
+        }
+        .step.active .step-number {
+            background-color: #FF7A2E;
+            border-color: #FF7A2E;
+            color: white;
+        }
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background-color: #e0e0e0;
+            max-width: 60px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .form-label {
+            width: 100px;
+            font-size: 15px;
+            color: #333;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .form-input, .form-select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+            max-width: 320px;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: #FF7A2E;
+            box-shadow: 0 0 0 2px rgba(255, 122, 46, 0.1);
+        }
+        .verify-btn {
+            padding: 10px 20px;
+            background: white;
+            color: #FF7A2E;
+            border: 1px solid #FF7A2E;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .verify-btn:hover {
+            background: #FF7A2E;
+            color: white;
+        }
+        .verify-btn.verified {
+            background: #52C41A;
+            border-color: #52C41A;
+            color: white;
+        }
+        .preview-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .preview-stack {
+            position: relative;
+            width: 400px;
+            height: 300px;
+        }
+        .preview-card {
+            position: absolute;
+            width: 360px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .preview-card:nth-child(1) {
+            top: 0;
+            left: 0;
+            z-index: 3;
+        }
+        .preview-card:nth-child(2) {
+            top: 20px;
+            left: 20px;
+            z-index: 2;
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+        .preview-card:nth-child(3) {
+            top: 40px;
+            left: 40px;
+            z-index: 1;
+            opacity: 0.5;
+            transform: scale(0.9);
+        }
+        .preview-header {
+            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 100%);
+            padding: 20px;
+            color: white;
+        }
+        .preview-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .preview-content {
+            padding: 20px;
+        }
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .preview-label {
+            color: #999;
+        }
+        .preview-value {
+            color: #333;
+            font-weight: 500;
+        }
+        .footer {
+            padding: 30px 60px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .back-btn, .next-btn {
+            padding: 12px 40px;
+            border-radius: 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .back-btn {
+            background: white;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        .back-btn:hover {
+            border-color: #999;
+        }
+        .next-btn {
+            background: white;
+            color: #FF7A2E;
+            border: 1px solid #FF7A2E;
+        }
+        .next-btn:hover {
+            background: #FF7A2E;
+            color: white;
+        }
+        @media (max-width: 900px) {
+            .preview-section {
+                display: none;
+            }
+            .main-content {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-icon">👤</div>
+        <div class="logo-text">觅友账号注册</div>
+    </div>
+    <div class="main-content">
+        <div class="form-section">
+            <div class="step-indicator">
+                <div class="step completed">
+                    <div class="step-number">✓</div>
+                    <span>设置账号</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step active">
+                    <div class="step-number">2</div>
+                    <span>身份信息</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <span>学习偏好</span>
+                </div>
+            </div>
+            <form id="step2Form">
+                <div class="form-group">
+                    <label class="form-label">学号：</label>
+                    <input type="text" class="form-input" id="studentId" placeholder="请输入">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">真实姓名：</label>
+                    <input type="text" class="form-input" id="realName" placeholder="请输入">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">身份验证：</label>
+                    <button type="button" class="verify-btn" id="verifyBtn" onclick="verifyIdentity()">点击进行学校统一认证系统验证</button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">专业：</label>
+                    <select class="form-select" id="major">
+                        <option value="">请选择专业</option>
+                        <option value="cs">计算机科学与技术</option>
+                        <option value="se">软件工程</option>
+                        <option value="ai">人工智能</option>
+                        <option value="ds">数据科学</option>
+                        <option value="math">数学与应用数学</option>
+                        <option value="physics">物理学</option>
+                        <option value="chemistry">化学</option>
+                        <option value="biology">生物科学</option>
+                        <option value="ee">电子信息工程</option>
+                        <option value="me">机械工程</option>
+                        <option value="ce">土木工程</option>
+                        <option value="business">工商管理</option>
+                        <option value="finance">金融学</option>
+                        <option value="accounting">会计学</option>
+                        <option value="law">法学</option>
+                        <option value="english">英语</option>
+                        <option value="chinese">汉语言文学</option>
+                        <option value="design">设计学</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">学院：</label>
+                    <select class="form-select" id="college">
+                        <option value="">请选择学院</option>
+                        <option value="computer">计算机学院</option>
+                        <option value="software">软件学院</option>
+                        <option value="math">数学学院</option>
+                        <option value="physics">物理学院</option>
+                        <option value="chemistry">化学学院</option>
+                        <option value="life">生命科学学院</option>
+                        <option value="electrical">电子信息学院</option>
+                        <option value="mechanical">机械工程学院</option>
+                        <option value="civil">土木工程学院</option>
+                        <option value="business">商学院</option>
+                        <option value="economics">经济学院</option>
+                        <option value="law">法学院</option>
+                        <option value="foreign">外国语学院</option>
+                        <option value="chinese">文学院</option>
+                        <option value="art">艺术学院</option>
+                        <option value="other">其他学院</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="preview-section">
+            <div class="preview-stack">
+                <div class="preview-card">
+                    <div class="preview-header">
+                        <div class="preview-title">个人信息预览</div>
+                    </div>
+                    <div class="preview-content">
+                        <div class="preview-item">
+                            <span class="preview-label">学号</span>
+                            <span class="preview-value" id="previewStudentId">-</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">姓名</span>
+                            <span class="preview-value" id="previewRealName">-</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">专业</span>
+                            <span class="preview-value" id="previewMajor">-</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">学院</span>
+                            <span class="preview-value" id="previewCollege">-</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="preview-card"></div>
+                <div class="preview-card"></div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <button class="back-btn" onclick="goBack()">上一步</button>
+        <button class="next-btn" onclick="goToStep3()">下一步</button>
+    </div>
+    <script>
+        // 专业映射
+        const majorMap = {
+            'cs': '计算机科学与技术',
+            'se': '软件工程',
+            'ai': '人工智能',
+            'ds': '数据科学',
+            'math': '数学与应用数学',
+            'physics': '物理学',
+            'chemistry': '化学',
+            'biology': '生物科学',
+            'ee': '电子信息工程',
+            'me': '机械工程',
+            'ce': '土木工程',
+            'business': '工商管理',
+            'finance': '金融学',
+            'accounting': '会计学',
+            'law': '法学',
+            'english': '英语',
+            'chinese': '汉语言文学',
+            'design': '设计学',
+            'other': '其他'
+        };
+        // 学院映射
+        const collegeMap = {
+            'computer': '计算机学院',
+            'software': '软件学院',
+            'math': '数学学院',
+            'physics': '物理学院',
+            'chemistry': '化学学院',
+            'life': '生命科学学院',
+            'electrical': '电子信息学院',
+            'mechanical': '机械工程学院',
+            'civil': '土木工程学院',
+            'business': '商学院',
+            'economics': '经济学院',
+            'law': '法学院',
+            'foreign': '外国语学院',
+            'chinese': '文学院',
+            'art': '艺术学院',
+            'other': '其他学院'
+        };
+        // 实时更新预览
+        document.getElementById('studentId').addEventListener('input', function() {
+            document.getElementById('previewStudentId').textContent = this.value || '-';
+        });
+        document.getElementById('realName').addEventListener('input', function() {
+            document.getElementById('previewRealName').textContent = this.value || '-';
+        });
+        document.getElementById('major').addEventListener('change', function() {
+            document.getElementById('previewMajor').textContent = majorMap[this.value] || '-';
+        });
+        document.getElementById('college').addEventListener('change', function() {
+            document.getElementById('previewCollege').textContent = collegeMap[this.value] || '-';
+        });
+        // 身份验证
+        function verifyIdentity() {
+            const btn = document.getElementById('verifyBtn');
+            btn.textContent = '验证中...';
+            setTimeout(() => {
+                btn.textContent = '✓ 已认证';
+                btn.classList.add('verified');
+            }, 1500);
+        }
+        // 返回上一步
+        function goBack() {
+            window.location.href = '/register/step1/';
+        }
+        // 进入步骤3
+        function goToStep3() {
+            const studentId = document.getElementById('studentId').value.trim();
+            const realName = document.getElementById('realName').value.trim();
+            const major = document.getElementById('major').value;
+            const college = document.getElementById('college').value;
+            const isVerified = document.getElementById('verifyBtn').classList.contains('verified');
+            // 保存到sessionStorage
+            const step2Data = {
+                studentId: studentId,
+                realName: realName,
+                major: major,
+                majorText: majorMap[major] || '',
+                college: college,
+                collegeText: collegeMap[college] || '',
+                isVerified: isVerified
+            };
+            sessionStorage.setItem('register_step2', JSON.stringify(step2Data));
+            // 跳转到步骤3
+            window.location.href = '/register/step3/';
+        }
+        // 检查是否有已保存的数据
+        const savedData = sessionStorage.getItem('register_step2');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            document.getElementById('studentId').value = data.studentId || '';
+            document.getElementById('realName').value = data.realName || '';
+            document.getElementById('major').value = data.major || '';
+            document.getElementById('college').value = data.college || '';
+            // 更新预览
+            document.getElementById('previewStudentId').textContent = data.studentId || '-';
+            document.getElementById('previewRealName').textContent = data.realName || '-';
+            document.getElementById('previewMajor').textContent = data.majorText || '-';
+            document.getElementById('previewCollege').textContent = data.collegeText || '-';
+            if (data.isVerified) {
+                const btn = document.getElementById('verifyBtn');
+                btn.textContent = '✓ 已认证';
+                btn.classList.add('verified');
+            }
+        }
+    </script>
+</body>
+</html>

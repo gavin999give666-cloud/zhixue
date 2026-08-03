@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资源驿站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #fff9ef;
+        }
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF7A2E;
+        }
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        .nav-menu li a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+        .nav-menu li a.active {
+            color: #FF7A2E;
+        }
+        .nav-menu li a:hover {
+            color: #FF7A2E;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        .user-status {
+            font-size: 12px;
+            color: #10B981;
+            background-color: #ECFDF5;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .user-points {
+            font-size: 14px;
+            font-weight: 500;
+            color: #FF7A2E;
+            cursor: pointer;
+        }
+        .notification {
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: #FF7A2E;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .main-content {
+            margin-top: 60px;
+            padding: 20px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        /* 轮播图样式 */
+        .carousel-container {
+            position: relative;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .carousel-wrapper {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        .carousel-slide {
+            min-width: 100%;
+            padding: 30px;
+            cursor: pointer;
+            position: relative;
+        }
+        .carousel-slide.purple {
+            background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%);
+            color: white;
+        }
+        .carousel-slide.orange {
+            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 100%);
+            color: white;
+        }
+        .carousel-slide.blue {
+            background: linear-gradient(135deg, #1890FF 0%, #40A9FF 100%);
+            color: white;
+        }
+        .carousel-date {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        .carousel-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .carousel-desc {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .carousel-dots {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.5);
+            cursor: pointer;
+        }
+        .carousel-dot.active {
+            background-color: white;
+        }
+        /* 分类探索 */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .view-all-link {
+            font-size: 14px;
+            color: #FF7A2E;
+            text-decoration: none;
+        }
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .category-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .category-icon.blue {
+            background-color: #E6F7FF;
+        }
+        .category-icon.purple {
+            background-color: #F0E6FF;
+        }
+        .category-icon.green {
+            background-color: #E6FFED;
+        }
+        .category-icon.yellow {
+            background-color: #FFFBE6;
+        }
+        .category-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .category-count {
+            font-size: 12px;
+            color: #999;
+        }
+        /* 内容网格 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        /* 个人云盘 */
+        .cloud-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .cloud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .cloud-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        .cloud-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .cloud-search {
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            width: 150px;
+            font-size: 14px;
+        }
+        .cloud-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .file-list {
+            list-style: none;
+        }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .file-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .file-icon.orange {
+            background-color: #FFF3E6;
+        }
+        .file-icon.blue {
+            background-color: #E6F7FF;
+        }
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+        .file-name {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        .file-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        .file-size {
+            font-size: 12px;
+            color: #666;
+        }
+        .file-list-scrollable {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .file-list-scrollable::-webkit-scrollbar {
+            width: 6px;
+        }
+        .file-list-scrollable::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        .file-list-scrollable::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        .file-list-scrollable::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        .file-type-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .file-type-filter {
+            padding: 4px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 16px;
+            background-color: #fff;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .file-type-filter:hover {
+            background-color: #FFF3E6;
+            border-color: #FF7A2E;
+            color: #FF7A2E;
+        }
+        .file-type-filter.active {
+            background-color: #FF7A2E;
+            border-color: #FF7A2E;
+            color: #fff;
+        }
+        .file-count-info {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+            text-align: right;
+        }
+        /* 高分榜单 */
+        .rank-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .rank-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .rank-icon {
+            color: #FF7A2E;
+            font-size: 18px;
+        }
+        .rank-list {
+            list-style: none;
+        }
+        .rank-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .rank-number {
+            width: 24px;
+            height: 24px;
+            background-color: #FF7A2E;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .rank-info {
+            flex: 1;
+        }
+        .rank-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 3px;
+        }
+        .rank-stats {
+            font-size: 12px;
+            color: #999;
+        }
+        .rank-heat {
+            font-size: 12px;
+            color: #FF7A2E;
+        }
+        .view-more-btn {
+            width: 100%;
+            padding: 10px;
+            background: none;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        /* 贡献区域 */
+        .contribute-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .contribute-icon {
+            width: 60px;
+            height: 60px;
+            background-color: #FFF3E6;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .contribute-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .contribute-text {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .contribute-btn {
+            background-color: #FF7A2E;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+        }
+        /* 弹窗样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        /* 预约成功弹窗 */
+        .booking-modal {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            width: 300px;
+        }
+        .booking-header {
+            background: linear-gradient(135deg, #FFD7B3 0%, #FFB380 100%);
+            margin: -30px -30px 20px -30px;
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .booking-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .booking-icon {
+            color: #52C41A;
+            font-size: 24px;
+        }
+        .booking-content {
+            margin-bottom: 20px;
+        }
+        .booking-course {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .booking-user {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .booking-date {
+            font-size: 14px;
+            color: #999;
+        }
+        .booking-close-btn {
+            background-color: #FFF3E6;
+            color: #FF7A2E;
+            border: none;
+            padding: 10px 40px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        /* 页脚 */
+        .footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            border-top: 1px solid #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">觅知-智能学习伙伴匹配系统</div>
+            <ul class="nav-menu">
+                <li><a href="/">发现</a></li>
+                <li><a href="/dashboard/">学习室</a></li>
+                <li><a href="/resource-station/" class="active">资源驿站</a></li>
+                <li><a href="/growth-track/">成长轨迹</a></li>
+            </ul>
+            <div class="user-info" onclick="goToSettings()">
+                <span class="user-name" id="navUserName">王小二</span>
+                <span class="user-status" id="navUserStatus">期末冲刺中</span>
+                <span class="user-points" id="navUserPoints">🍊 20</span>
+                <div class="user-avatar" id="navUserAvatar">王</div>
+            </div>
+        </div>
+    </nav>
+    <div class="main-content">
+        <div class="carousel-container">
+            <div class="carousel-wrapper" id="carouselWrapper">
+                <div class="carousel-slide purple" onclick="openBadgesModal()">
+                    <div class="carousel-date">荣耀时刻</div>
+                    <div class="carousel-title">你已在路上 365 天！</div>
+                    <div class="carousel-desc">恭喜王小二，达成"学富五车"成就，你的笔记已被引用 500+ 次。</div>
+                </div>
+                <div class="carousel-slide orange" onclick="goToGrowthTrack()">
+                    <div class="carousel-date">2026年02月18日 · 星期三</div>
+                    <div class="carousel-title">本周热门学习路径</div>
+                    <div class="carousel-desc">已有 1,280 位伙伴开启了"从零开始的量化金融"实战路径。</div>
+                </div>
+                <div class="carousel-slide blue" onclick="openBookingModal()">
+                    <div class="carousel-date">Coming Soon · 2月15日</div>
+                    <div class="carousel-title">AI导师新课：深度强化学习</div>
+                    <div class="carousel-desc">加入由顶级架构师打造的实战班，领略下一代 AI 的魅力。</div>
+                </div>
+            </div>
+            <div class="carousel-dots">
+                <div class="carousel-dot active" onclick="goToSlide(0)"></div>
+                <div class="carousel-dot" onclick="goToSlide(1)"></div>
+                <div class="carousel-dot" onclick="goToSlide(2)"></div>
+            </div>
+        </div>
+        <div class="section-header">
+            <h2 class="section-title">📚 分类探索</h2>
+            <a href="/resource-explore/" class="view-all-link">查看全部领域</a>
+        </div>
+        <div class="categories">
+            <div class="category-card">
+                <div class="category-icon blue">📄</div>
+                <div class="category-name">精品文档</div>
+                <div class="category-count">PDF、Word、PPT</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon purple">🎬</div>
+                <div class="category-name">视频教程</div>
+                <div class="category-count">名师精讲、实战演示</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon green">🔧</div>
+                <div class="category-name">实用工具</div>
+                <div class="category-count">代码片段、思维导图</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon yellow">👥</div>
+                <div class="category-name">社区分享</div>
+                <div class="category-count">学霸笔记、经验贴</div>
+            </div>
+        </div>
+        <div class="content-grid">
+            <div>
+                <div class="cloud-section">
+                    <div class="cloud-header">
+                        <h3 class="cloud-title">📁 个人云盘</h3>
+                        <div class="cloud-actions">
+                            <input type="text" class="cloud-search" placeholder="搜索文件...">
+                            <input type="file" id="fileInput" style="display: none;" onchange="handleFileUpload(event)">
+                            <button class="cloud-btn" onclick="document.getElementById('fileInput').click()">上传文件</button>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-bottom: 5px;">
+                            <span>已使用空间</span>
+                            <span id="storageText">0 MB / 500 MB</span>
+                        </div>
+                        <div style="height: 6px; background-color: #f0f0f0; border-radius: 3px; overflow: hidden;">
+                            <div id="storageBar" style="height: 100%; background-color: #FF7A2E; width: 0%; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                    <h4 style="font-size: 14px; color: #666; margin-bottom: 10px;">我的文件</h4>
+                    <ul class="file-list" id="cloudFileList">
+                        <li class="file-item">
+                            <div class="file-info">
+                                <div class="file-icon orange">📄</div>
+                                <div class="file-details">
+                                    <div class="file-name">加载中...</div>
+                                    <div class="file-meta">-</div>
+                                </div>
+                            </div>
+                            <span class="file-size">-</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="cloud-section" style="margin-top: 20px;">
+                    <div class="cloud-header">
+                        <h3 class="cloud-title">📂 共享云盘</h3>
+                        <div class="cloud-actions">
+                            <input type="text" class="cloud-search" placeholder="搜索共享文件..." id="sharedFileSearch" onkeyup="filterSharedFiles()">
+                            <input type="file" id="sharedFileInput" style="display: none;" onchange="handleSharedFileUpload(event)">
+                            <button class="cloud-btn" onclick="document.getElementById('sharedFileInput').click()">开始上传</button>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: #f77a28; margin-bottom: 10px;">贡献你的智慧 上传高质量资源可获成长值奖励</p>
+                    <div class="file-type-filters" id="sharedFileTypeFilters">
+                        <button class="file-type-filter active" data-type="all" onclick="filterByFileType('all', this)">全部</button>
+                        <button class="file-type-filter" data-type="pdf" onclick="filterByFileType('pdf', this)">📄 PDF</button>
+                        <button class="file-type-filter" data-type="doc" onclick="filterByFileType('doc', this)">📝 Word</button>
+                        <button class="file-type-filter" data-type="xls" onclick="filterByFileType('xls', this)">📊 Excel</button>
+                        <button class="file-type-filter" data-type="ppt" onclick="filterByFileType('ppt', this)">📽️ PPT</button>
+                        <button class="file-type-filter" data-type="image" onclick="filterByFileType('image', this)">🖼️ 图片</button>
+                        <button class="file-type-filter" data-type="video" onclick="filterByFileType('video', this)">🎬 视频</button>
+                        <button class="file-type-filter" data-type="zip" onclick="filterByFileType('zip', this)">📦 压缩包</button>
+                    </div>
+                    <ul class="file-list-scrollable" id="sharedFileList">
+                        <li class="file-item">
+                            <div class="file-info">
+                                <div class="file-icon blue">📄</div>
+                                <div class="file-details">
+                                    <div class="file-name">加载中...</div>
+                                    <div class="file-meta">-</div>
+                                </div>
+                            </div>
+                            <span class="file-size">-</span>
+                        </li>
+                    </ul>
+                    <div class="file-count-info" id="sharedFileCountInfo"></div>
+                </div>
+            </div>
+            <div>
+                <div class="rank-section">
+                    <div class="rank-header">
+                        <span class="rank-icon">📊</span>
+                        <h3 class="section-title">高分榜单</h3>
+                    </div>
+                    <ul class="rank-list">
+                        <li class="rank-item">
+                            <div class="rank-number">1</div>
+                            <div class="rank-info">
+                                <div class="rank-title">离散数学必刷100题整理</div>
+                                <div class="rank-stats">1.2k人收藏</div>
+                            </div>
+                            <span class="rank-heat">+320</span>
+                        </li>
+                        <li class="rank-item">
+                            <div class="rank-number">2</div>
+                            <div class="rank-info">
+                                <div class="rank-title">清华架构师手绘网络协议图</div>
+                                <div class="rank-stats">980人收藏</div>
+                            </div>
+                            <span class="rank-heat">+280</span>
+                        </li>
+                        <li class="rank-item">
+                            <div class="rank-number">3</div>
+                            <div class="rank-info">
+                                <div class="rank-title">机器学习深度笔记(2025新版)</div>
+                                <div class="rank-stats">856人收藏</div>
+                            </div>
+                            <span class="rank-heat">+250</span>
+                        </li>
+                    </ul>
+                    <button class="view-more-btn">查看更多</button>
+                </div>
+                <div class="contribute-section">
+                    <div class="contribute-icon">⬆️</div>
+                    <div class="contribute-title">贡献你的智慧</div>
+                    <div class="contribute-text">上传高质量资源可获成长值奖励</div>
+                    <button class="contribute-btn" onclick="document.getElementById('fileInput').click()">开始上传</button>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <div>隐私协议 | 用户指南 | 联系我们</div>
+            <div>© 2026 觅知-智能学习伙伴匹配系统</div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="bookingModal">
+        <div class="booking-modal">
+            <div class="booking-header">
+                <span class="booking-title">预约成功</span>
+                <span class="booking-icon">✓</span>
+            </div>
+            <div class="booking-content">
+                <div class="booking-course">AI导师新课</div>
+                <div class="booking-user">王小二</div>
+                <div class="booking-date">2026年3月5号</div>
+            </div>
+            <button class="booking-close-btn" onclick="closeBookingModal()">关闭</button>
+        </div>
+    </div>
+    <div class="modal-overlay" id="uploadModal">
+        <div class="booking-modal">
+            <div class="booking-header" style="background: linear-gradient(135deg, #52C41A 0%, #73D13D 100%);">
+                <span class="booking-title">上传成功</span>
+                <span class="booking-icon">✓</span>
+            </div>
+            <div class="booking-content">
+                <div class="booking-course" id="uploadFileName">文件名.pdf</div>
+                <div class="booking-user" id="uploadFileSize">文件大小: 2.5 MB</div>
+                <div class="booking-date" id="uploadTime">上传时间: 2026-02-18 15:30</div>
+            </div>
+            <button class="booking-close-btn" style="background-color: #F6FFED; color: #52C41A;" onclick="closeUploadModal()">关闭</button>
+        </div>
+    </div>
+    <script src="/static/js/api.js"></script>
+    <script>
+        // 轮播图功能
+        let currentSlide = 0;
+        const totalSlides = 3;
+        const wrapper = document.getElementById('carouselWrapper');
+        const dots = document.querySelectorAll('.carousel-dot');
+        function goToSlide(index) {
+            currentSlide = index;
+            wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+        // 自动轮播
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            goToSlide(currentSlide);
+        }, 5000);
+        // 打开预约弹窗
+        function openBookingModal() {
+            document.getElementById('bookingModal').classList.add('active');
+        }
+        // 关闭预约弹窗
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+        }
+        // 跳转到成长轨迹
+        function goToGrowthTrack() {
+            window.location.href = '/growth-track/';
+        }
+        // 文件上传处理
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('description', '');
+                    formData.append('is_public', 'false');
+                    const response = await fetch('/api/files/upload/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCSRFToken()
+                        },
+                        body: formData
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        // 显示文件信息
+                        document.getElementById('uploadFileName').textContent = result.file.filename;
+                        // 格式化文件大小
+                        const sizeInMB = (result.file.file_size / (1024 * 1024)).toFixed(2);
+                        document.getElementById('uploadFileSize').textContent = `文件大小: ${sizeInMB} MB`;
+                        // 显示上传时间
+                        document.getElementById('uploadTime').textContent = `上传时间: ${result.file.uploaded_at}`;
+                        // 显示成功弹窗
+                        document.getElementById('uploadModal').classList.add('active');
+                        // 刷新文件列表
+                        await loadCloudFiles();
+                    } else {
+                        alert(result.message || '文件上传失败');
+                    }
+                } catch (error) {
+                    console.error('文件上传失败:', error);
+                    alert('文件上传失败，请重试');
+                } finally {
+                    // 清空文件输入框，以便可以再次选择同一文件
+                    event.target.value = '';
+                }
+            }
+        }
+        // 共享文件数据缓存
+        let allSharedFiles = [];
+        let currentFileTypeFilter = 'all';
+        const MAX_DISPLAY_FILES = 50;
+        // 加载共享云盘文件
+        async function loadSharedFiles() {
+            try {
+                const result = await API.file.getSharedList();
+                const fileList = document.getElementById('sharedFileList');
+                if (!result.success) {
+                    console.error('加载共享文件失败:', result.message);
+                    fileList.innerHTML = `
+                        <li class="file-item" style="justify-content: center; color: #999;">
+                            <span>加载失败，请刷新页面</span>
+                        </li>
+                    `;
+                    return;
+                }
+                if (result.files && result.files.length > 0) {
+                    allSharedFiles = result.files;
+                    renderSharedFileList();
+                } else {
+                    allSharedFiles = [];
+                    fileList.innerHTML = `
+                        <li class="file-item" style="justify-content: center; color: #999;">
+                            <span>暂无共享文件，成为第一个贡献者吧！</span>
+                        </li>
+                    `;
+                    document.getElementById('sharedFileCountInfo').textContent = '';
+                }
+            } catch (error) {
+                console.error('加载共享文件失败:', error);
+                document.getElementById('sharedFileList').innerHTML = `
+                    <li class="file-item" style="justify-content: center; color: #999;">
+                        <span>加载失败，请刷新页面</span>
+                    </li>
+                `;
+            }
+        }
+        // 根据文件类型过滤并渲染共享文件列表
+        function renderSharedFileList() {
+            const fileList = document.getElementById('sharedFileList');
+            const countInfo = document.getElementById('sharedFileCountInfo');
+            const searchTerm = document.getElementById('sharedFileSearch')?.value?.toLowerCase() || '';
+            let filteredFiles = allSharedFiles.filter(f => {
+                const fileExt = f.filename.split('.').pop().toLowerCase();
+                if (currentFileTypeFilter !== 'all') {
+                    if (currentFileTypeFilter === 'pdf' && !['pdf'].includes(fileExt)) return false;
+                    if (currentFileTypeFilter === 'doc' && !['doc', 'docx'].includes(fileExt)) return false;
+                    if (currentFileTypeFilter === 'xls' && !['xls', 'xlsx'].includes(fileExt)) return false;
+                    if (currentFileTypeFilter === 'ppt' && !['ppt', 'pptx'].includes(fileExt)) return false;
+                    if (currentFileTypeFilter === 'image' && !['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(fileExt)) return false;
+                    if (currentFileTypeFilter === 'video' && !['mp4', 'avi', 'mov', 'mkv', 'flv', 'wmv'].includes(fileExt)) return false;
+                    if (currentFileTypeFilter === 'zip' && !['zip', 'rar', '7z', 'tar', 'gz'].includes(fileExt)) return false;
+                }
+                if (searchTerm && !f.filename.toLowerCase().includes(searchTerm)) return false;
+                return true;
+            });
+            const totalFiltered = filteredFiles.length;
+            const displayFiles = filteredFiles.slice(0, MAX_DISPLAY_FILES);
+            const iconMap = {
+                'pdf': '📘',
+                'doc': '📝',
+                'docx': '📝',
+                'xls': '📊',
+                'xlsx': '📊',
+                'ppt': '📑',
+                'pptx': '📑',
+                'png': '🖼️',
+                'jpg': '🖼️',
+                'jpeg': '🖼️',
+                'gif': '🖼️',
+                'webp': '🖼️',
+                'zip': '📦',
+                'rar': '📦',
+                '7z': '📦',
+                'mp4': '🎬',
+                'avi': '🎬',
+                'mov': '🎬',
+                'mkv': '🎬',
+                'md': '📋'
+            };
+            fileList.innerHTML = displayFiles.map(f => {
+                const sizeInKB = (f.file_size / 1024).toFixed(1);
+                const sizeText = f.file_size > 1024 * 1024 
+                    ? `${(f.file_size / (1024 * 1024)).toFixed(2)} MB` 
+                    : `${sizeInKB} KB`;
+                const fileExt = f.filename.split('.').pop().toLowerCase();
+                const icon = iconMap[fileExt] || '📄';
+                const isDoc = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(fileExt);
+                return `
+                <li class="file-item">
+                    <div class="file-info" style="cursor: pointer;" onclick="downloadFile(${f.id})">
+                        <div class="file-icon ${isDoc ? 'blue' : 'orange'}">${icon}</div>
+                        <div class="file-details">
+                            <div class="file-name">${f.filename}</div>
+                            <div class="file-meta">上传者: ${f.uploader_nickname} · ${f.uploaded_at}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <button style="padding: 4px 12px; background-color: #FF7A2E; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;" onclick="downloadFile(${f.id})">下载</button>
+                    </div>
+                </li>
+            `}).join('');
+            if (totalFiltered > MAX_DISPLAY_FILES) {
+                countInfo.textContent = `显示 ${MAX_DISPLAY_FILES}/${totalFiltered} 个文件`;
+            } else if (totalFiltered > 0) {
+                countInfo.textContent = `共 ${totalFiltered} 个文件`;
+            } else {
+                countInfo.textContent = '没有找到匹配的文件';
+            }
+        }
+        // 按文件类型过滤
+        function filterByFileType(type, btn) {
+            currentFileTypeFilter = type;
+            document.querySelectorAll('.file-type-filter').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderSharedFileList();
+        }
+        // 搜索过滤共享文件
+        function filterSharedFiles() {
+            renderSharedFileList();
+        }
+        // 共享文件上传处理
+        async function handleSharedFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('description', '');
+                    formData.append('is_public', 'true');
+                    const response = await fetch('/api/files/upload/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCSRFToken()
+                        },
+                        body: formData
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('上传成功！共享文件已发布到共享云盘');
+                        await loadSharedFiles();
+                    } else {
+                        alert(result.message || '文件上传失败');
+                    }
+                } catch (error) {
+                    console.error('文件上传失败:', error);
+                    alert('文件上传失败，请重试');
+                } finally {
+                    event.target.value = '';
+                }
+            }
+        }
+        function getCSRFToken() {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, 10) === 'csrftoken=') {
+                        cookieValue = decodeURIComponent(cookie.substring(10));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        // 关闭上传成功弹窗
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+        }
+        // 点击上传弹窗遮罩层关闭
+        document.getElementById('uploadModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeUploadModal();
+            }
+        });
+        // 打开勋章弹窗（从成长轨迹页面引入）
+        function openBadgesModal() {
+            // 创建勋章弹窗
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.id = 'badgesModal';
+            modal.innerHTML = `
+                <div class="badges-modal" style="background-color: #FFF9F0; border-radius: 12px; width: 90%; max-width: 600px; max-height: 80vh; overflow: hidden; position: relative;">
+                    <button class="badges-modal-close" onclick="closeBadgesModal()" style="position: absolute; top: 15px; right: 15px; width: 30px; height: 30px; background-color: #FF7A2E; color: white; border: none; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; z-index: 10;">×</button>
+                    <div class="badges-modal-header" style="padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f0f0;">
+                        <div>
+                            <div class="badges-modal-title" style="font-size: 24px; font-weight: bold; color: #FF7A2E;">我的勋章</div>
+                            <div class="badges-modal-subtitle" style="font-size: 14px; color: #999; margin-top: 5px;">见证你的每一分耕耘与进步</div>
+                        </div>
+                        <div class="badges-modal-stats" style="text-align: right;">
+                            <div class="badges-modal-count" style="font-size: 18px; font-weight: bold; color: #FF7A2E;">已解锁 12/24 个成就</div>
+                            <div class="badges-modal-progress" style="width: 100px; height: 6px; background-color: #FFD7B3; border-radius: 3px; margin-top: 5px; overflow: hidden;">
+                                <div class="badges-modal-progress-bar" style="height: 100%; background-color: #FF7A2E; border-radius: 3px; width: 50%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="badges-modal-content" style="padding: 20px; overflow-y: auto; max-height: calc(80vh - 100px);">
+                        <div class="badges-modal-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+                            <div class="badge-modal-item" style="background-color: white; border-radius: 12px; padding: 20px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                <div class="badge-modal-icon" style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; background-color: #FFF3E6;">☀️</div>
+                                <div class="badge-modal-name" style="font-size: 12px; color: #333; font-weight: 500;">晨间战神</div>
+                            </div>
+                            <div class="badge-modal-item" style="background-color: white; border-radius: 12px; padding: 20px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                <div class="badge-modal-icon" style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; background-color: #FFF3E6;">📚</div>
+                                <div class="badge-modal-name" style="font-size: 12px; color: #333; font-weight: 500;">百科达人</div>
+                            </div>
+                            <div class="badge-modal-item" style="background-color: white; border-radius: 12px; padding: 20px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                <div class="badge-modal-icon" style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; background-color: #FFF3E6;">🏃</div>
+                                <div class="badge-modal-name" style="font-size: 12px; color: #333; font-weight: 500;">学习马拉松</div>
+                            </div>
+                            <div class="badge-modal-item" style="background-color: white; border-radius: 12px; padding: 20px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                <div class="badge-modal-icon" style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; background-color: #FFF3E6;">🏆</div>
+                                <div class="badge-modal-name" style="font-size: 12px; color: #333; font-weight: 500;">全科大师</div>
+                            </div>
+                            <div class="badge-modal-item" style="background-color: white; border-radius: 12px; padding: 20px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                <div class="badge-modal-icon" style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; background-color: #FFF3E6;">🌙</div>
+                                <div class="badge-modal-name" style="font-size: 12px; color: #333; font-weight: 500;">夜猫子学者</div>
+                            </div>
+                            <div class="badge-modal-item" style="background-color: white; border-radius: 12px; padding: 20px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                <div class="badge-modal-icon" style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; background-color: #FFF3E6;">📝</div>
+                                <div class="badge-modal-name" style="font-size: 12px; color: #333; font-weight: 500;">词霸回归</div>
+                            </div>
+                            <div class="badge-modal-item" style="background-color: white; border-radius: 12px; padding: 20px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                <div class="badge-modal-icon" style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; background-color: #FFF3E6;">⭐</div>
+                                <div class="badge-modal-name" style="font-size: 12px; color: #333; font-weight: 500;">满分先锋</div>
+                            </div>
+                            <div class="badge-modal-item" style="background-color: white; border-radius: 12px; padding: 20px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                <div class="badge-modal-icon" style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; background-color: #FFF3E6;">⏰</div>
+                                <div class="badge-modal-name" style="font-size: 12px; color: #333; font-weight: 500;">专注先锋</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+            // 点击遮罩层关闭
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeBadgesModal();
+                }
+            });
+        }
+        // 关闭勋章弹窗
+        function closeBadgesModal() {
+            const modal = document.getElementById('badgesModal');
+            if (modal) {
+                modal.remove();
+            }
+            document.body.style.overflow = '';
+        }
+        // 点击预约弹窗遮罩层关闭
+        document.getElementById('bookingModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBookingModal();
+            }
+        });
+        // 从后端加载用户信息
+        async function loadUserInfo() {
+            try {
+                const result = await API.user.getInfo();
+                if (result.success) {
+                    const user = result.user;
+                    document.getElementById('navUserName').textContent = user.nickname;
+                    document.getElementById('navUserStatus').textContent = user.status || '学习中';
+                    document.getElementById('navUserPoints').textContent = `🍊 ${user.points || 0}`;
+                    if (user.avatar) {
+                        document.getElementById('navUserAvatar').innerHTML = `<img src="${user.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                    } else {
+                        document.getElementById('navUserAvatar').textContent = user.nickname.charAt(0);
+                    }
+                    // 同时保存到localStorage
+                    localStorage.setItem('userInfo', JSON.stringify(user));
+                } else {
+                    // 如果未登录，尝试从localStorage加载
+                    const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+                    if (userInfo.nickname) {
+                        document.getElementById('navUserName').textContent = userInfo.nickname;
+                        if (userInfo.status) {
+                            document.getElementById('navUserStatus').textContent = userInfo.status;
+                        }
+                        if (userInfo.points) {
+                            document.getElementById('navUserPoints').textContent = `🍊 ${userInfo.points}`;
+                        }
+                        if (userInfo.avatar) {
+                            document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+                // 从localStorage加载作为备选
+                const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+                if (userInfo.nickname) {
+                    document.getElementById('navUserName').textContent = userInfo.nickname;
+                    if (userInfo.status) {
+                        document.getElementById('navUserStatus').textContent = userInfo.status;
+                    }
+                    if (userInfo.points) {
+                        document.getElementById('navUserPoints').textContent = `🍊 ${userInfo.points}`;
+                    }
+                    if (userInfo.avatar) {
+                        document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                    }
+                }
+            }
+        }
+        // 加载个人云盘文件
+        async function loadCloudFiles() {
+            try {
+                const response = await fetch('/api/files/list/', {
+                    method: 'GET',
+                    headers: {
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                });
+                const result = await response.json();
+                const fileList = document.getElementById('cloudFileList');
+                const MAX_STORAGE = 500 * 1024 * 1024;
+                let usedStorage = 0;
+                if (result.success && result.files && result.files.length > 0) {
+                    fileList.innerHTML = '';
+                    result.files.forEach(file => {
+                        usedStorage += file.file_size;
+                        const sizeInKB = (file.file_size / 1024).toFixed(1);
+                        const sizeText = file.file_size > 1024 * 1024 
+                            ? `${(file.file_size / (1024 * 1024)).toFixed(2)} MB` 
+                            : `${sizeInKB} KB`;
+                        const fileExt = file.filename.split('.').pop().toLowerCase();
+                        const isPdf = fileExt === 'pdf';
+                        const li = document.createElement('li');
+                        li.className = 'file-item';
+                        li.innerHTML = `
+                            <div class="file-info" style="cursor: pointer;" onclick="downloadFile(${file.id})">
+                                <div class="file-icon ${isPdf ? 'blue' : 'orange'}">${isPdf ? '📘' : '📄'}</div>
+                                <div class="file-details">
+                                    <div class="file-name">${file.filename}</div>
+                                    <div class="file-meta">${sizeText} · ${file.uploaded_at}</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button style="padding: 4px 12px; background-color: #FF7A2E; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;" onclick="downloadFile(${file.id})">下载</button>
+                                <button style="padding: 4px 12px; background-color: #f0f0f0; color: #666; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;" onclick="deleteFile(${file.id})">删除</button>
+                            </div>
+                        `;
+                        fileList.appendChild(li);
+                    });
+                } else {
+                    fileList.innerHTML = `
+                        <li class="file-item" style="justify-content: center; color: #999;">
+                            <span>暂无文件，点击上方按钮上传</span>
+                        </li>
+                    `;
+                }
+                const usedMB = (usedStorage / (1024 * 1024)).toFixed(2);
+                const usedPercent = ((usedStorage / MAX_STORAGE) * 100).toFixed(1);
+                document.getElementById('storageText').textContent = `${usedMB} MB / 500 MB`;
+                document.getElementById('storageBar').style.width = `${usedPercent}%`;
+                if (usedPercent > 90) {
+                    document.getElementById('storageBar').style.backgroundColor = '#FF4444';
+                } else if (usedPercent > 70) {
+                    document.getElementById('storageBar').style.backgroundColor = '#FFA500';
+                } else {
+                    document.getElementById('storageBar').style.backgroundColor = '#FF7A2E';
+                }
+            } catch (error) {
+                console.error('加载个人云盘文件失败:', error);
+                document.getElementById('cloudFileList').innerHTML = `
+                    <li class="file-item" style="justify-content: center; color: #999;">
+                        <span>加载失败，请刷新页面</span>
+                    </li>
+                `;
+            }
+        }
+        function downloadFile(fileId) {
+            window.location.href = `/api/files/download/${fileId}/`;
+        }
+        async function deleteFile(fileId) {
+            if (!confirm('确定要删除这个文件吗？')) return;
+            try {
+                const response = await fetch(`/api/files/delete/${fileId}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('文件删除成功');
+                    await loadCloudFiles();
+                } else {
+                    alert(result.message || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除文件失败:', error);
+                alert('删除失败');
+            }
+        }
+        // 加载高分榜单
+        async function loadRankings() {
+            try {
+                // 这里可以添加获取高分榜单的API调用
+                // 暂时使用默认数据
+            } catch (error) {
+                console.error('加载高分榜单失败:', error);
+            }
+        }
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadUserInfo();
+            await loadCloudFiles();
+            await loadSharedFiles();
+            await loadRankings();
+        });
+        // 跳转到设置页面
+        function goToSettings() {
+            window.location.href = '/settings/';
+        }
+    </script>
+</body>
+</html>

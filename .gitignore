@@ -1,0 +1,22 @@
+# 数据库与媒体文件不入库
+BuddyMatcher/db.sqlite3
+BuddyMatcher/media/
+
+# 备份目录不入库
+备份_*/
+
+# 申请材料二进制文件不入库（文档以 md 源文件为准）
+*.pdf
+*.docx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 本地 CSV 数据（library_data 来源）
+BuddyMatcher/*.csv
+BuddyMatcher/library_data/
+BuddyMatcher/myapp/config/
+BuddyMatcher/myapp/sql/
