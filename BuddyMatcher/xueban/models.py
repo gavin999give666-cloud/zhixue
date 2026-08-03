@@ -317,3 +317,27 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.user.nickname} - {self.title}"
+
+
+class Feedback(models.Model):
+    """用户意见反馈。评级 1-5 星，type 是前端选的反馈分类。
+
+    起初只是想给帮助页一个能跑的接口，后来发现反馈对迭代挺有用，
+    就正式建了表存起来，管理员在后台能看到原始记录。
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='feedbacks', verbose_name='反馈用户')
+    feedback_type = models.CharField(max_length=20, default='其他', verbose_name='反馈类型')
+    content = models.TextField(verbose_name='反馈内容')
+    rating = models.IntegerField(default=5, verbose_name='满意度评分')
+    contact = models.CharField(max_length=100, blank=True, null=True, verbose_name='联系方式')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='提交时间')
+
+    class Meta:
+        verbose_name = '意见反馈'
+        verbose_name_plural = '意见反馈'
+        db_table = 'feedback'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.nickname}({self.rating}星): {self.content[:20]}"
