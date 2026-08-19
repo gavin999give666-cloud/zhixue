@@ -1,0 +1,794 @@
+{% extends "base.html" %}
+
+{% block title %}管理看板 - 挚学{% endblock %}
+{% block page_title %}管理看板{% endblock %}
+{% block nav_admin %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* 统计卡网格：两排各 4 张 */
+    .admin-stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-lg);
+        margin-bottom: var(--space-xl);
+    }
+    .stat-card { min-width: 0; }
+
+    /* 主内容两栏布局 */
+    .admin-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-xl);
+        align-items: start;
+        margin-bottom: var(--space-xl);
+    }
+
+    /* 最近注册用户列表 */
+    .user-list-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        padding: var(--space-md);
+        border-radius: var(--radius-sm);
+        transition: background var(--transition-fast);
+    }
+    .user-list-item:hover { background: var(--color-surface-hover); }
+    .user-list-item + .user-list-item { border-top: 1px solid var(--color-border-light); }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: var(--text-sm); font-weight: 600; color: var(--color-text); }
+    .user-phone { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
+    .user-time { font-size: var(--text-xs); color: var(--color-text-light); white-space: nowrap; }
+
+    /* 待办事项列表 */
+    .admin-todo-item {
+        display: flex;
+        gap: var(--space-md);
+        padding: var(--space-md);
+        border-radius: var(--radius-sm);
+        transition: background var(--transition-fast);
+    }
+    .admin-todo-item:hover { background: var(--color-surface-hover); }
+    .admin-todo-item + .admin-todo-item { border-top: 1px solid var(--color-border-light); }
+    .admin-todo-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--text-lg);
+        flex-shrink: 0;
+    }
+    .admin-todo-item.report .admin-todo-icon { background: var(--color-danger-bg); }
+    .admin-todo-item.topic .admin-todo-icon { background: var(--color-warning-bg); }
+    .admin-todo-body { flex: 1; min-width: 0; }
+    .admin-todo-title { font-size: var(--text-sm); font-weight: 600; color: var(--color-text); margin-bottom: 2px; }
+    .admin-todo-desc {
+        font-size: var(--text-xs);
+        color: var(--color-text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    .admin-todo-time { font-size: var(--text-xs); color: var(--color-text-light); margin-top: 4px; }
+
+    /* 真实数据统计 */
+    .lib-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-lg);
+    }
+    .lib-stat {
+        background: var(--color-bg-alt);
+        border-radius: var(--radius-md);
+        padding: var(--space-lg);
+        text-align: center;
+    }
+    .lib-stat .lib-stat-value { font-size: var(--text-2xl); font-weight: 700; color: var(--color-primary); }
+    .lib-stat .lib-stat-label { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px; }
+
+    /* ===== 待办操作按钮 ===== */
+    .todo-actions {
+        display: flex;
+        gap: var(--space-sm);
+        margin-top: var(--space-sm);
+        flex-wrap: wrap;
+    }
+    .todo-btn {
+        padding: 5px 12px;
+        font-size: var(--text-xs);
+        font-weight: 600;
+        border-radius: var(--radius-full);
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+    }
+    .todo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .todo-btn.pass { border-color: var(--color-success, #16a34a); color: var(--color-success, #16a34a); }
+    .todo-btn.pass:hover:not(:disabled) { background: var(--color-success-bg, #f0fdf4); }
+    .todo-btn.deny { border-color: var(--color-danger, #dc2626); color: var(--color-danger, #dc2626); }
+    .todo-btn.deny:hover:not(:disabled) { background: var(--color-danger-bg, #fef2f2); }
+
+    /* ===== 用户/帖子管理操作区 ===== */
+    .manage-toolbar {
+        display: flex;
+        gap: var(--space-sm);
+        align-items: center;
+        margin-bottom: var(--space-md);
+    }
+    .manage-search {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        font-size: var(--text-sm);
+        outline: none;
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+    .manage-search:focus { border-color: var(--color-primary); }
+    .toolbar-btn {
+        padding: 8px 14px;
+        font-size: var(--text-sm);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        background: var(--color-surface);
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all var(--transition-fast);
+    }
+    .toolbar-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+    .manage-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+    .manage-table th {
+        text-align: left;
+        font-size: var(--text-xs);
+        color: var(--color-text-muted);
+        font-weight: 600;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--color-border);
+        white-space: nowrap;
+    }
+    .manage-table td {
+        padding: 10px;
+        border-bottom: 1px solid var(--color-border-light);
+        vertical-align: middle;
+    }
+    .manage-table tr:last-child td { border-bottom: none; }
+    .manage-table td.ellipsis-cell {
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .row-actions { display: flex; gap: 6px; white-space: nowrap; }
+    .row-btn {
+        padding: 4px 10px;
+        font-size: var(--text-xs);
+        border-radius: var(--radius-full);
+        border: 1px solid var(--color-border);
+        background: transparent;
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+    }
+    .row-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+    .row-btn.warn { border-color: var(--color-warning, #f59e0b); color: var(--color-warning, #f59e0b); }
+    .row-btn.warn:hover { background: var(--color-warning-bg, #fffbeb); }
+    .row-btn.danger { border-color: var(--color-danger, #dc2626); color: var(--color-danger, #dc2626); }
+    .row-btn.danger:hover { background: var(--color-danger-bg, #fef2f2); }
+
+    .status-chip {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: var(--radius-full);
+        font-size: var(--text-xs);
+        font-weight: 600;
+    }
+    .status-chip.ok { background: var(--color-success-bg, #f0fdf4); color: var(--color-success, #16a34a); }
+    .status-chip.banned { background: var(--color-danger-bg, #fef2f2); color: var(--color-danger, #dc2626); }
+    .status-chip.admin-chip { background: var(--color-primary-soft); color: var(--color-primary); }
+    .pin-flag {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: var(--radius-full);
+        font-size: var(--text-xs);
+        background: var(--color-warning-bg, #fffbeb);
+        color: var(--color-warning, #d97706);
+        font-weight: 600;
+        margin-right: 4px;
+    }
+
+    /* ===== 重置密码弹窗 ===== */
+    .pwd-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .pwd-overlay.show { display: flex; }
+    .pwd-card {
+        background: var(--color-surface);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 380px;
+        padding: 26px;
+    }
+    .pwd-card .pwd-title { font-size: var(--text-lg); font-weight: 700; margin-bottom: 6px; }
+    .pwd-card .pwd-desc { font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: 18px; line-height: 1.6; }
+    .pwd-card .form-input { width: 100%; box-sizing: border-box; }
+    .pwd-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .pwd-actions button {
+        flex: 1;
+        padding: 10px;
+        border-radius: var(--radius-sm);
+        font-size: var(--text-sm);
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .pwd-actions .cancel { border: 1px solid var(--color-border); background: transparent; color: var(--color-text-secondary); }
+    .pwd-actions .confirm { border: none; background: var(--color-primary); color: #fff; }
+    .pwd-actions .confirm:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    @media (max-width: 1024px) {
+        .admin-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .admin-grid { grid-template-columns: 1fr; }
+        .lib-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+        .admin-stats-row { grid-template-columns: 1fr; }
+        .lib-stats-grid { grid-template-columns: 1fr; }
+        .manage-table { display: block; overflow-x: auto; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 第一排统计卡 -->
+<div class="admin-stats-row">
+    <div class="stat-card">
+        <div class="stat-icon primary">🧑‍🎓</div>
+        <div class="stat-value" id="statUserCount">--</div>
+        <div class="stat-label">平台用户数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon success">🤝</div>
+        <div class="stat-value" id="statPartnerCount">--</div>
+        <div class="stat-label">搭子关系数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon warning">📁</div>
+        <div class="stat-value" id="statGroupCount">--</div>
+        <div class="stat-label">学习小组数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon info">📝</div>
+        <div class="stat-value" id="statPostCount">--</div>
+        <div class="stat-label">帖子数</div>
+    </div>
+</div>
+
+<!-- 第二排统计卡 -->
+<div class="admin-stats-row">
+    <div class="stat-card">
+        <div class="stat-icon primary">📚</div>
+        <div class="stat-value" id="statFileCount">--</div>
+        <div class="stat-label">资源文件数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon warning">💬</div>
+        <div class="stat-value" id="statFeedbackCount">--</div>
+        <div class="stat-label">意见反馈数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon warning">🛡️</div>
+        <div class="stat-value" id="statPendingReports">--</div>
+        <div class="stat-label">举报处理中</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon info">📊</div>
+        <div class="stat-value" id="statLibraryUsers">--</div>
+        <div class="stat-label">真实数据覆盖用户数</div>
+    </div>
+</div>
+
+<!-- 主内容两栏：平台数据总览 + 待办事项 -->
+<div class="admin-grid">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">平台数据总览</div>
+            <span class="badge badge-primary">最近注册</span>
+        </div>
+        <div id="recentUsersContainer">
+            <div class="loading">加载中</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">待办事项</div>
+            <span class="badge badge-warning" id="todoBadge">--</span>
+        </div>
+        <div id="todosContainer">
+            <div class="loading">加载中</div>
+        </div>
+    </div>
+</div>
+
+<!-- 真实数据统计 -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">真实数据统计</div>
+        <span class="badge badge-success">真实脱敏数据</span>
+    </div>
+    <div id="libraryStatsContainer">
+        <div class="loading">加载中</div>
+    </div>
+</div>
+
+<!-- ===== 用户管理 ===== -->
+<div class="card" style="margin-top: var(--space-xl);">
+    <div class="card-header">
+        <div class="card-title">👥 用户管理</div>
+        <span class="badge badge-primary">最多展示 50 条</span>
+    </div>
+    <div class="card-body">
+        <div class="manage-toolbar">
+            <input type="text" class="manage-search" id="userSearchInput"
+                   placeholder="按昵称 / 手机号 / 学号搜索，回车或点右侧按钮执行" maxlength="20">
+            <button type="button" class="toolbar-btn" onclick="AdminBoard.searchUsers()">搜索</button>
+            <button type="button" class="toolbar-btn" onclick="document.getElementById('userSearchInput').value=''; AdminBoard.loadUsers()">重置</button>
+        </div>
+        <div id="userManageContainer">
+            <div class="loading">加载中</div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 帖子管理 ===== -->
+<div class="card" style="margin-top: var(--space-xl);">
+    <div class="card-header">
+        <div class="card-title">📝 帖子管理</div>
+        <span class="badge badge-primary">最近 30 条</span>
+    </div>
+    <div class="card-body">
+        <div id="postManageContainer">
+            <div class="loading">加载中</div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 重置密码弹窗 ===== -->
+<div class="pwd-overlay" id="pwdResetOverlay">
+    <div class="pwd-card">
+        <div class="pwd-title">重置用户密码</div>
+        <div class="pwd-desc" id="pwdResetTargetDesc"></div>
+        <input type="text" class="form-input" id="pwdResetInput" placeholder="输入新密码（至少 6 位）" maxlength="30">
+        <div class="pwd-actions">
+            <button type="button" class="cancel" onclick="AdminBoard.closePwdModal()">取消</button>
+            <button type="button" class="confirm" id="pwdResetConfirmBtn" onclick="AdminBoard.submitPwdReset()">确认重置</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* === 管理看板数据加载 === */
+
+const loadErrorHtml =
+    '<div class="empty-state">' +
+    '<div class="empty-icon">⚠️</div>' +
+    '<div class="empty-title">加载失败</div>' +
+    '<div class="empty-desc">请稍后重试</div>' +
+    '</div>';
+
+function setStat(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = (value === null || value === undefined) ? '--' : value;
+}
+
+async function apiFetch(url) {
+    const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+}
+
+/* 平台统计（4 个接口之一：/api/admin/overview/） */
+async function loadOverview() {
+    const statIds = [
+        'statUserCount', 'statPartnerCount', 'statGroupCount', 'statPostCount',
+        'statFileCount', 'statFeedbackCount', 'statPendingReports'
+    ];
+    try {
+        const result = await apiFetch('/api/admin/overview/');
+        if (!result.success) throw new Error(result.message || '加载失败');
+        setStat('statUserCount', result.user_count);
+        setStat('statPartnerCount', result.partner_count);
+        setStat('statGroupCount', result.group_count);
+        setStat('statPostCount', result.post_count);
+        setStat('statFileCount', result.file_count);
+        setStat('statFeedbackCount', result.feedback_count);
+        setStat('statPendingReports', result.pending_reports);
+    } catch (e) {
+        console.error('加载平台统计失败:', e);
+        statIds.forEach(function(id) { setStat(id, '--'); });
+    }
+}
+
+/* 最近注册用户（/api/admin/recent-users/） */
+async function loadRecentUsers() {
+    const container = document.getElementById('recentUsersContainer');
+    try {
+        const result = await apiFetch('/api/admin/recent-users/');
+        if (!result.success) throw new Error(result.message || '加载失败');
+        const users = result.users || [];
+        if (!users.length) {
+            container.innerHTML =
+                '<div class="empty-state">' +
+                '<div class="empty-icon">🧑‍🎓</div>' +
+                '<div class="empty-title">暂无注册用户</div>' +
+                '</div>';
+            return;
+        }
+        let html = '';
+        users.forEach(function(u) {
+            html += '<div class="user-list-item">' +
+                '<div class="avatar-circle avatar-sm">' + escapeHtml((u.nickname || 'U').charAt(0)) + '</div>' +
+                '<div class="user-info">' +
+                '<div class="user-name">' + escapeHtml(u.nickname || '匿名用户') + '</div>' +
+                '<div class="user-phone">' + escapeHtml(u.phone || '') + '</div>' +
+                '</div>' +
+                '<div class="user-time">' + escapeHtml(u.created_at || '') + '</div>' +
+                '</div>';
+        });
+        container.innerHTML = html;
+    } catch (e) {
+        console.error('加载最近用户失败:', e);
+        container.innerHTML = loadErrorHtml;
+    }
+}
+
+/* 待办事项（/api/admin/todos/） */
+async function loadTodos() {
+    const container = document.getElementById('todosContainer');
+    try {
+        const result = await apiFetch('/api/admin/todos/');
+        if (!result.success) throw new Error(result.message || '加载失败');
+        const reports = result.reports || [];
+        const topics = result.topics || [];
+
+        const badge = document.getElementById('todoBadge');
+        if (badge) badge.textContent = '待处理 ' + (reports.length + topics.length);
+
+        if (!reports.length && !topics.length) {
+            container.innerHTML =
+                '<div class="empty-state">' +
+                '<div class="empty-icon">✅</div>' +
+                '<div class="empty-title">暂无待办事项</div>' +
+                '<div class="empty-desc">举报与话题审核都已处理完毕</div>' +
+                '</div>';
+            return;
+        }
+
+        let html = '';
+        reports.forEach(function(r) {
+            html += '<div class="admin-todo-item report">' +
+                '<div class="admin-todo-icon">🚨</div>' +
+                '<div class="admin-todo-body">' +
+                '<div class="admin-todo-title"><span class="badge badge-danger">举报</span> ' +
+                escapeHtml(r.report_type_display || '举报') + ' · 被举报：' + escapeHtml(r.target_user_nickname || '未知') +
+                '（举报人：' + escapeHtml(r.reporter_nickname || '匿名') + '）</div>' +
+                '<div class="admin-todo-desc">' + escapeHtml(r.description || '') + '</div>' +
+                '<div class="admin-todo-time">' + escapeHtml(r.created_at || '') + '</div>' +
+                '<div class="todo-actions">' +
+                '<button class="todo-btn pass" onclick="handleReportAction(' + r.id + ', \'resolved\')">查实处理</button>' +
+                '<button class="todo-btn deny" onclick="handleReportAction(' + r.id + ', \'dismissed\')">核实驳回</button>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+        });
+        topics.forEach(function(t) {
+            html += '<div class="admin-todo-item topic">' +
+                '<div class="admin-todo-icon">🗂️</div>' +
+                '<div class="admin-todo-body">' +
+                '<div class="admin-todo-title"><span class="badge badge-warning">话题审核</span> ' +
+                escapeHtml(t.title || '') + '</div>' +
+                '<div class="admin-todo-desc">创建者：' + escapeHtml(t.creator_nickname || '未知') + '</div>' +
+                '<div class="admin-todo-time">' + escapeHtml(t.created_at || '') + '</div>' +
+                '<div class="todo-actions">' +
+                '<button class="todo-btn pass" onclick="handleTopicAction(' + t.id + ', \'approve\')">审核通过</button>' +
+                '<button class="todo-btn deny" onclick="handleTopicAction(' + t.id + ', \'reject\')">拒绝</button>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+        });
+        container.innerHTML = html;
+    } catch (e) {
+        console.error('加载待办事项失败:', e);
+        container.innerHTML = loadErrorHtml;
+    }
+}
+
+/* ===== 举报处理：resolved=查实 dismissed=驳回 ===== */
+async function handleReportAction(reportId, action) {
+    const actionText = action === 'resolved' ? '查实处理' : '驳回';
+    if (!confirm('确认对这条举报执行【' + actionText + '】？处理后会给举报人发送结果通知。')) return;
+    try {
+        const result = await API.admin.processReport(reportId, action);
+        if (result.success) {
+            showToast(result.message || '操作成功', 'success');
+            loadTodos();
+            loadOverview();
+        } else {
+            showToast(result.message || '操作失败', 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请稍后重试', 'error');
+    }
+}
+
+/* ===== 话题审核：approve=通过 reject=拒绝 ===== */
+async function handleTopicAction(topicId, action) {
+    const actionText = action === 'approve' ? '审核通过（话题将上榜）' : '拒绝（话题不再展示）';
+    if (!confirm('确认对该话题执行【' + actionText + '】？')) return;
+    try {
+        const result = action === 'approve'
+            ? await API.topic.approve(topicId)
+            : await API.topic.reject(topicId);
+        if (result.success) {
+            showToast(result.message || '操作成功', 'success');
+            loadTodos();
+            loadOverview();
+        } else {
+            showToast(result.message || '操作失败', 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请稍后重试', 'error');
+    }
+}
+
+/* ===== 用户管理列表 ===== */
+async function loadUsers() {
+    const container = document.getElementById('userManageContainer');
+    try {
+        const keyword = (document.getElementById('userSearchInput') || {}).value || '';
+        const result = await API.admin.getUsers(keyword.trim());
+        if (!result.success) throw new Error(result.message || '加载失败');
+        const users = result.users || [];
+        if (!users.length) {
+            container.innerHTML =
+                '<div class="empty-state">' +
+                '<div class="empty-icon">🔍</div>' +
+                '<div class="empty-title">没有匹配的用户</div>' +
+                '</div>';
+            return;
+        }
+        let html = '<table class="manage-table"><thead><tr>' +
+            '<th>昵称</th><th>手机号</th><th>学院</th><th>角色</th><th>积分</th><th>状态</th><th>注册时间</th><th>操作</th>' +
+            '</tr></thead><tbody>';
+        users.forEach(function(u) {
+            const roleChip = u.role === 'admin'
+                ? '<span class="status-chip admin-chip">管理员</span>'
+                : '<span class="text-muted">普通用户</span>';
+            const stateChip = u.is_disabled
+                ? '<span class="status-chip banned">已封禁</span>'
+                : '<span class="status-chip ok">正常</span>';
+            html += '<tr>' +
+                '<td><b>' + escapeHtml(u.nickname || '匿名') + '</b></td>' +
+                '<td class="text-muted">' + escapeHtml(u.phone || '') + '</td>' +
+                '<td class="ellipsis-cell text-muted">' + escapeHtml(u.college || '-') + '</td>' +
+                '<td>' + roleChip + '</td>' +
+                '<td>' + (u.points || 0) + '</td>' +
+                '<td>' + stateChip + '</td>' +
+                '<td class="text-muted" style="white-space:nowrap;">' + escapeHtml(u.created_at || '') + '</td>' +
+                '<td><div class="row-actions">';
+            // 管理员账号不给封禁和重置密码，防止误操作把自己锁外面
+            if (u.role !== 'admin') {
+                html += '<button class="row-btn warn" onclick="openPwdResetModal(' + u.id + ', \'' + escapeHtml(u.nickname || '').replace(/'/g, "\\'") + '\')">重置密码</button>';
+                html += u.is_disabled
+                    ? '<button class="row-btn" onclick="handleUserToggle(' + u.id + ')">解封</button>'
+                    : '<button class="row-btn danger" onclick="handleUserToggle(' + u.id + ')">封禁</button>';
+            } else {
+                html += '<span class="text-muted text-xs">--</span>';
+            }
+            html += '</div></td></tr>';
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    } catch (e) {
+        console.error('加载用户列表失败:', e);
+        container.innerHTML = loadErrorHtml;
+    }
+}
+
+function searchUsers() { loadUsers(); }
+
+/* 回车触发用户搜索 */
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('userSearchInput');
+    if (input) input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') searchUsers();
+    });
+});
+
+/* ===== 封禁/解封 ===== */
+async function handleUserToggle(userId) {
+    if (!confirm('确认切换该用户的封禁状态？封禁后该账号将无法登录。')) return;
+    try {
+        const result = await API.admin.toggleUserDisabled(userId);
+        if (result.success) {
+            showToast(result.message || '操作成功', 'success');
+            loadUsers();
+        } else {
+            showToast(result.message || '操作失败', 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请稍后重试', 'error');
+    }
+}
+
+/* ===== 重置密码弹窗 ===== */
+let pwdResetTargetId = null;
+
+function openPwdResetModal(userId, nickname) {
+    pwdResetTargetId = userId;
+    document.getElementById('pwdResetTargetDesc').textContent =
+        '将为用户「' + nickname + '」设置新密码，操作会通过系统通知告知对方。';
+    document.getElementById('pwdResetInput').value = '';
+    document.getElementById('pwdResetOverlay').classList.add('show');
+    document.getElementById('pwdResetInput').focus();
+}
+
+function closePwdResetModal() {
+    document.getElementById('pwdResetOverlay').classList.remove('show');
+    pwdResetTargetId = null;
+}
+
+async function submitPwdReset() {
+    const newPwd = (document.getElementById('pwdResetInput') || {}).value || '';
+    if (newPwd.trim().length < 6) {
+        showToast('新密码至少 6 位', 'warning');
+        return;
+    }
+    const btn = document.getElementById('pwdResetConfirmBtn');
+    btn.disabled = true;
+    btn.textContent = '提交中...';
+    try {
+        const result = await API.admin.resetUserPassword(pwdResetTargetId, newPwd.trim());
+        if (result.success) {
+            showToast(result.message || '密码已重置', 'success');
+            closePwdResetModal();
+        } else {
+            showToast(result.message || '重置失败', 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请稍后重试', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '确认重置';
+    }
+}
+
+/* ===== 帖子管理列表 ===== */
+async function loadPosts() {
+    const container = document.getElementById('postManageContainer');
+    try {
+        const result = await API.admin.getPosts();
+        if (!result.success) throw new Error(result.message || '加载失败');
+        const posts = result.posts || [];
+        if (!posts.length) {
+            container.innerHTML =
+                '<div class="empty-state">' +
+                '<div class="empty-icon">📝</div>' +
+                '<div class="empty-title">暂无帖子</div>' +
+                '</div>';
+            return;
+        }
+        let html = '<table class="manage-table"><thead><tr>' +
+            '<th>标题</th><th>作者</th><th>赞</th><th>评论</th><th>浏览</th><th>发布时间</th><th>操作</th>' +
+            '</tr></thead><tbody>';
+        posts.forEach(function(p) {
+            const pinFlag = p.is_pinned ? '<span class="pin-flag">置顶</span>' : '';
+            html += '<tr>' +
+                '<td class="ellipsis-cell">' + pinFlag + escapeHtml(p.title || '无标题') + '</td>' +
+                '<td>' + escapeHtml(p.author_nickname || '未知') + '</td>' +
+                '<td>' + (p.likes_count || 0) + '</td>' +
+                '<td>' + (p.comments_count || 0) + '</td>' +
+                '<td>' + (p.views_count || 0) + '</td>' +
+                '<td class="text-muted" style="white-space:nowrap;">' + escapeHtml(p.created_at || '') + '</td>' +
+                '<td><div class="row-actions">' +
+                '<button class="row-btn warn" onclick="handlePostTogglePin(' + p.id + ')">' +
+                (p.is_pinned ? '取消置顶' : '置顶') + '</button>' +
+                '<button class="row-btn danger" onclick="handlePostDelete(' + p.id + ')">删除</button>' +
+                '</div></td></tr>';
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    } catch (e) {
+        console.error('加载帖子列表失败:', e);
+        container.innerHTML = loadErrorHtml;
+    }
+}
+
+/* ===== 帖子置顶切换 ===== */
+async function handlePostTogglePin(postId) {
+    try {
+        const result = await API.admin.togglePostPinned(postId);
+        if (result.success) {
+            showToast(result.message || '操作成功', 'success');
+            loadPosts();
+        } else {
+            showToast(result.message || '操作失败', 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请稍后重试', 'error');
+    }
+}
+
+/* ===== 帖子删除（连带评论一起清） ===== */
+async function handlePostDelete(postId) {
+    if (!confirm('确认删除该帖子？帖子下的评论和点赞会一并删除，不可恢复。')) return;
+    try {
+        const result = await API.admin.deletePost(postId);
+        if (result.success) {
+            showToast(result.message || '帖子已删除', 'success');
+            loadPosts();
+            loadOverview();
+        } else {
+            showToast(result.message || '删除失败', 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请稍后重试', 'error');
+    }
+}
+
+/* 真实数据统计（/api/admin/library-stats/） */
+async function loadLibraryStats() {
+    const container = document.getElementById('libraryStatsContainer');
+    try {
+        const result = await apiFetch('/api/admin/library-stats/');
+        if (!result.success) throw new Error(result.message || '加载失败');
+        setStat('statLibraryUsers', result.total_users);
+        container.innerHTML =
+            '<div class="lib-stats-grid">' +
+            '<div class="lib-stat"><div class="lib-stat-value">' + (result.borrow_records || 0) + '</div><div class="lib-stat-label">借阅记录数</div></div>' +
+            '<div class="lib-stat"><div class="lib-stat-value">' + (result.visit_records || 0) + '</div><div class="lib-stat-label">门禁记录数</div></div>' +
+            '<div class="lib-stat"><div class="lib-stat-value">' + (result.reserve_records || 0) + '</div><div class="lib-stat-label">预约记录数</div></div>' +
+            '<div class="lib-stat"><div class="lib-stat-value">' + (result.total_users || 0) + '</div><div class="lib-stat-label">覆盖用户数</div></div>' +
+            '</div>';
+    } catch (e) {
+        console.error('加载真实数据统计失败:', e);
+        container.innerHTML = loadErrorHtml;
+    }
+}
+
+/* HTML 里的按钮统一走 AdminBoard 命名空间，这里挂上别名 */
+const AdminBoard = {
+    searchUsers: searchUsers,
+    loadUsers: loadUsers,
+    closePwdModal: closePwdResetModal,
+    submitPwdReset: submitPwdReset
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadOverview();
+    loadRecentUsers();
+    loadTodos();
+    loadLibraryStats();
+    loadUsers();
+    loadPosts();
+});
+</script>
+{% endblock %}
