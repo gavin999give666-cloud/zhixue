@@ -1,0 +1,289 @@
+{% extends "help_base.html" %}
+
+{% block title %}意见反馈 - 挚学{% endblock %}
+
+{% block help_nav_feedback %}active{% endblock %}
+
+{% block page_title %}意见反馈{% endblock %}
+
+{% block extra_css %}
+<style>
+.fb-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+}
+.fb-intro {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+}
+.fb-intro .intro-icon {
+    font-size: 48px;
+    margin-bottom: var(--space-md);
+}
+.fb-intro .intro-title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-sm);
+}
+.fb-intro .intro-desc {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+.fb-types {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+.fb-type {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 10px 18px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    color: var(--color-text-secondary);
+    transition: all var(--transition-fast);
+}
+.fb-type:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+.fb-type.active {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+.fb-type .type-icon {
+    font-size: var(--text-lg);
+}
+.fb-char-count {
+    text-align: right;
+    font-size: var(--text-xs);
+    color: var(--color-text-light);
+    margin-top: var(--space-xs);
+}
+.fb-success {
+    display: none;
+    text-align: center;
+    padding: var(--space-2xl) var(--space-lg);
+}
+.fb-success .success-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-full);
+    background: var(--color-success-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin: 0 auto var(--space-lg);
+}
+.fb-success .success-title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-sm);
+}
+.fb-success .success-desc {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-xl);
+    line-height: 1.6;
+}
+.fb-tips {
+    display: flex;
+    gap: var(--space-md);
+    margin-top: var(--space-xl);
+    flex-wrap: wrap;
+}
+.fb-tip-card {
+    flex: 1;
+    min-width: 200px;
+    padding: var(--space-md);
+    background: var(--color-bg-alt);
+    border-radius: var(--radius-sm);
+    text-align: center;
+}
+.fb-tip-card .tip-icon {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-sm);
+}
+.fb-tip-card .tip-title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: var(--space-xs);
+}
+.fb-tip-card .tip-text {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fb-wrap">
+    <!-- 表单区 -->
+    <div id="feedbackFormArea">
+        <div class="fb-intro">
+            <div class="intro-icon">💬</div>
+            <div class="intro-title">意见反馈</div>
+            <div class="intro-desc">您的每一条反馈都是我们进步的动力，请告诉我们您的想法</div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <!-- 反馈类型 -->
+                <div class="form-group">
+                    <label class="form-label">反馈类型 <span class="required">*</span></label>
+                    <div class="fb-types" id="feedbackTypes">
+                        <div class="fb-type active" data-type="功能建议" onclick="selectType(this)">
+                            <span class="type-icon">💡</span> 功能建议
+                        </div>
+                        <div class="fb-type" data-type="Bug反馈" onclick="selectType(this)">
+                            <span class="type-icon">🐛</span> Bug 反馈
+                        </div>
+                        <div class="fb-type" data-type="体验问题" onclick="selectType(this)">
+                            <span class="type-icon">🎯</span> 体验问题
+                        </div>
+                        <div class="fb-type" data-type="其他" onclick="selectType(this)">
+                            <span class="type-icon">📎</span> 其他
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 反馈内容 -->
+                <div class="form-group">
+                    <label class="form-label" for="feedbackContent">反馈内容 <span class="required">*</span></label>
+                    <textarea class="form-textarea" id="feedbackContent" placeholder="请详细描述您的反馈内容，帮助我们更好地理解您的需求..." rows="6" maxlength="500" oninput="updateCharCount()"></textarea>
+                    <div class="fb-char-count"><span id="charCount">0</span>/500</div>
+                </div>
+
+                <!-- 联系方式 -->
+                <div class="form-group">
+                    <label class="form-label" for="feedbackContact">联系方式 <span class="text-muted" style="font-weight:400;">（选填）</span></label>
+                    <input type="text" class="form-input" id="feedbackContact" placeholder="留下手机号或邮箱，方便我们回复您">
+                    <div class="form-hint">我们可能会就您的反馈与您联系，请放心，您的联系方式不会被公开</div>
+                </div>
+
+                <!-- 提交按钮 -->
+                <button class="btn btn-primary btn-block btn-lg" id="submitBtn" onclick="submitFeedback()">提交反馈</button>
+            </div>
+        </div>
+
+        <!-- 反馈小贴士 -->
+        <div class="fb-tips">
+            <div class="fb-tip-card">
+                <div class="tip-icon">📝</div>
+                <div class="tip-title">描述清晰</div>
+                <div class="tip-text">尽量描述具体场景和操作步骤</div>
+            </div>
+            <div class="fb-tip-card">
+                <div class="tip-icon">🖼️</div>
+                <div class="tip-title">附带截图</div>
+                <div class="tip-text">如有截图可在反馈内容中说明</div>
+            </div>
+            <div class="fb-tip-card">
+                <div class="tip-icon">⚡</div>
+                <div class="tip-title">快速响应</div>
+                <div class="tip-text">我们会在 3 个工作日内处理</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div class="fb-success" id="feedbackSuccess">
+        <div class="success-icon">✅</div>
+        <div class="success-title">反馈提交成功</div>
+        <div class="success-desc">感谢您的反馈！我们会认真处理每一条建议，<br>您的意见将帮助挚学变得更好。</div>
+        <div class="flex gap-md justify-center">
+            <button class="btn btn-secondary" onclick="resetForm()">再写一条</button>
+            <a href="/help/faq/" class="btn btn-primary">查看常见问题</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedType = '功能建议';
+
+function selectType(el) {
+    document.querySelectorAll('.fb-type').forEach(function(t) { t.classList.remove('active'); });
+    el.classList.add('active');
+    selectedType = el.getAttribute('data-type');
+}
+
+function updateCharCount() {
+    const count = document.getElementById('feedbackContent').value.length;
+    document.getElementById('charCount').textContent = count;
+}
+
+async function submitFeedback() {
+    // 反馈需要登录后提交：访客点击提交时引导登录（登录后回跳本页）
+    if (!Auth.isLoggedIn()) {
+        showToast('请先登录后再提交反馈', 'warning');
+        setTimeout(function() {
+            window.location.href = '/login/?next=' + encodeURIComponent('/help/feedback/');
+        }, 800);
+        return;
+    }
+
+    const content = document.getElementById('feedbackContent').value.trim();
+    const contact = document.getElementById('feedbackContact').value.trim();
+
+    if (!content) {
+        showToast('请填写反馈内容', 'warning');
+        document.getElementById('feedbackContent').focus();
+        return;
+    }
+    if (content.length < 10) {
+        showToast('反馈内容请至少填写 10 个字', 'warning');
+        return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '提交中...';
+
+    try {
+        const result = await API.feedback.submit({
+            type: selectedType,
+            content: content,
+            contact: contact
+        });
+        if (result.success) {
+            document.getElementById('feedbackFormArea').style.display = 'none';
+            document.getElementById('feedbackSuccess').style.display = 'block';
+            showToast('反馈提交成功', 'success');
+        } else {
+            showToast(result.message || '提交失败，请重试', 'error');
+        }
+    } catch (error) {
+        showToast('网络错误，请稍后重试', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '提交反馈';
+    }
+}
+
+function resetForm() {
+    document.getElementById('feedbackContent').value = '';
+    document.getElementById('feedbackContact').value = '';
+    updateCharCount();
+    selectedType = '功能建议';
+    document.querySelectorAll('.fb-type').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelector('.fb-type[data-type="功能建议"]').classList.add('active');
+    document.getElementById('feedbackFormArea').style.display = 'block';
+    document.getElementById('feedbackSuccess').style.display = 'none';
+}
+
+document.addEventListener('DOMContentLoaded', function() {});
+</script>
+{% endblock %}

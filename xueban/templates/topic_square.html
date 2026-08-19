@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}话题广场 - 挚学{% endblock %}
+
+{% block page_title %}话题广场{% endblock %}
+
+{% block nav_topic_square %}active{% endblock %}
+
+{% block header_actions %}
+<button class="btn btn-primary btn-sm" onclick="TopicSquare.openCreateModal()">
+    <span>🔥</span><span>发起话题</span>
+</button>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== 话题广场页面专属样式 =====
+   和帖子广场的左图标列表不同，话题广场走"打榜"路线：
+   左边一块话事人榜首卡，右边按名次排下来，视觉上更像热门榜。 */
+
+.board-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    gap: var(--space-lg);
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .board-layout { grid-template-columns: 1fr; }
+}
+
+/* 榜首大卡 */
+.champion-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--color-primary-soft), var(--color-bg) 65%);
+    border-color: var(--color-primary);
+}
+.champion-badge {
+    font-size: 44px;
+    line-height: 1;
+    margin-bottom: var(--space-sm);
+}
+.champion-title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.35;
+    margin-bottom: var(--space-md);
+    word-break: break-all;
+}
+.champion-meta {
+    display: flex;
+    gap: var(--space-xl);
+    padding-top: var(--space-md);
+    border-top: 1px dashed var(--color-border);
+}
+.champion-meta .num {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+/* 名次列表 */
+.rank-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-sm);
+    border-bottom: 1px solid var(--color-border-light);
+    cursor: pointer;
+    transition: background var(--transition-fast), transform var(--transition-fast);
+    border-radius: var(--radius-md);
+}
+.rank-row:last-child { border-bottom: none; }
+.rank-row:hover {
+    background: var(--color-primary-soft);
+    transform: translateX(4px);
+}
+.rank-medal {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: var(--text-sm);
+    flex-shrink: 0;
+}
+.rank-medal.m2 { background: #ede9fe; color: #7c3aed; }
+.rank-medal.m3 { background: #fee2e2; color: #dc2626; }
+.rank-medal.m4,
+.rank-medal.m5 { background: var(--color-bg-alt); color: var(--color-text-muted); }
+.rank-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rank-count {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+}
+.rank-count b { color: var(--color-primary); }
+
+/* 评论区 */
+.comment-item {
+    display: flex;
+    gap: var(--space-sm);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--color-border-light);
+}
+.comment-item:last-child { border-bottom: none; }
+.comment-bubble {
+    background: var(--color-bg-alt);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md);
+    flex: 1;
+    min-width: 0;
+}
+.comment-meta {
+    display: flex;
+    gap: var(--space-sm);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-bottom: 4px;
+}
+.comment-text {
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    line-height: 1.6;
+    word-break: break-all;
+}
+
+/* 发起话题弹窗里的字数提示 */
+.title-count {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-align: right;
+    margin-top: 4px;
+}
+.title-count.over { color: var(--color-danger); font-weight: 600; }
+
+/* 规则说明条 */
+.rule-hint {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    background: var(--color-bg-alt);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-lg);
+}
+.rule-hint b { color: var(--color-primary); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topic-square-page">
+
+    <div class="rule-hint">
+        话题由同学发起，<b>管理员审核通过后上榜</b>；参与话题讨论每次 <b>+2 积分</b>，
+        讨论人数越多排名越靠前，榜首话题会登上左侧大卡。
+    </div>
+
+    <div class="board-layout">
+        <!-- 左侧：榜首 + 榜单 -->
+        <div>
+            <div class="card champion-card mb-lg" id="championCard" style="display:none;cursor:pointer;" onclick="TopicSquare.openDetail(null)">
+                <div class="card-body">
+                    <div class="champion-badge">🏆</div>
+                    <div class="champion-title" id="championTitle"></div>
+                    <div class="champion-meta">
+                        <div>
+                            <div class="num" id="championCount">0</div>
+                            <div class="text-sm text-muted">参与人数</div>
+                        </div>
+                        <div>
+                            <div class="num" id="championRank">第 1 名</div>
+                            <div class="text-sm text-muted">当前排名</div>
+                        </div>
+                        <div style="align-self:center;">
+                            <span class="text-sm" style="color:var(--color-primary);">点击进入讨论 →</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🔥 热门话题榜</div>
+                    <div class="card-subtitle">按参与人数实时排序，取前五上榜</div>
+                </div>
+                <div class="card-body" id="rankList">
+                    <div class="loading"><div class="loading-spinner"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：话题玩法说明 + 我的参与 -->
+        <div>
+            <div class="card mb-lg">
+                <div class="card-header">
+                    <div class="card-title">💬 怎么玩</div>
+                </div>
+                <div class="card-body">
+                    <div style="display:flex;gap:12px;margin-bottom:14px;">
+                        <span style="font-size:20px;">1️⃣</span>
+                        <div>
+                            <div style="font-weight:600;">发起话题</div>
+                            <div class="text-sm text-muted">点右上角"发起话题"，起一个不超过 15 字的标题，比如"期末周怎么排复习计划"。</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:12px;margin-bottom:14px;">
+                        <span style="font-size:20px;">2️⃣</span>
+                        <div>
+                            <div style="font-weight:600;">等待审核</div>
+                            <div class="text-sm text-muted">为了防止广告和不当内容，话题发出后先进待审核池，管理员通过后自动上榜，结果会以站内通知告诉你。</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:12px;">
+                        <span style="font-size:20px;">3️⃣</span>
+                        <div>
+                            <div style="font-weight:600;">参与讨论赚积分</div>
+                            <div class="text-sm text-muted">在任意上榜话题下留言，每次 +2 积分；你的昵称会出现在讨论区，参与人数越多话题排得越靠前。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📌 话题广场 vs 帖子广场</div>
+                </div>
+                <div class="card-body">
+                    <div class="text-sm" style="line-height:1.8;color:var(--color-text-secondary);">
+                        话题是<b>轻量短讨论</b>：一个标题一个讨论串，拼的是参与热度；<br>
+                        帖子是<b>长内容分享</b>：标题 + 正文 + 点赞评论，适合发经验贴和求助帖。<br>
+                        想唠两句来话题广场，想认真写点东西去<a href="/post-square/" style="color:var(--color-primary);">帖子广场</a>。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 发起话题弹窗 -->
+<div class="modal-overlay" id="createTopicModal" style="display:none;">
+    <div class="modal-content relative" style="max-width:460px;">
+        <div class="modal-close" onclick="closeModal('createTopicModal')">×</div>
+        <h3 class="modal-title">发起话题</h3>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label" for="topicTitleInput">话题标题 <span class="required">*</span></label>
+                <input type="text" class="form-input" id="topicTitleInput" placeholder="15 字以内，例如：考研英语怎么背单词" maxlength="15" oninput="TopicSquare.updateCount()">
+                <div class="title-count"><span id="topicTitleCount">0</span> / 15</div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">温馨提示</label>
+                <div class="text-sm text-muted" style="line-height:1.7;">
+                    提交后需要管理员审核，通过后会收到站内通知，话题随即登上热榜。
+                    标题避免使用广告、引流类词汇，否则会被拒绝。
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('createTopicModal')">取消</button>
+            <button class="btn btn-primary" id="submitTopicBtn" onclick="TopicSquare.submitTopic()">提交审核</button>
+        </div>
+    </div>
+</div>
+
+<!-- 话题详情弹窗 -->
+<div class="modal-overlay" id="topicDetailModal" style="display:none;">
+    <div class="modal-content relative" style="max-width:640px;">
+        <div class="modal-close" onclick="closeModal('topicDetailModal')">×</div>
+        <div id="topicDetailContent">
+            <div class="loading"><div class="loading-spinner"></div></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* 话题广场：榜单加载、详情弹窗、发评论、发起话题。
+   拆成对象命名空间是为了避免和帖子广场的同名函数打架。 */
+const TopicSquare = {
+    topics: [],
+    currentTopicId: null,
+
+    /* 加载榜单：取前五个已审核话题，第一名渲染成榜首大卡 */
+    async loadBoard() {
+        const list = document.getElementById('rankList');
+        try {
+            const result = await API.topic.getTop();
+            if (!result.success) {
+                list.innerHTML = '<div class="empty-state" style="padding:var(--space-lg);"><div class="empty-icon">🌫️</div><div class="empty-title">榜单还在打捞中</div><div class="empty-desc">' + escapeHtml(result.message || '加载失败，请稍后重试') + '</div></div>';
+                return;
+            }
+            this.topics = result.topics || [];
+            this.renderBoard();
+        } catch (err) {
+            console.error('加载话题榜单失败:', err);
+            list.innerHTML = '<div class="empty-state" style="padding:var(--space-lg);"><div class="empty-icon">⚠️</div><div class="empty-title">加载失败</div><div class="empty-desc">请刷新页面重试</div></div>';
+        }
+    },
+
+    renderBoard() {
+        const list = document.getElementById('rankList');
+        const championCard = document.getElementById('championCard');
+
+        if (this.topics.length === 0) {
+            championCard.style.display = 'none';
+            list.innerHTML = '<div class="empty-state" style="padding:var(--space-lg);"><div class="empty-icon">🕊️</div><div class="empty-title">还没有上榜话题</div><div class="empty-desc">点右上角"发起话题"，做第一个上榜的人</div></div>';
+            return;
+        }
+
+        // 第一名进大卡
+        const top = this.topics[0];
+        document.getElementById('championTitle').textContent = top.title;
+        document.getElementById('championCount').textContent = top.participant_count;
+        document.getElementById('championRank').textContent = '第 ' + (top.rank || 1) + ' 名';
+        championCard.style.display = '';
+        championCard.onclick = () => this.openDetail(top.id);
+
+        // 二到五名排右侧榜单
+        let html = '';
+        this.topics.forEach(function(t, idx) {
+            if (idx === 0) return;
+            const medal = idx === 1 ? '<div class="rank-medal m2">2</div>'
+                        : idx === 2 ? '<div class="rank-medal m3">3</div>'
+                        : '<div class="rank-medal m' + (idx + 1) + '">' + (idx + 1) + '</div>';
+            html += '<div class="rank-row" data-id="' + t.id + '">' +
+                medal +
+                '<div class="rank-title">' + escapeHtml(t.title) + '</div>' +
+                '<div class="rank-count"><b>' + t.participant_count + '</b> 人参与</div>' +
+                '</div>';
+        });
+        // 只有一条时榜单区给个占位说明
+        if (!html) {
+            html = '<div class="text-sm text-muted" style="padding:var(--space-md) 0;">目前只有榜首一个话题，发起更多话题就能把榜单填满。</div>';
+        }
+        list.innerHTML = html;
+
+        // 名次行点击进详情
+        list.querySelectorAll('.rank-row').forEach(row => {
+            row.addEventListener('click', () => this.openDetail(parseInt(row.dataset.id, 10)));
+        });
+    },
+
+    /* 详情弹窗：话题标题 + 讨论区 + 评论输入框 */
+    async openDetail(topicId) {
+        // topicId 为空时默认打开榜首
+        if (topicId === null || typeof topicId === 'undefined') {
+            if (this.topics.length === 0) return;
+            topicId = this.topics[0].id;
+        }
+        this.currentTopicId = topicId;
+        openModal('topicDetailModal');
+        const wrap = document.getElementById('topicDetailContent');
+        wrap.innerHTML = '<div class="loading"><div class="loading-spinner"></div></div>';
+
+        try {
+            const result = await API.topic.getDetail(topicId);
+            if (!result.success) {
+                wrap.innerHTML = '<div class="empty-state" style="padding:var(--space-lg);"><div class="empty-icon">🔍</div><div class="empty-title">' + escapeHtml(result.message || '话题不存在') + '</div></div>';
+                return;
+            }
+            this.renderDetail(result.topic, result.comments || []);
+        } catch (err) {
+            console.error('加载话题详情失败:', err);
+            wrap.innerHTML = '<div class="empty-state" style="padding:var(--space-lg);"><div class="empty-icon">⚠️</div><div class="empty-title">加载失败</div></div>';
+        }
+    },
+
+    renderDetail(topic, comments) {
+        const wrap = document.getElementById('topicDetailContent');
+        let commentHtml = '';
+        if (comments.length === 0) {
+            commentHtml = '<div class="text-sm text-muted" style="padding:var(--space-md) 0;">还没有人发言，坐个沙发？</div>';
+        } else {
+            comments.forEach(function(c) {
+                const avatar = c.user_avatar
+                    ? '<img src="' + c.user_avatar + '" alt="头像" style="width:32px;height:32px;border-radius:50%;object-fit:cover;">'
+                    : '<div class="avatar avatar-sm">' + escapeHtml((c.user_nickname || 'U').charAt(0)) + '</div>';
+                commentHtml += '<div class="comment-item">' +
+                    avatar +
+                    '<div class="comment-bubble">' +
+                        '<div class="comment-meta"><b>' + escapeHtml(c.user_nickname) + '</b><span>' + formatTime(c.created_at) + '</span></div>' +
+                        '<div class="comment-text">' + escapeHtml(c.content) + '</div>' +
+                    '</div></div>';
+            });
+        }
+
+        wrap.innerHTML =
+            '<h3 class="modal-title" style="margin-bottom:4px;">' + escapeHtml(topic.title) + '</h3>' +
+            '<div class="text-sm text-muted" style="margin-bottom:var(--space-md);">💬 ' + topic.participant_count + ' 人参与 · 创建于 ' + (topic.created_at || '') + '</div>' +
+            '<div style="max-height:320px;overflow-y:auto;padding-right:4px;" id="commentScroll">' + commentHtml + '</div>' +
+            '<div class="form-group" style="margin-top:var(--space-md);margin-bottom:0;">' +
+                '<label class="form-label" for="commentInput">参与讨论（每次 +2 积分）</label>' +
+                '<div style="display:flex;gap:8px;">' +
+                    '<input type="text" class="form-input" id="commentInput" placeholder="说点什么…" maxlength="200" onkeydown="if(event.key===\'Enter\')TopicSquare.submitComment()">' +
+                    '<button class="btn btn-primary" id="submitCommentBtn" onclick="TopicSquare.submitComment()">发送</button>' +
+                '</div>' +
+            '</div>';
+    },
+
+    async submitComment() {
+        const input = document.getElementById('commentInput');
+        const content = (input.value || '').trim();
+        if (!content) { showToast('先写点什么再发送吧', 'warning'); return; }
+        if (!Auth.isLoggedIn()) { showToast('登录后才能参与讨论', 'warning'); return; }
+
+        const btn = document.getElementById('submitCommentBtn');
+        btn.disabled = true;
+        try {
+            const result = await API.topic.addComment(this.currentTopicId, content);
+            if (result.success) {
+                showToast(result.message || '评论成功', 'success');
+                // 刷新详情和榜单（参与人数变了排名可能也要变）
+                await this.openDetail(this.currentTopicId);
+                this.loadBoard();
+            } else {
+                showToast(result.message || '评论失败', 'error');
+            }
+        } catch (err) {
+            showToast('网络错误，请稍后重试', 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    },
+
+    /* 发起话题 */
+    openCreateModal() {
+        if (!Auth.isLoggedIn()) {
+            window.location.href = '/login/?next=/topic-square/';
+            return;
+        }
+        document.getElementById('topicTitleInput').value = '';
+        this.updateCount();
+        openModal('createTopicModal');
+    },
+
+    updateCount() {
+        const len = document.getElementById('topicTitleInput').value.length;
+        const counter = document.getElementById('topicTitleCount');
+        counter.textContent = len;
+        counter.parentElement.classList.toggle('over', len >= 15);
+    },
+
+    async submitTopic() {
+        const input = document.getElementById('topicTitleInput');
+        const title = input.value.trim();
+        if (!title) { showToast('话题标题不能为空', 'warning'); return; }
+
+        const btn = document.getElementById('submitTopicBtn');
+        btn.disabled = true;
+        try {
+            const result = await API.topic.create(title);
+            if (result.success) {
+                closeModal('createTopicModal');
+                showToast(result.message || '已提交，等待管理员审核', 'success');
+            } else {
+                showToast(result.message || '提交失败', 'error');
+            }
+        } catch (err) {
+            showToast('网络错误，请稍后重试', 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    TopicSquare.loadBoard();
+});
+</script>
+{% endblock %}
