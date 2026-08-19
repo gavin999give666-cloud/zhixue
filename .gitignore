@@ -8,6 +8,10 @@ db.sqlite3-journal
 # 媒体上传
 media/
 
+# 大型数据源（超出 GitHub 100MB 单文件限制，仅本地保留用于开发）
+library_data/reservation_real.csv
+library_data/visit_real.csv
+
 # Python
 __pycache__/
 *.pyc
