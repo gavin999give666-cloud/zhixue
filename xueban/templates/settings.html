@@ -1,0 +1,1251 @@
+{% extends "base.html" %}
+
+{% block title %}设置 - 挚学{% endblock %}
+
+{% block page_title %}个人设置{% endblock %}
+{% block nav_settings %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+/* === 设置页布局 === */
+.settings-layout {
+    display: flex;
+    gap: var(--space-lg);
+    align-items: flex-start;
+}
+
+/* 左侧标签页导航 */
+.settings-tabs {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-md));
+    box-shadow: var(--shadow-xs);
+}
+
+.settings-tabs-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: var(--space-sm) var(--space-md) var(--space-md);
+}
+
+.settings-tab {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    padding: 10px var(--space-md);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-align: left;
+    transition: all var(--transition-fast);
+    margin-bottom: 2px;
+    position: relative;
+}
+
+.settings-tab:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.settings-tab.active {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.settings-tab.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    background: var(--color-primary);
+    border-radius: 0 3px 3px 0;
+}
+
+.settings-tab-icon {
+    font-size: var(--text-lg);
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* 右侧内容区 */
+.settings-content {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: var(--space-lg);
+}
+
+.settings-panel {
+    display: none;
+}
+
+.settings-panel.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+}
+
+.settings-panel .card {
+    margin-bottom: var(--space-lg);
+}
+
+.settings-panel .card:last-child {
+    margin-bottom: 0;
+}
+
+/* === 个人资料：头像区 === */
+.profile-avatar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+}
+
+.profile-avatar-row .avatar-circle {
+    cursor: pointer;
+    transition: opacity var(--transition-fast);
+}
+
+.profile-avatar-row .avatar-circle:hover {
+    opacity: 0.85;
+}
+
+.profile-avatar-name {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 4px;
+}
+
+/* === 表单分组 === */
+.form-section + .form-section {
+    border-top: 1px solid var(--color-border-light);
+    padding-top: var(--space-lg);
+}
+
+.form-section-title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: var(--space-md);
+    padding-left: 10px;
+    position: relative;
+}
+
+.form-section-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 14px;
+    background: var(--color-primary);
+    border-radius: 2px;
+}
+
+/* === 表单底部操作区 === */
+.profile-actions {
+    justify-content: flex-end;
+    gap: var(--space-sm);
+}
+
+/* === 设置行（开关/操作） === */
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.setting-row:first-child {
+    padding-top: 0;
+}
+
+.setting-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.setting-row-title {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.setting-row-desc {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-top: 2px;
+}
+
+/* === 自定义开关 Toggle === */
+.toggle {
+    width: 44px;
+    height: 24px;
+    background: var(--color-border-dark);
+    border-radius: var(--radius-full);
+    position: relative;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.toggle::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: transform var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+}
+
+.toggle.active {
+    background: var(--color-primary);
+}
+
+.toggle.active::after {
+    transform: translateX(20px);
+}
+
+/* === 密码输入框带显隐图标 === */
+.input-with-icon {
+    position: relative;
+}
+
+.input-with-icon .form-input {
+    padding-right: 44px;
+}
+
+.input-icon-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: var(--color-text-light);
+    font-size: var(--text-lg);
+    user-select: none;
+    line-height: 1;
+}
+
+.input-icon-btn:hover {
+    color: var(--color-primary);
+}
+
+/* === 学习标签输入 === */
+.tag-input-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    min-height: 4px;
+}
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 12px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 500;
+}
+
+.tag-remove {
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    opacity: 0.7;
+    display: inline-flex;
+    align-items: center;
+}
+
+.tag-remove:hover {
+    opacity: 1;
+}
+
+.tag-add-row {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.tag-add-row .form-input {
+    flex: 1;
+}
+
+/* === 黑名单列表 === */
+.blocked-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.blocked-item:first-child {
+    padding-top: 0;
+}
+
+.blocked-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.blocked-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.blocked-name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.blocked-desc {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-top: 2px;
+}
+
+/* === 关于页 === */
+.about-hero {
+    text-align: center;
+    padding: var(--space-lg) 0;
+}
+
+.about-logo {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto var(--space-md);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    box-shadow: var(--shadow-primary);
+}
+
+.about-name {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-xs);
+}
+
+.about-slogan {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-md);
+}
+
+.about-version {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    padding: 4px 14px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+.about-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--color-border-light);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: color var(--transition-fast);
+}
+
+.about-link:last-child {
+    border-bottom: none;
+}
+
+.about-link:hover {
+    color: var(--color-primary);
+}
+
+.about-link .link-arrow {
+    color: var(--color-text-light);
+    transition: transform var(--transition-fast);
+}
+
+.about-link:hover .link-arrow {
+    transform: translateX(4px);
+    color: var(--color-primary);
+}
+
+.about-meta {
+    font-size: var(--text-xs);
+    color: var(--color-text-light);
+    text-align: center;
+    margin-top: var(--space-lg);
+}
+
+/* === 免打扰时间段选择器 === */
+.dnd-time-pickers {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-shrink: 0;
+}
+
+.dnd-time-input {
+    width: 110px;
+    padding: 6px 10px;
+    font-size: var(--text-sm);
+}
+
+.dnd-time-sep {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+/* 免打扰关闭时，时间段行整体变灰且不可交互 */
+#dndTimeRow.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* === 隐私下拉选择器 === */
+.privacy-select {
+    width: auto;
+    min-width: 140px;
+    flex-shrink: 0;
+}
+
+/* === 响应式 === */
+@media (max-width: 768px) {
+    .settings-layout {
+        flex-direction: column;
+    }
+
+    .settings-tabs {
+        width: 100%;
+        position: static;
+        display: flex;
+        overflow-x: auto;
+        gap: var(--space-xs);
+        padding: var(--space-sm);
+    }
+
+    .settings-tabs-header {
+        display: none;
+    }
+
+    .settings-tab {
+        white-space: nowrap;
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+
+    .settings-tab.active::before {
+        display: none;
+    }
+
+    .profile-avatar-row {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-layout">
+    <!-- 左侧标签页导航 -->
+    <aside class="settings-tabs">
+        <div class="settings-tabs-header">
+            <span>⚙️</span>
+            <span>设置</span>
+        </div>
+        <button class="settings-tab active" data-tab="profile" onclick="switchTab('profile')">
+            <span class="settings-tab-icon">👤</span>
+            <span>个人资料</span>
+        </button>
+        <button class="settings-tab" data-tab="security" onclick="switchTab('security')">
+            <span class="settings-tab-icon">🔐</span>
+            <span>账号安全</span>
+        </button>
+        <button class="settings-tab" data-tab="notification" onclick="switchTab('notification')">
+            <span class="settings-tab-icon">🔔</span>
+            <span>通知设置</span>
+        </button>
+        <button class="settings-tab" data-tab="privacy" onclick="switchTab('privacy')">
+            <span class="settings-tab-icon">🛡️</span>
+            <span>隐私设置</span>
+        </button>
+        <button class="settings-tab" data-tab="blocked" onclick="switchTab('blocked')">
+            <span class="settings-tab-icon">🚫</span>
+            <span>黑名单管理</span>
+        </button>
+        <button class="settings-tab" data-tab="about" onclick="switchTab('about')">
+            <span class="settings-tab-icon">ℹ️</span>
+            <span>关于</span>
+        </button>
+    </aside>
+
+    <!-- 右侧内容区 -->
+    <div class="settings-content">
+
+        <!-- ============ 个人资料 ============ -->
+        <div class="settings-panel active" id="panel-profile">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">个人资料</div>
+                        <div class="card-subtitle">更新您的基本信息，让伙伴更好地了解你</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- 基础信息 -->
+                    <div class="form-section">
+                        <div class="form-section-title">基础信息</div>
+                        <!-- 头像区 -->
+                        <div class="profile-avatar-row">
+                            <div class="avatar-circle avatar-xl" id="avatarPreview" onclick="document.getElementById('avatarInput').click()">U</div>
+                            <div>
+                                <div class="profile-avatar-name" id="profileAvatarName">未设置昵称</div>
+                                <div class="form-hint">点击头像更换，支持 JPG / PNG，最大 2MB</div>
+                                <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- 基本信息表单 -->
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label class="form-label">昵称</label>
+                                <input type="text" class="form-input" id="nicknameInput" placeholder="请输入昵称">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">当前状态</label>
+                                <select class="form-select" id="statusSelect">
+                                    <option value="在线">在线</option>
+                                    <option value="学习中">学习中</option>
+                                    <option value="忙碌">忙碌</option>
+                                    <option value="休息中">休息中</option>
+                                    <option value="找搭子">找搭子</option>
+                                    <option value="期末冲刺">期末冲刺</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">专业</label>
+                                <input type="text" class="form-input" id="majorInput" placeholder="请输入专业">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">年级</label>
+                                <select class="form-select" id="gradeSelect">
+                                    <option value="">请选择年级</option>
+                                    <option value="大一">大一</option>
+                                    <option value="大二">大二</option>
+                                    <option value="大三">大三</option>
+                                    <option value="大四">大四</option>
+                                    <option value="研一">研一</option>
+                                    <option value="研二">研二</option>
+                                    <option value="研三">研三</option>
+                                    <option value="博士">博士</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 个人展示 -->
+                    <div class="form-section">
+                        <div class="form-section-title">个人展示</div>
+                        <div class="form-group">
+                            <label class="form-label">个性签名</label>
+                            <textarea class="form-textarea" id="bioInput" placeholder="介绍一下自己吧..." style="min-height:80px"></textarea>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0">
+                            <label class="form-label">学习标签 <span class="form-hint" style="display:inline">（最多 5 个）</span></label>
+                            <div class="tag-input-area" id="tagsList"></div>
+                            <div class="tag-add-row">
+                                <input type="text" class="form-input" id="tagInput" placeholder="输入标签后回车或点击添加" onkeydown="if(event.key==='Enter'){event.preventDefault();addTag();}">
+                                <button class="btn btn-secondary" onclick="addTag()">添加</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer profile-actions">
+                    <button class="btn btn-secondary" onclick="loadUserInfo()">取消</button>
+                    <button class="btn btn-primary" onclick="saveProfile()">保存更改</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 账号安全 ============ -->
+        <div class="settings-panel" id="panel-security">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">修改密码</div>
+                        <div class="card-subtitle">定期更换密码以保护账号安全</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">原密码</label>
+                        <div class="input-with-icon">
+                            <input type="password" class="form-input" id="oldPassword" placeholder="请输入原密码">
+                            <span class="input-icon-btn" onclick="togglePasswordVisibility('oldPassword', this)">👁️</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">新密码</label>
+                        <div class="input-with-icon">
+                            <input type="password" class="form-input" id="newPassword" placeholder="请输入新密码（至少 6 位）">
+                            <span class="input-icon-btn" onclick="togglePasswordVisibility('newPassword', this)">👁️</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label">确认新密码</label>
+                        <div class="input-with-icon">
+                            <input type="password" class="form-input" id="confirmPassword" placeholder="请再次输入新密码">
+                            <span class="input-icon-btn" onclick="togglePasswordVisibility('confirmPassword', this)">👁️</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span></span>
+                    <button class="btn btn-primary" onclick="handleChangePassword()">确认修改</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">账号操作</div>
+                </div>
+                <div class="card-body">
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">退出登录</div>
+                            <div class="setting-row-desc">退出当前账号，下次需要重新登录</div>
+                        </div>
+                        <button class="btn btn-danger" onclick="logout()">退出登录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 通知设置 ============ -->
+        <div class="settings-panel" id="panel-notification">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">通知设置</div>
+                        <div class="card-subtitle">选择您想接收的通知类型</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">搭子邀请通知</div>
+                            <div class="setting-row-desc">有人向您发送搭子邀请时通知</div>
+                        </div>
+                        <div class="toggle active" id="toggleNotifInvite" onclick="handleToggle('notif_invite', this)"></div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">消息通知</div>
+                            <div class="setting-row-desc">收到新消息时通知</div>
+                        </div>
+                        <div class="toggle active" id="toggleNotifMessage" onclick="handleToggle('notif_message', this)"></div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">帖子回复通知</div>
+                            <div class="setting-row-desc">您的帖子收到回复或评论时通知</div>
+                        </div>
+                        <div class="toggle active" id="toggleNotifReply" onclick="handleToggle('notif_reply', this)"></div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">学习提醒</div>
+                            <div class="setting-row-desc">每日学习计划与专注提醒</div>
+                        </div>
+                        <div class="toggle active" id="toggleNotifStudy" onclick="handleToggle('notif_study', this)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 免打扰设置 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">免打扰</div>
+                        <div class="card-subtitle">在指定时间段内静音所有通知</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">开启免打扰</div>
+                            <div class="setting-row-desc">开启后在设定时间段内不接收任何通知</div>
+                        </div>
+                        <div class="toggle" id="toggleDnd" onclick="handleDndToggle(this)"></div>
+                    </div>
+                    <div class="setting-row disabled" id="dndTimeRow">
+                        <div>
+                            <div class="setting-row-title">免打扰时间段</div>
+                            <div class="setting-row-desc">在该时间段内通知将被静音</div>
+                        </div>
+                        <div class="dnd-time-pickers">
+                            <input type="time" class="form-input dnd-time-input" id="dndStartTime" value="22:00">
+                            <span class="dnd-time-sep">至</span>
+                            <input type="time" class="form-input dnd-time-input" id="dndEndTime" value="08:00">
+                            <button class="btn btn-primary btn-sm" onclick="saveDndTime()">保存</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 隐私设置 ============ -->
+        <div class="settings-panel" id="panel-privacy">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">隐私设置</div>
+                        <div class="card-subtitle">管理您的隐私与可见性</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">公开学习数据</div>
+                            <div class="setting-row-desc">允许其他用户查看您的学习时长与统计</div>
+                        </div>
+                        <div class="toggle active" id="togglePublicData" onclick="handleToggle('public_study_data', this)"></div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">允许推荐</div>
+                            <div class="setting-row-desc">在搭子推荐列表中展示您</div>
+                        </div>
+                        <div class="toggle active" id="toggleAllowRecommend" onclick="handleToggle('allow_recommend', this)"></div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">显示在线状态</div>
+                            <div class="setting-row-desc">向其他用户展示您的在线状态</div>
+                        </div>
+                        <div class="toggle active" id="toggleShowOnline" onclick="handleToggle('show_online_status', this)"></div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-row-title">谁可以看到我的资料</div>
+                            <div class="setting-row-desc">控制其他用户查看您个人信息的范围</div>
+                        </div>
+                        <select class="form-select privacy-select" id="profileVisibilitySelect" onchange="handleVisibilityChange(this.value)">
+                            <option value="everyone">所有人</option>
+                            <option value="partners">仅学习搭子</option>
+                            <option value="self">仅自己</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 黑名单管理 ============ -->
+        <div class="settings-panel" id="panel-blocked">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">黑名单管理</div>
+                        <div class="card-subtitle">管理您已拉黑的用户，取消拉黑后即可恢复互动</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="blockedList">
+                        <div class="loading">加载中...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 关于 ============ -->
+        <div class="settings-panel" id="panel-about">
+            <div class="card">
+                <div class="card-body">
+                    <div class="about-hero">
+                        <div class="about-logo">挚</div>
+                        <div class="about-name">挚学</div>
+                        <div class="about-slogan">大学生学习伙伴智能匹配平台</div>
+                        <div class="about-version">版本 V1.0</div>
+                    </div>
+                    <div class="divider"></div>
+                    <a class="about-link" href="/help/guide/">
+                        <span>使用指南</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <a class="about-link" href="/help/faq/">
+                        <span>常见问题</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <a class="about-link" href="/help/feedback/">
+                        <span>意见反馈</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <a class="about-link" href="javascript:void(0)" onclick="showToast('用户协议即将上线', 'info')">
+                        <span>用户协议</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <a class="about-link" href="javascript:void(0)" onclick="showToast('隐私政策即将上线', 'info')">
+                        <span>隐私政策</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <div class="about-meta">&copy; 2026 挚学 - 大学生学习伙伴智能匹配平台</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentUser = null;
+    let learningTags = [];
+
+    /* === 标签页切换 === */
+    function switchTab(tabName) {
+        document.querySelectorAll('.settings-tab').forEach(function(t) { t.classList.remove('active'); });
+        document.querySelectorAll('.settings-panel').forEach(function(p) { p.classList.remove('active'); });
+        const tabBtn = document.querySelector('[data-tab="' + tabName + '"]');
+        const panel = document.getElementById('panel-' + tabName);
+        if (tabBtn) tabBtn.classList.add('active');
+        if (panel) panel.classList.add('active');
+        if (tabName === 'blocked') loadBlockedList();
+    }
+
+    /* === 加载用户信息 === */
+    async function loadUserInfo() {
+        try {
+            const result = await API.user.getInfo();
+            if (result.success) {
+                currentUser = result.user;
+                renderProfile(currentUser);
+                renderNotificationSettings(currentUser);
+                renderPrivacySettings(currentUser);
+                Auth.saveUserInfo(currentUser);
+            } else {
+                renderErrorState();
+            }
+        } catch (error) {
+            console.error('加载用户信息失败:', error);
+            renderErrorState();
+        }
+    }
+
+    function renderErrorState() {
+        const profileAvatarName = document.getElementById('profileAvatarName');
+        if (profileAvatarName) profileAvatarName.textContent = '加载失败';
+    }
+
+    /* === 渲染个人资料 === */
+    function renderProfile(user) {
+        learningTags = Array.isArray(user.learning_tags) ? user.learning_tags : [];
+
+        const avatarPreview = document.getElementById('avatarPreview');
+        if (user.avatar) {
+            avatarPreview.innerHTML = '<img src="' + user.avatar + '" alt="头像">';
+        } else {
+            avatarPreview.textContent = (user.nickname || 'U').charAt(0);
+        }
+
+        document.getElementById('profileAvatarName').textContent = user.nickname || '未设置昵称';
+        document.getElementById('nicknameInput').value = user.nickname || '';
+        document.getElementById('bioInput').value = user.bio || '';
+        document.getElementById('statusSelect').value = user.status || '在线';
+        document.getElementById('majorInput').value = user.major || '';
+        document.getElementById('gradeSelect').value = user.grade || '';
+        renderTags();
+    }
+
+    /* === 渲染通知 / 隐私开关状态 === */
+    function renderNotificationSettings(user) {
+        setToggle('toggleNotifInvite', user.notif_invite !== false);
+        setToggle('toggleNotifMessage', user.notif_message !== false);
+        setToggle('toggleNotifReply', user.notif_reply !== false);
+        setToggle('toggleNotifStudy', user.notif_study !== false);
+        // 免打扰开关与时间段回显
+        const dndOn = user.dnd_enabled === true;
+        setToggle('toggleDnd', dndOn);
+        updateDndTimeRowState(dndOn);
+        const dndStart = document.getElementById('dndStartTime');
+        const dndEnd = document.getElementById('dndEndTime');
+        if (dndStart) dndStart.value = user.dnd_start_time || '22:00';
+        if (dndEnd) dndEnd.value = user.dnd_end_time || '08:00';
+    }
+
+    function renderPrivacySettings(user) {
+        setToggle('togglePublicData', user.public_study_data !== false);
+        setToggle('toggleAllowRecommend', user.allow_recommend !== false);
+        setToggle('toggleShowOnline', user.show_online_status !== false);
+        // 资料可见性回显
+        const visibilitySelect = document.getElementById('profileVisibilitySelect');
+        if (visibilitySelect) visibilitySelect.value = user.profile_visibility || 'everyone';
+    }
+
+    function setToggle(id, active) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', !!active);
+    }
+
+    /* === 通用开关保存 === */
+    async function handleToggle(field, toggleEl) {
+        if (!currentUser) return;
+        const enabled = toggleEl.classList.toggle('active');
+        try {
+            const result = await API.user.update({ [field]: enabled });
+            if (result.success) {
+                currentUser[field] = enabled;
+                Auth.saveUserInfo(currentUser);
+                showToast('设置已更新', 'success');
+            } else {
+                toggleEl.classList.toggle('active');
+                showToast(result.message || '保存失败，请重试', 'error');
+            }
+        } catch (error) {
+            toggleEl.classList.toggle('active');
+            showToast('网络错误，请稍后重试', 'error');
+        }
+    }
+
+    /* === 免打扰开关切换 === */
+    async function handleDndToggle(toggleEl) {
+        if (!currentUser) return;
+        const enabled = toggleEl.classList.toggle('active');
+        try {
+            const result = await API.user.update({ dnd_enabled: enabled });
+            if (result.success) {
+                currentUser.dnd_enabled = enabled;
+                Auth.saveUserInfo(currentUser);
+                updateDndTimeRowState(enabled);
+                showToast(enabled ? '免打扰已开启' : '免打扰已关闭', 'success');
+            } else {
+                toggleEl.classList.toggle('active');
+                showToast(result.message || '保存失败，请重试', 'error');
+            }
+        } catch (error) {
+            toggleEl.classList.toggle('active');
+            showToast('网络错误，请稍后重试', 'error');
+        }
+    }
+
+    /* 根据开关状态启用/禁用时间段选择行 */
+    function updateDndTimeRowState(enabled) {
+        const row = document.getElementById('dndTimeRow');
+        if (row) row.classList.toggle('disabled', !enabled);
+    }
+
+    /* === 保存免打扰时间段 === */
+    async function saveDndTime() {
+        if (!currentUser) return;
+        const startTime = document.getElementById('dndStartTime').value;
+        const endTime = document.getElementById('dndEndTime').value;
+        if (!startTime || !endTime) {
+            showToast('请选择完整的时间段', 'warning');
+            return;
+        }
+        try {
+            const result = await API.user.update({
+                dnd_start_time: startTime,
+                dnd_end_time: endTime
+            });
+            if (result.success) {
+                currentUser.dnd_start_time = startTime;
+                currentUser.dnd_end_time = endTime;
+                Auth.saveUserInfo(currentUser);
+                showToast('免打扰时间段已保存', 'success');
+            } else {
+                showToast(result.message || '保存失败，请重试', 'error');
+            }
+        } catch (error) {
+            showToast('网络错误，请稍后重试', 'error');
+        }
+    }
+
+    /* === 资料可见性变更 === */
+    async function handleVisibilityChange(value) {
+        if (!currentUser) return;
+        try {
+            const result = await API.user.update({ profile_visibility: value });
+            if (result.success) {
+                currentUser.profile_visibility = value;
+                Auth.saveUserInfo(currentUser);
+                showToast('隐私设置已更新', 'success');
+            } else {
+                // 保存失败时回退下拉框到原值
+                const select = document.getElementById('profileVisibilitySelect');
+                if (select) select.value = currentUser.profile_visibility || 'everyone';
+                showToast(result.message || '保存失败，请重试', 'error');
+            }
+        } catch (error) {
+            const select = document.getElementById('profileVisibilitySelect');
+            if (select) select.value = currentUser.profile_visibility || 'everyone';
+            showToast('网络错误，请稍后重试', 'error');
+        }
+    }
+
+    /* === 保存个人资料 === */
+    async function saveProfile() {
+        const nickname = document.getElementById('nicknameInput').value.trim();
+        const bio = document.getElementById('bioInput').value.trim();
+        const status = document.getElementById('statusSelect').value;
+        const major = document.getElementById('majorInput').value.trim();
+        const grade = document.getElementById('gradeSelect').value;
+
+        if (!nickname) {
+            showToast('请输入昵称', 'warning');
+            return;
+        }
+        try {
+            const result = await API.user.update({
+                nickname: nickname,
+                bio: bio,
+                status: status,
+                major: major,
+                grade: grade,
+                learning_tags: learningTags
+            });
+            if (result.success) {
+                currentUser = Object.assign({}, currentUser, {
+                    nickname: nickname, bio: bio, status: status,
+                    major: major, grade: grade, learning_tags: learningTags
+                });
+                Auth.saveUserInfo(currentUser);
+                document.getElementById('profileAvatarName').textContent = nickname;
+                if (typeof loadSidebarUserInfo === 'function') loadSidebarUserInfo();
+                showToast('资料保存成功', 'success');
+            } else {
+                showToast(result.message || '保存失败，请重试', 'error');
+            }
+        } catch (error) {
+            console.error('保存失败:', error);
+            showToast('网络错误，请稍后重试', 'error');
+        }
+    }
+
+    /* === 头像上传 === */
+    async function handleAvatarUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+            showToast('图片大小不能超过 2MB', 'warning');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            const avatarData = e.target.result;
+            const preview = document.getElementById('avatarPreview');
+            if (preview) preview.innerHTML = '<img src="' + avatarData + '" alt="头像">';
+            try {
+                const result = await API.user.update({ avatar: avatarData });
+                if (result.success && currentUser) {
+                    currentUser.avatar = avatarData;
+                    Auth.saveUserInfo(currentUser);
+                    if (typeof loadSidebarUserInfo === 'function') loadSidebarUserInfo();
+                    showToast('头像更新成功', 'success');
+                } else {
+                    showToast(result.message || '头像上传失败', 'error');
+                }
+            } catch (error) {
+                console.error('头像上传失败:', error);
+                showToast('网络错误，请稍后重试', 'error');
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    /* === 学习标签管理 === */
+    function renderTags() {
+        const container = document.getElementById('tagsList');
+        container.innerHTML = learningTags.map(function(tag, i) {
+            return '<span class="tag-chip">' + escapeHtml(tag) +
+                '<span class="tag-remove" onclick="removeTag(' + i + ')">×</span></span>';
+        }).join('');
+    }
+
+    function addTag() {
+        const input = document.getElementById('tagInput');
+        const val = input.value.trim();
+        if (!val) return;
+        if (learningTags.length >= 5) {
+            showToast('最多添加 5 个标签', 'warning');
+            return;
+        }
+        if (learningTags.indexOf(val) !== -1) {
+            showToast('该标签已存在', 'warning');
+            return;
+        }
+        learningTags.push(val);
+        input.value = '';
+        renderTags();
+    }
+
+    function removeTag(i) {
+        learningTags.splice(i, 1);
+        renderTags();
+    }
+
+    /* === 修改密码 === */
+    function togglePasswordVisibility(inputId, btnEl) {
+        const input = document.getElementById(inputId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            btnEl.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            btnEl.textContent = '👁️';
+        }
+    }
+
+    async function handleChangePassword() {
+        const oldPassword = document.getElementById('oldPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!oldPassword || !newPassword || !confirmPassword) {
+            showToast('请填写完整信息', 'warning');
+            return;
+        }
+        if (newPassword.length < 6) {
+            showToast('新密码长度不能少于 6 位', 'warning');
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            showToast('两次输入的密码不一致', 'warning');
+            return;
+        }
+        try {
+            const result = await API.user.changePassword(oldPassword, newPassword, confirmPassword);
+            if (result.success) {
+                showToast('密码修改成功', 'success');
+                document.getElementById('oldPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            } else {
+                showToast(result.message || '密码修改失败，请重试', 'error');
+            }
+        } catch (error) {
+            console.error('密码修改失败:', error);
+            showToast('网络错误，请稍后重试', 'error');
+        }
+    }
+
+    /* === 退出登录 === */
+    async function logout() {
+        if (!confirm('确定要退出登录吗？')) return;
+        try {
+            await API.user.logout();
+        } catch (error) {
+            console.error('退出登录失败:', error);
+        }
+        Auth.clearUserInfo();
+        window.location.href = '/login/';
+    }
+
+    /* === 黑名单管理 === */
+    async function loadBlockedList() {
+        const list = document.getElementById('blockedList');
+        list.innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const result = await API.report.getBlockedList();
+            const users = (result.success && result.blocked_users) ? result.blocked_users : [];
+            if (users.length > 0) {
+                list.innerHTML = users.map(function(u) {
+                    const avatar = u.avatar
+                        ? '<img src="' + u.avatar + '" alt="">'
+                        : escapeHtml((u.nickname || 'U').charAt(0));
+                    const desc = u.major || u.college || '暂无信息';
+                    return '<div class="blocked-item">' +
+                        '<div class="avatar-circle avatar-md">' + avatar + '</div>' +
+                        '<div class="blocked-info">' +
+                        '<div class="blocked-name">' + escapeHtml(u.nickname || '未知用户') + '</div>' +
+                        '<div class="blocked-desc">' + escapeHtml(desc) + '</div>' +
+                        '</div>' +
+                        '<button class="btn btn-secondary btn-sm" onclick="unblockUser(' + u.user_id + ')">取消拉黑</button>' +
+                        '</div>';
+                }).join('');
+            } else {
+                list.innerHTML = '<div class="empty-state">' +
+                    '<div class="empty-icon">👥</div>' +
+                    '<div class="empty-title">暂无黑名单</div>' +
+                    '<div class="empty-desc">您还没有拉黑任何用户</div>' +
+                    '</div>';
+            }
+        } catch (error) {
+            console.error('加载黑名单失败:', error);
+            list.innerHTML = '<div class="empty-state">' +
+                '<div class="empty-icon">⚠️</div>' +
+                '<div class="empty-title">加载失败</div>' +
+                '<div class="empty-desc">请稍后重试</div>' +
+                '</div>';
+        }
+    }
+
+    async function unblockUser(userId) {
+        try {
+            const result = await API.report.blockUser(userId);
+            if (result.success) {
+                showToast('已取消拉黑', 'success');
+                loadBlockedList();
+            } else {
+                showToast(result.message || '操作失败', 'error');
+            }
+        } catch (error) {
+            console.error('取消拉黑失败:', error);
+            showToast('网络错误，请稍后重试', 'error');
+        }
+    }
+
+    /* === 初始化 === */
+    document.addEventListener('DOMContentLoaded', function() {
+        loadUserInfo();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,916 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 学习偏好 | 挚学</title>
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+    <style>
+        /* ===== 页面整体布局 ===== */
+        .register-wrapper {
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ===== 左侧品牌展示区 ===== */
+        .brand-side {
+            flex: 1;
+            position: relative;
+            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 50%, #FFB88C 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .brand-side::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            top: -150px;
+            right: -150px;
+        }
+        .brand-side::after {
+            content: '';
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            bottom: -100px;
+            left: -100px;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+            max-width: 480px;
+            padding: 60px;
+            color: #fff;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 48px;
+        }
+        .brand-logo-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .brand-logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-title {
+            font-size: 44px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        .brand-subtitle {
+            font-size: 17px;
+            line-height: 1.8;
+            opacity: 0.9;
+            margin-bottom: 48px;
+        }
+
+        /* 特色亮点 */
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .brand-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .feature-text h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .feature-text p {
+            font-size: 14px;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        /* ===== 右侧表单区 ===== */
+        .form-side {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-bg);
+            padding: 40px;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px 0;
+        }
+
+        /* 顶部返回登录 */
+        .form-top-link {
+            position: absolute;
+            top: 32px;
+            right: 40px;
+            font-size: 14px;
+            color: var(--color-text-muted);
+        }
+        .form-top-link a {
+            color: var(--color-primary);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+        }
+        .form-top-link a:hover {
+            color: var(--color-primary-dark);
+        }
+
+        /* ===== 步骤指示器 ===== */
+        .steps-indicator {
+            margin-bottom: 36px;
+        }
+        .steps-label {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+        .steps-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .step-segment {
+            flex: 1;
+            height: 6px;
+            border-radius: var(--radius-full);
+            background: var(--color-border-light);
+            transition: all var(--transition-normal);
+            overflow: hidden;
+            position: relative;
+        }
+        .step-segment.active {
+            background: var(--color-primary-soft);
+        }
+        .step-segment.completed {
+            background: var(--color-primary);
+        }
+        .step-segment.completed::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+        }
+        .steps-numbers {
+            display: flex;
+            justify-content: space-between;
+        }
+        .step-num {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text-light);
+        }
+        .step-num.active {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+        .step-num.completed {
+            color: var(--color-primary);
+        }
+        .step-num-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--color-surface);
+            border: 2px solid var(--color-border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            transition: all var(--transition-fast);
+        }
+        .step-num.active .step-num-circle {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+        .step-num.completed .step-num-circle {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+
+        /* ===== 表单标题 ===== */
+        .form-header {
+            margin-bottom: 28px;
+        }
+        .form-heading {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--color-text);
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        .form-desc {
+            font-size: 15px;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        /* ===== 表单样式 ===== */
+        .form-group {
+            margin-bottom: 24px;
+        }
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+            display: block;
+        }
+        .form-label .required {
+            color: var(--color-danger);
+            margin-left: 2px;
+        }
+
+        /* ===== 学习标签多选 ===== */
+        .tag-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .tag-chip {
+            padding: 10px 18px;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-full);
+            background: var(--color-surface);
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            user-select: none;
+        }
+        .tag-chip:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            transform: translateY(-1px);
+        }
+        .tag-chip.selected {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 122, 46, 0.35);
+        }
+        .selected-count {
+            font-size: 13px;
+            color: var(--color-primary);
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* ===== 文本域 ===== */
+        .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            color: var(--color-text);
+            background: var(--color-surface);
+            transition: all var(--transition-fast);
+            box-sizing: border-box;
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.6;
+            font-family: inherit;
+        }
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px var(--color-primary-soft);
+            background: #fff;
+        }
+        .form-textarea::placeholder {
+            color: var(--color-text-light);
+        }
+        .char-counter {
+            text-align: right;
+            font-size: 12px;
+            color: var(--color-text-light);
+            margin-top: 6px;
+        }
+
+        /* ===== 每日学习时长滑块 ===== */
+        .slider-container {
+            padding: 10px 4px 0;
+        }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .study-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: var(--color-border-light);
+            border-radius: var(--radius-full);
+            outline: none;
+            cursor: pointer;
+        }
+        .study-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 122, 46, 0.4);
+            transition: transform var(--transition-fast);
+            border: 3px solid #fff;
+        }
+        .study-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .study-slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 122, 46, 0.4);
+        }
+        .slider-value {
+            min-width: 90px;
+            text-align: center;
+            padding: 8px 16px;
+            background: var(--color-primary-soft);
+            color: var(--color-primary);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--color-text-light);
+            padding: 0 2px;
+            margin-top: 10px;
+        }
+
+        /* ===== 协议勾选 ===== */
+        .agreement-section {
+            margin-top: 28px;
+            padding: 18px;
+            background: var(--color-bg-alt);
+            border-radius: var(--radius-md);
+        }
+        .agreement-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .agreement-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--color-primary);
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .agreement-text {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+        .agreement-text a {
+            color: var(--color-primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .agreement-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== 错误提示 ===== */
+        .form-error {
+            font-size: 13px;
+            color: var(--color-danger);
+            margin-top: 6px;
+            display: none;
+            font-weight: 500;
+        }
+        .form-hint {
+            font-size: 12px;
+            color: var(--color-text-light);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* ===== 底部按钮区 ===== */
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+        .btn-prev {
+            padding: 16px 28px;
+            background: var(--color-surface);
+            color: var(--color-text-secondary);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-prev:hover {
+            border-color: var(--color-text-light);
+            color: var(--color-text);
+            background: var(--color-bg-alt);
+        }
+        .btn-submit {
+            flex: 1;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(255, 122, 46, 0.35);
+        }
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 122, 46, 0.45);
+        }
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== 移动端响应式 ===== */
+        @media (max-width: 960px) {
+            .brand-side {
+                display: none;
+            }
+            .form-side {
+                padding: 24px;
+            }
+            .form-top-link {
+                top: 20px;
+                right: 24px;
+            }
+            .form-heading {
+                font-size: 26px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding-top: 40px;
+            }
+            .form-heading {
+                font-size: 24px;
+            }
+            .steps-indicator {
+                margin-bottom: 28px;
+            }
+            .tag-chip {
+                padding: 9px 16px;
+                font-size: 13px;
+            }
+            .btn-prev {
+                padding: 16px 20px;
+            }
+        }
+
+        /* ===== 动画 ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .form-container {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        .brand-content {
+            animation: fadeInUp 0.8s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-wrapper">
+        <!-- 左侧品牌展示区 -->
+        <div class="brand-side">
+            <div class="brand-content">
+                <div class="brand-logo">
+                    <div class="brand-logo-icon">📚</div>
+                    <div class="brand-logo-text">挚学</div>
+                </div>
+                
+                <h1 class="brand-title">开启你的<br>学习之旅</h1>
+                <p class="brand-subtitle">告诉我们你的学习偏好，让我们为你量身定制最匹配的学习伙伴推荐。</p>
+                
+                <div class="brand-features">
+                    <div class="brand-feature">
+                        <div class="feature-icon">🏷️</div>
+                        <div class="feature-text">
+                            <h4>兴趣标签</h4>
+                            <p>选择你的学习方向，找到志同道合的伙伴</p>
+                        </div>
+                    </div>
+                    <div class="brand-feature">
+                        <div class="feature-icon">⏰</div>
+                        <div class="feature-text">
+                            <h4>节奏匹配</h4>
+                            <p>相同时长习惯，学习节奏更合拍</p>
+                        </div>
+                    </div>
+                    <div class="brand-feature">
+                        <div class="feature-icon">🚀</div>
+                        <div class="feature-text">
+                            <h4>即刻开始</h4>
+                            <p>完成注册，立即开启你的学习搭子之旅</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧表单区 -->
+        <div class="form-side">
+            <div class="form-top-link">
+                已有账号？<a href="/login/">立即登录</a>
+            </div>
+
+            <div class="form-container">
+                <!-- 步骤指示器 -->
+                <div class="steps-indicator">
+                    <div class="steps-label">注册账号 · 第 3 步 / 共 3 步</div>
+                    <div class="steps-bar">
+                        <div class="step-segment completed"></div>
+                        <div class="step-segment completed"></div>
+                        <div class="step-segment active"></div>
+                    </div>
+                    <div class="steps-numbers">
+                        <div class="step-num completed">
+                            <span class="step-num-circle">✓</span>
+                            手机验证
+                        </div>
+                        <div class="step-num completed">
+                            <span class="step-num-circle">✓</span>
+                            填写信息
+                        </div>
+                        <div class="step-num active">
+                            <span class="step-num-circle">3</span>
+                            学习偏好
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 表单标题 -->
+                <div class="form-header">
+                    <h2 class="form-heading">学习偏好</h2>
+                    <p class="form-desc">告诉我们你的学习方向，帮你找到最合适的搭子</p>
+                </div>
+
+                <!-- 表单 -->
+                <form id="step3Form" autocomplete="off">{% csrf_token %}
+                    <!-- 学习标签多选 -->
+                    <div class="form-group">
+                        <label class="form-label">学习标签（可多选）<span class="required">*</span></label>
+                        <div class="tag-grid" id="tagGrid">
+                            <span class="tag-chip" data-value="考研">考研</span>
+                            <span class="tag-chip" data-value="四六级">四六级</span>
+                            <span class="tag-chip" data-value="雅思托福">雅思托福</span>
+                            <span class="tag-chip" data-value="编程">编程</span>
+                            <span class="tag-chip" data-value="阅读">阅读</span>
+                            <span class="tag-chip" data-value="考证">考证</span>
+                            <span class="tag-chip" data-value="期末复习">期末复习</span>
+                            <span class="tag-chip" data-value="竞赛">竞赛</span>
+                            <span class="tag-chip" data-value="论文">论文</span>
+                            <span class="tag-chip" data-value="自习">自习</span>
+                            <span class="tag-chip" data-value="考研数学">考研数学</span>
+                            <span class="tag-chip" data-value="考研英语">考研英语</span>
+                        </div>
+                        <div class="selected-count" id="selectedCount">已选择 0 个标签</div>
+                        <div class="form-hint">至少选择 1 个标签，用于智能匹配学习伙伴</div>
+                        <div class="form-error" id="tagsError"></div>
+                    </div>
+
+                    <!-- 学习目标 -->
+                    <div class="form-group">
+                        <label class="form-label">学习目标</label>
+                        <textarea class="form-textarea" id="goal" placeholder="例如：本学期通过英语六级，每天坚持背50个单词..." maxlength="200" oninput="updateCharCount()"></textarea>
+                        <div class="char-counter"><span id="charCount">0</span>/200</div>
+                        <div class="form-hint">描述你的学习目标，让搭子更了解你（选填）</div>
+                    </div>
+
+                    <!-- 每日学习时长 -->
+                    <div class="form-group">
+                        <label class="form-label">每日学习时长</label>
+                        <div class="slider-container">
+                            <div class="slider-row">
+                                <input type="range" class="study-slider" id="studyTime" min="1" max="10" value="3" step="1" oninput="updateSliderValue()">
+                                <div class="slider-value" id="studyTimeValue">3 小时</div>
+                            </div>
+                            <div class="slider-labels">
+                                <span>1 小时</span>
+                                <span>5 小时</span>
+                                <span>10 小时+</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 协议勾选 -->
+                    <div class="agreement-section">
+                        <div class="agreement-row">
+                            <input type="checkbox" id="agreement">
+                            <span class="agreement-text">
+                                我已阅读并同意 <a href="javascript:void(0)" onclick="showAgreement()">《用户协议》</a> 和 <a href="javascript:void(0)" onclick="showPrivacy()">《隐私政策》</a>
+                            </span>
+                        </div>
+                        <div class="form-error" id="agreementError"></div>
+                    </div>
+
+                    <!-- 底部按钮 -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-prev" onclick="goBack()">
+                            <span>←</span>
+                            <span>上一步</span>
+                        </button>
+                        <button type="button" class="btn-submit" id="submitBtn" onclick="submitRegistration()">
+                            <span id="submitText">完成注册</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/auth.js' %}"></script>
+    <script src="{% static 'js/api.js' %}"></script>
+    <script>
+        /* ===== Toast 通知 ===== */
+        function showToast(message, type) {
+            type = type || 'info';
+            var container = document.querySelector('.toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            var toast = document.createElement('div');
+            toast.className = 'toast toast-' + type;
+            var icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
+            toast.innerHTML = '<span style="font-weight:700;">' + (icons[type] || icons.info) + '</span><span>' + message + '</span>';
+            container.appendChild(toast);
+            setTimeout(function() {
+                toast.classList.add('hide');
+                setTimeout(function() { toast.remove(); }, 300);
+            }, 3000);
+        }
+
+        /* ===== 协议弹窗 ===== */
+        function showAgreement() {
+            showToast('挚学用户协议：请提供真实信息，遵守平台规则，文明交流', 'info');
+        }
+        function showPrivacy() {
+            showToast('隐私政策：我们严格保护您的个人信息，不会泄露给第三方', 'info');
+        }
+
+        /* ===== 错误处理 ===== */
+        function showError(field, msg) {
+            var el = document.getElementById(field + 'Error');
+            if (el) {
+                el.textContent = msg;
+                el.style.display = 'block';
+            }
+        }
+        function clearErrors() {
+            ['tagsError', 'agreementError'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+        }
+
+        /* ===== 字数统计 ===== */
+        function updateCharCount() {
+            var count = document.getElementById('goal').value.length;
+            document.getElementById('charCount').textContent = count;
+        }
+
+        /* ===== 学习标签多选 ===== */
+        var selectedTags = [];
+
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = '已选择 ' + selectedTags.length + ' 个标签';
+        }
+
+        document.querySelectorAll('.tag-chip').forEach(function(chip) {
+            chip.addEventListener('click', function() {
+                var value = this.dataset.value;
+                var idx = selectedTags.indexOf(value);
+                if (idx > -1) {
+                    selectedTags.splice(idx, 1);
+                    this.classList.remove('selected');
+                } else {
+                    selectedTags.push(value);
+                    this.classList.add('selected');
+                }
+                updateSelectedCount();
+            });
+        });
+
+        /* ===== 每日学习时长滑块 ===== */
+        function updateSliderValue() {
+            var slider = document.getElementById('studyTime');
+            var val = parseInt(slider.value);
+            var text = val >= 10 ? '10 小时+' : val + ' 小时';
+            document.getElementById('studyTimeValue').textContent = text;
+        }
+
+        /* ===== 上一步 ===== */
+        function goBack() {
+            saveCurrentData();
+            window.location.href = '/register/step2/';
+        }
+
+        /* ===== 保存当前步骤数据 ===== */
+        function saveCurrentData() {
+            var data = {
+                studyTags: selectedTags,
+                studyGoal: document.getElementById('goal').value.trim(),
+                dailyStudyTime: document.getElementById('studyTime').value
+            };
+            sessionStorage.setItem('register_step3', JSON.stringify(data));
+        }
+
+        /* ===== 完成注册 ===== */
+        async function submitRegistration() {
+            clearErrors();
+
+            // 检查协议
+            var agreement = document.getElementById('agreement').checked;
+            if (!agreement) {
+                showError('agreement', '请先同意用户协议和隐私政策');
+                return;
+            }
+
+            // 检查标签
+            if (selectedTags.length === 0) {
+                showError('tags', '请至少选择 1 个学习标签');
+                return;
+            }
+
+            // 收集所有步骤数据
+            var step1Data = {};
+            var step2Data = {};
+            try { step1Data = JSON.parse(sessionStorage.getItem('register_step1') || '{}'); } catch(e) {}
+            try { step2Data = JSON.parse(sessionStorage.getItem('register_step2') || '{}'); } catch(e) {}
+
+            var registrationData = Object.assign({}, step1Data, step2Data, {
+                studyTags: selectedTags,
+                studyGoal: document.getElementById('goal').value.trim(),
+                dailyStudyTime: document.getElementById('studyTime').value
+            });
+
+            // 加载状态
+            var btn = document.getElementById('submitBtn');
+            var btnText = document.getElementById('submitText');
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="btn-spinner"></span> 注册中...';
+
+            try {
+                var result = await Auth.register(registrationData);
+                if (result.success) {
+                    showToast('注册成功！即将跳转到登录页', 'success');
+                    // 清除 sessionStorage
+                    sessionStorage.removeItem('register_step1');
+                    sessionStorage.removeItem('register_step2');
+                    sessionStorage.removeItem('register_step3');
+                    setTimeout(function() {
+                        window.location.href = '/login/';
+                    }, 1500);
+                } else {
+                    showToast(result.message || '注册失败，请重试', 'error');
+                    btn.disabled = false;
+                    btnText.textContent = '完成注册';
+                }
+            } catch (err) {
+                showToast('网络错误，请稍后重试', 'error');
+                btn.disabled = false;
+                btnText.textContent = '完成注册';
+            }
+        }
+
+        /* ===== 恢复已保存的数据 ===== */
+        var savedData = sessionStorage.getItem('register_step3');
+        if (savedData) {
+            try {
+                var data = JSON.parse(savedData);
+                // 恢复标签
+                if (data.studyTags && data.studyTags.length > 0) {
+                    selectedTags = data.studyTags;
+                    data.studyTags.forEach(function(tag) {
+                        var chip = document.querySelector('.tag-chip[data-value="' + tag + '"]');
+                        if (chip) chip.classList.add('selected');
+                    });
+                    updateSelectedCount();
+                }
+                // 恢复目标
+                if (data.studyGoal) {
+                    document.getElementById('goal').value = data.studyGoal;
+                    updateCharCount();
+                }
+                // 恢复时长
+                if (data.dailyStudyTime) {
+                    document.getElementById('studyTime').value = data.dailyStudyTime;
+                    updateSliderValue();
+                }
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>
