@@ -47,7 +47,7 @@ def _load_csv_stats(file_name, kind):
     """
 
     stats = {}
-    file_path = os.path.join(os.path.dirname(__file__), '..', file_name)
+    file_path = os.path.join(os.path.dirname(__file__), '..', 'library_data', file_name)
     if not os.path.exists(file_path):
         return stats
     with open(file_path, 'r', encoding='utf-8-sig') as f:
@@ -85,9 +85,9 @@ def _load_csv_stats_cached(file_name, kind):
 
 def calculate_single_user_score(user_id):
     # 三类行为数据分开统计，统一走 _load_csv_stats_cached 归并
-    borrow_stats = _load_csv_stats_cached('borrow.csv', 'jieyue')
-    access_stats = _load_csv_stats_cached('access.csv', 'mengjin')
-    reservation_stats = _load_csv_stats_cached('reservation.csv', 'yuyue')
+    borrow_stats = _load_csv_stats_cached('sample_borrow.csv', 'jieyue')
+    access_stats = _load_csv_stats_cached('sample_access.csv', 'mengjin')
+    reservation_stats = _load_csv_stats_cached('sample_reservation.csv', 'yuyue')
 
     # 样本里一个用户都没有就直接给 0，别把分母搞成 0
     all_user_ids = set(borrow_stats.keys()) | set(access_stats.keys()) | set(reservation_stats.keys())
