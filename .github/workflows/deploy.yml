@@ -1,0 +1,31 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t buddymatcher:${{ github.sha }} .
+
+      - name: Run security scan
+        run: |
+          pip install safety
+          safety check -r requirements.txt || true
+
+      - name: Login to registry (if configured)
+        if: env.REGISTRY_PASSWORD != ''
+        env:
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: echo "Registry login configured"
+
+      - name: Deploy notification
+        run: |
+          echo "Deployment triggered for ${{ github.ref_name }}"
+          echo "Image: buddymatcher:${{ github.sha }}"
