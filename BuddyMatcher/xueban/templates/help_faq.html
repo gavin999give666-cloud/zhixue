@@ -1,325 +1,208 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>常见问题 - 挚学-大学生学习伙伴智能匹配平台</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Microsoft YaHei', Arial, sans-serif;
-            background-color: #fff9ef;
-        }
-        .navbar {
-            background-color: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            padding: 15px 20px;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-        }
-        .navbar-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .logo {
-            font-size: 20px;
-            font-weight: bold;
-            color: #FF7A2E;
-        }
-        .nav-menu {
-            display: flex;
-            list-style: none;
-            gap: 30px;
-        }
-        .nav-menu li a {
-            text-decoration: none;
-            color: #333;
-            font-weight: 500;
-        }
-        .nav-menu li a:hover {
-            color: #FF7A2E;
-        }
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            cursor: pointer;
-        }
-        .user-name {
-            font-weight: 500;
-        }
-        .user-status {
-            font-size: 12px;
-            color: #666;
-            background-color: #f0f0f0;
-            padding: 2px 8px;
-            border-radius: 10px;
-        }
-        .user-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #f77a28;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            cursor: pointer;
-            overflow: hidden;
-        }
-        .container {
-            margin-top: 80px;
-            padding: 40px 20px;
-            max-width: 900px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .help-header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        .help-header h1 {
-            font-size: 28px;
-            color: #333;
-            margin-bottom: 10px;
-        }
-        .help-header p {
-            color: #666;
-            font-size: 14px;
-        }
-        .faq-content {
-            background: white;
-            border-radius: 16px;
-            padding: 32px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        }
-        .faq-item {
-            margin-bottom: 16px;
-            border-bottom: 1px solid #f0f0f0;
-            padding-bottom: 16px;
-        }
-        .faq-item:last-child {
-            margin-bottom: 0;
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-        .faq-question {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            padding: 12px 0;
-        }
-        .faq-question h3 {
-            font-size: 15px;
-            color: #333;
-            font-weight: 500;
-        }
-        .faq-arrow {
-            font-size: 14px;
-            color: #999;
-            transition: transform 0.3s;
-        }
-        .faq-arrow.active {
-            transform: rotate(180deg);
-        }
-        .faq-answer {
-            display: none;
-            padding: 0 0 12px 0;
-            color: #666;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-        .faq-answer.active {
-            display: block;
-        }
-        .contact-section {
-            margin-top: 32px;
-            padding: 24px;
-            background-color: #FFF3E6;
-            border-radius: 12px;
-            text-align: center;
-        }
-        .contact-section p {
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 12px;
-        }
-        .contact-btn {
-            display: inline-block;
-            padding: 10px 24px;
-            background-color: #FF7A2E;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-        .contact-btn:hover {
-            background-color: #e66a18;
-        }
-        .footer {
-            text-align: center;
-            padding: 40px 20px;
-            color: #999;
-            font-size: 12px;
-        }
-    </style>
-</head>
-<body>
-    <nav class="navbar">
-        <div class="navbar-container">
-            <div class="logo">挚学-大学生学习伙伴智能匹配平台</div>
-            <ul class="nav-menu">
-                <li><a href="/">发现</a></li>
-                <li><a href="/dashboard/">学习室</a></li>
-                <li><a href="/resource-station/">资源驿站</a></li>
-                <li><a href="/growth-track/">成长轨迹</a></li>
-            </ul>
-            <div class="user-info" onclick="goToSettings()">
-                <span class="user-name" id="navUserName">王小二</span>
-                <span class="user-status" id="navUserStatus">学习中</span>
-                <div class="user-avatar" id="navUserAvatar">王</div>
-            </div>
-        </div>
-    </nav>
-    <div class="container">
-        <div class="help-header">
-            <h1>❓ 常见问题</h1>
-            <p>解答您在使用过程中可能遇到的问题</p>
-        </div>
-        <div class="faq-content">
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <h3>为什么无法登录系统？</h3>
-                    <span class="faq-arrow">▼</span>
-                </div>
-                <div class="faq-answer">
-                    <p>请检查以下几点：</p>
-                    <p>1. 确认手机号和密码输入正确</p>
-                    <p>2. 检查网络连接是否正常</p>
-                    <p>3. 如果忘记密码，点击"忘记密码"进行重置</p>
-                    <p>4. 若仍无法登录，请联系客服协助处理</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <h3>学习伙伴匹配是如何计算的？</h3>
-                    <span class="faq-arrow">▼</span>
-                </div>
-                <div class="faq-answer">
-                    <p>系统综合考虑以下因素进行智能匹配：</p>
-                    <p>• 专业和课程相似度</p>
-                    <p>• 学习目标和计划</p>
-                    <p>• 学习时间和节奏偏好</p>
-                    <p>• 过往学习记录和习惯</p>
-                    <p>匹配度越高，表示两位用户的学习需求越契合。</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <h3>积分会过期吗？</h3>
-                    <span class="faq-arrow">▼</span>
-                </div>
-                <div class="faq-answer">
-                    <p>积分不会过期，可以长期累积使用。但请注意，部分活动奖励可能有使用期限，具体以活动说明为准。</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <h3>如何取消搭子邀请？</h3>
-                    <span class="faq-arrow">▼</span>
-                </div>
-                <div class="faq-answer">
-                    <p>在"我的搭子"页面找到待确认的邀请，点击取消按钮即可撤回邀请。一旦对方接受邀请，需要双方协商解除关系。</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <h3>学习数据会被泄露吗？</h3>
-                    <span class="faq-arrow">▼</span>
-                </div>
-                <div class="faq-answer">
-                    <p>我们非常重视用户隐私保护：</p>
-                    <p>• 所有数据均加密存储</p>
-                    <p>• 严格控制数据访问权限</p>
-                    <p>• 不会向第三方分享个人数据</p>
-                    <p>• 您可以随时删除自己的数据</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <h3>专注学习时可以离开页面吗？</h3>
-                    <span class="faq-arrow">▼</span>
-                </div>
-                <div class="faq-answer">
-                    <p>可以离开，但建议保持页面在前台以获得更好的专注体验。如果离开时间过长（超过5分钟），系统可能会暂停计时。</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <h3>如何创建学习小组？</h3>
-                    <span class="faq-arrow">▼</span>
-                </div>
-                <div class="faq-answer">
-                    <p>在"我的小组"页面点击"创建小组"，填写小组名称、简介和目标，然后邀请好友加入即可。小组人数上限为10人。</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFaq(this)">
-                    <h3>资源下载失败怎么办？</h3>
-                    <span class="faq-arrow">▼</span>
-                </div>
-                <div class="faq-answer">
-                    <p>请尝试以下方法：</p>
-                    <p>1. 检查网络连接</p>
-                    <p>2. 确认积分是否充足</p>
-                    <p>3. 刷新页面重新尝试</p>
-                    <p>4. 若仍失败，可能是资源文件问题，请联系管理员</p>
-                </div>
-            </div>
-            <div class="contact-section">
-                <p>没有找到您的问题？</p>
-                <a href="/feedback/" class="contact-btn">联系客服反馈</a>
-            </div>
-        </div>
+{% extends "help_base.html" %}
+{% load static %}
+
+{% block title %}常见问题 - 挚学{% endblock %}
+
+{% block help_nav_faq %}active{% endblock %}
+
+{% block page_title %}常见问题{% endblock %}
+
+{% block extra_css %}
+<style>
+.faq-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-lg);
+}
+.faq-search {
+    position: relative;
+    max-width: 360px;
+    width: 100%;
+}
+.faq-search input {
+    padding-left: 38px;
+}
+.faq-search .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-light);
+    font-size: var(--text-sm);
+    pointer-events: none;
+}
+.faq-cats {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+.faq-cat {
+    padding: 6px 16px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    transition: all var(--transition-fast);
+}
+.faq-cat:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+.faq-cat.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+}
+.faq-cat .cat-count {
+    margin-left: var(--space-xs);
+    opacity: 0.7;
+    font-size: var(--text-xs);
+}
+.faq-group {
+    margin-bottom: var(--space-xl);
+}
+.faq-group:last-child {
+    margin-bottom: 0;
+}
+.faq-group-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-md);
+}
+.faq-group-title .group-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-xl);
+    background: var(--color-primary-soft);
+}
+.faq-item {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-sm);
+    overflow: hidden;
+    transition: border-color var(--transition-fast);
+}
+.faq-item:hover {
+    border-color: var(--color-border);
+}
+.faq-item.open {
+    border-color: var(--color-primary);
+}
+.faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-lg);
+    cursor: pointer;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    gap: var(--space-md);
+}
+.faq-q:hover {
+    color: var(--color-primary);
+}
+.faq-arrow {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-light);
+    transition: transform var(--transition-fast);
+    font-size: var(--text-sm);
+}
+.faq-item.open .faq-arrow {
+    transform: rotate(180deg);
+    color: var(--color-primary);
+}
+.faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--transition-normal);
+}
+.faq-a-inner {
+    padding: 0 var(--space-lg) var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+}
+.faq-a-inner p {
+    margin-bottom: var(--space-sm);
+}
+.faq-a-inner p:last-child {
+    margin-bottom: 0;
+}
+.faq-contact {
+    margin-top: var(--space-xl);
+    padding: var(--space-xl);
+    background: var(--color-primary-soft);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+.faq-contact .contact-icon {
+    font-size: 36px;
+    margin-bottom: var(--space-sm);
+}
+.faq-contact .contact-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-xs);
+}
+.faq-contact .contact-desc {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-md);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 工具栏 -->
+<div class="faq-toolbar">
+    <div class="faq-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="faqSearch" placeholder="搜索问题..." oninput="renderFaq()">
     </div>
-    <div class="footer">
-        <p>&copy; 2026 挚学-大学生学习伙伴智能匹配平台. All rights reserved.</p>
+    <div class="faq-cats" id="faqCats">
+        <button class="faq-cat active" data-cat="all" onclick="setCat('all', this)">全部</button>
+        <button class="faq-cat" data-cat="account" onclick="setCat('account', this)">🔐 账号</button>
+        <button class="faq-cat" data-cat="partner" onclick="setCat('partner', this)">🤝 搭子</button>
+        <button class="faq-cat" data-cat="group" onclick="setCat('group', this)">👥 小组</button>
+        <button class="faq-cat" data-cat="resource" onclick="setCat('resource', this)">📚 资源</button>
+        <button class="faq-cat" data-cat="other" onclick="setCat('other', this)">📎 其他</button>
     </div>
-    <script>
-        function goToSettings() {
-            window.location.href = '/settings/';
-        }
-        function toggleFaq(element) {
-            const arrow = element.querySelector('.faq-arrow');
-            const answer = element.nextElementSibling;
-            arrow.classList.toggle('active');
-            answer.classList.toggle('active');
-        }
-        document.addEventListener('DOMContentLoaded', function() {
-            const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-            if (userInfo.nickname) {
-                document.getElementById('navUserName').textContent = userInfo.nickname;
-            }
-            if (userInfo.status) {
-                document.getElementById('navUserStatus').textContent = userInfo.status;
-            }
-            if (userInfo.avatar) {
-                document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
-            }
-        });
-    </script>
-</body>
-</html>
+</div>
+
+<!-- FAQ 列表 -->
+<div id="faqContainer"></div>
+
+<!-- 仍未解决 -->
+<div class="faq-contact">
+    <div class="contact-icon">💬</div>
+    <div class="contact-title">仍未解决？</div>
+    <div class="contact-desc">如果以上内容没有解答你的问题，欢迎提交反馈，我们会尽快回复</div>
+    <a href="/help/feedback/" class="btn btn-primary">提交反馈</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/help_faq.js' %}"></script>
+{% endblock %}

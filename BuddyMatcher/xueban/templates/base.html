@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}挚学 - 大学生学习搭子智能匹配平台{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="app-layout">
+        <!-- 侧边栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="/dashboard/" class="sidebar-logo">
+                    <span class="logo-icon">挚</span>
+                    <span>挚学</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">学习</div>
+                <a href="/dashboard/" class="nav-item {% block nav_dashboard %}{% endblock %}">
+                    <span class="nav-icon">📊</span>
+                    <span>仪表盘</span>
+                </a>
+                <a href="/find-partner/" class="nav-item {% block nav_find_partner %}{% endblock %}">
+                    <span class="nav-icon">🔍</span>
+                    <span>找搭子</span>
+                </a>
+                <a href="/study-partner/" class="nav-item {% block nav_study_partner %}{% endblock %}">
+                    <span class="nav-icon">👥</span>
+                    <span>学习搭子</span>
+                </a>
+                <a href="/my-group/" class="nav-item {% block nav_my_group %}{% endblock %}">
+                    <span class="nav-icon">📁</span>
+                    <span>学习小组</span>
+                </a>
+                <a href="/chat/" class="nav-item {% block nav_chat %}{% endblock %}">
+                    <span class="nav-icon">💬</span>
+                    <span>消息</span>
+                    <span class="nav-badge" id="navChatBadge" style="display:none;">0</span>
+                </a>
+
+                <div class="nav-section-label">社区</div>
+                <a href="/post-square/" class="nav-item {% block nav_post_square %}{% endblock %}">
+                    <span class="nav-icon">💬</span>
+                    <span>帖子广场</span>
+                </a>
+                <a href="/resource-station/" class="nav-item {% block nav_resource_station %}{% endblock %}">
+                    <span class="nav-icon">📚</span>
+                    <span>资源站</span>
+                </a>
+                <a href="/resource-explore/" class="nav-item {% block nav_resource_explore %}{% endblock %}">
+                    <span class="nav-icon">🔎</span>
+                    <span>资源广场</span>
+                </a>
+                <a href="/growth-track/" class="nav-item {% block nav_growth_track %}{% endblock %}">
+                    <span class="nav-icon">📈</span>
+                    <span>成长轨迹</span>
+                </a>
+
+                <div class="nav-section-label">帮助</div>
+                <a href="/help/guide/" class="nav-item {% block nav_help_guide %}{% endblock %}">
+                    <span class="nav-icon">📖</span>
+                    <span>使用指南</span>
+                </a>
+                <a href="/help/faq/" class="nav-item {% block nav_help_faq %}{% endblock %}">
+                    <span class="nav-icon">❓</span>
+                    <span>常见问题</span>
+                </a>
+                <a href="/help/feedback/" class="nav-item {% block nav_help_feedback %}{% endblock %}">
+                    <span class="nav-icon">📝</span>
+                    <span>意见反馈</span>
+                </a>
+
+                <div class="nav-section-label" id="navSecPersonal">个人</div>
+                <a href="/settings/" class="nav-item {% block nav_settings %}{% endblock %}">
+                    <span class="nav-icon">⚙️</span>
+                    <span>设置</span>
+                </a>
+
+                <div class="nav-section-label" id="navSecAdmin">管理</div>
+                <a href="/admin-dashboard/" class="nav-item {% block nav_admin %}{% endblock %}">
+                    <span class="nav-icon">🛡️</span>
+                    <span>管理看板</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <!-- 已登录：用户信息区 -->
+                <div class="sidebar-user" id="sidebarUserEntry">
+                    <div class="avatar avatar-md" id="sidebarAvatar">U</div>
+                    <div class="user-info-text">
+                        <div class="user-name-text" id="sidebarUserName">加载中</div>
+                        <div class="user-status-text" id="sidebarUserStatus">在线</div>
+                    </div>
+                </div>
+                <!-- 访客：登录/注册引导（未登录时显示） -->
+                <div id="guestActions" style="display:none;">
+                    <div class="text-xs text-muted" style="padding:0 var(--space-xs) var(--space-sm);">登录后开启完整学习体验</div>
+                    <a href="/login/" class="btn btn-primary btn-sm btn-block">立即登录</a>
+                    <a href="/register/step1/" class="btn btn-secondary btn-sm btn-block mt-sm">免费注册</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 遮罩层（移动端） -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <header class="main-header">
+                <button class="btn btn-ghost btn-sm sidebar-toggle" id="sidebarToggle">☰</button>
+                <h1 class="main-header-title">{% block page_title %}{% endblock %}</h1>
+                <div class="main-header-actions">
+                    {% block header_actions %}{% endblock %}
+                    <div class="notification-wrapper">
+                        <span class="notification-icon" id="notificationIcon" title="通知">🔔<span class="notif-dot" id="notifDot" style="display:none;"></span></span>
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notif-dropdown-header">
+                                <span class="notif-dropdown-title">通知</span>
+                                <button class="btn btn-ghost btn-sm" onclick="markAllNotifRead()">全部已读</button>
+                            </div>
+                            <div class="notif-dropdown-body" id="notifDropdownBody">
+                                <div class="loading">加载中</div>
+                            </div>
+                            <div class="notif-dropdown-footer">
+                                <button class="btn btn-ghost btn-sm btn-block" onclick="clearAllNotif()">清空全部</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main class="main-body">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 全局脚本 -->
+    <script src="{% static 'js/auth.js' %}"></script>
+    <script src="{% static 'js/api.js' %}"></script>
+    <script src="{% static 'js/base.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -63,6 +63,20 @@ const API = {
 
         async logout() {
             return API.request('/logout/', 'POST');
+        },
+
+        // 找回密码两步：先拿验证码（演示环境验证码直接回显在响应里），再凭码重置
+        async sendResetCode(phone) {
+            return API.request('/auth/send-reset-code/', 'POST', { phone: phone });
+        },
+
+        async resetPassword(phone, code, newPassword, confirmPassword) {
+            return API.request('/auth/reset-password/', 'POST', {
+                phone: phone,
+                code: code,
+                new_password: newPassword,
+                confirm_password: confirmPassword
+            });
         }
     },
 
@@ -85,8 +99,17 @@ const API = {
     },
 
     partner: {
-        async getRecommended() {
-            return API.request('/partners/recommended/');
+        // params 可选：{ keyword, major, tag, page, page_size }，GET 请求通过查询字符串透传
+        async getRecommended(params = {}) {
+            const query = new URLSearchParams();
+            Object.keys(params).forEach(function(key) {
+                const val = params[key];
+                if (val !== '' && val !== null && val !== undefined) {
+                    query.append(key, val);
+                }
+            });
+            const qs = query.toString();
+            return API.request('/partners/recommended/' + (qs ? '?' + qs : ''));
         },
 
         async connect(partnerId) {
@@ -127,14 +150,7 @@ const API = {
         async getTop() {
             return API.request('/topics/');
         },
-        async getDetail(topicId) {
-            return API.request(`/topics/detail/${topicId}/`);
-        },
-        async addComment(topicId, content) {
-            return API.request(`/topics/${topicId}/comment/`, 'POST', {
-                content: content
-            });
-        },
+        // 话题并进帖子广场后详情和评论走 post 接口，这里只留榜单、发起和审核
         async create(title) {
             return API.request('/topics/create/', 'POST', {
                 title: title
@@ -175,11 +191,17 @@ const API = {
             return API.request('/chat/mark-read/', 'POST', { partner_id: partnerId });
         },
 
+        // @AI 召唤助理：content 以 @AI 开头，后端存完用户消息后让 AI 助理作答
         async sendAiMessage(partnerId, content) {
             return API.request('/chat/ai-send/', 'POST', {
                 partner_id: partnerId,
                 content: content
             });
+        },
+
+        // @AI 按钮显隐用：管理员没配 Key 或关了开关就是不可用
+        async getAiStatus() {
+            return API.request('/chat/ai-status/');
         }
     },
 
@@ -188,8 +210,10 @@ const API = {
             return API.request('/study/stats/');
         },
 
-        async addFocusTime(minutes) {
-            return API.request('/study/add-focus-time/', 'POST', { minutes: minutes });
+        async addFocusTime(minutes, subject) {
+            const payload = { minutes: minutes };
+            if (subject) payload.subject = subject;
+            return API.request('/study/add-focus-time/', 'POST', payload);
         }
     },
 
@@ -231,6 +255,11 @@ const API = {
 
         async delete(fileId) {
             return API.request(`/files/delete/${fileId}/`, 'DELETE');
+        },
+
+        // 更新文件公开状态（公开/私有切换），对应后端 /files/update/<file_id>/
+        async updatePublic(fileId, isPublic) {
+            return API.request(`/files/update/${fileId}/`, 'POST', { is_public: isPublic });
         }
     },
 
@@ -260,8 +289,12 @@ const API = {
             return API.request('/groups/join/', 'POST', { invite_code: inviteCode });
         },
 
-        async leave(groupId) {
-            return API.request('/groups/leave/', 'POST', { group_id: groupId });
+        async apply(groupId) {
+            return API.request('/groups/apply/', 'POST', { group_id: groupId });
+        },
+
+        async leave(groupId, action = 'leave') {
+            return API.request('/groups/leave/', 'POST', { group_id: groupId, action: action });
         },
 
         async getMessages(groupId) {
@@ -273,6 +306,132 @@ const API = {
                 group_id: groupId,
                 content: content
             });
+        },
+
+        async handleMember(groupId, memberId, action) {
+            return API.request('/groups/handle-member/', 'POST', {
+                group_id: groupId, member_id: memberId, action: action
+            });
+        }
+    },
+
+    post: {
+        async getList(page = 1, pageSize = 10, category = '') {
+            let endpoint = `/posts/?page=${page}&page_size=${pageSize}`;
+            if (category) endpoint += `&category=${encodeURIComponent(category)}`;
+            return API.request(endpoint);
+        },
+
+        async create(data) {
+            return API.request('/posts/create/', 'POST', data);
+        },
+
+        async getDetail(postId) {
+            return API.request(`/posts/${postId}/`);
+        },
+
+        async addComment(postId, content, parentId = null) {
+            return API.request(`/posts/${postId}/comment/`, 'POST', {
+                post_id: postId, content: content, parent_id: parentId
+            });
+        },
+
+        async toggleLike(postId) {
+            return API.request(`/posts/${postId}/like/`, 'POST', { post_id: postId });
+        },
+
+        async delete(postId) {
+            return API.request(`/posts/${postId}/delete/`, 'POST');
+        }
+    },
+
+    report: {
+        async reportUser(targetUserId, reportType, description, evidence = '') {
+            return API.request('/users/report/', 'POST', {
+                target_user_id: targetUserId,
+                report_type: reportType,
+                description: description,
+                evidence: evidence
+            });
+        },
+
+        async blockUser(targetUserId) {
+            return API.request('/users/block/', 'POST', { target_user_id: targetUserId });
+        },
+
+        async getBlockedList() {
+            return API.request('/users/blocked/');
+        }
+    },
+
+    feedback: {
+        async submit(data) {
+            return API.request('/feedback/submit/', 'POST', data);
+        }
+    },
+
+    // 管理看板专用：除 overview 等统计外全是写操作，后端有管理员校验，
+    // 非管理员调用会拿到 success:false + 无权限提示
+    admin: {
+        async getOverview() {
+            return API.request('/admin/overview/');
+        },
+
+        async getRecentUsers() {
+            return API.request('/admin/recent-users/');
+        },
+
+        async getTodos() {
+            return API.request('/admin/todos/');
+        },
+
+        async getLibraryStats() {
+            return API.request('/admin/library-stats/');
+        },
+
+        // 举报处理：action 传 resolved（查实）或 dismissed（驳回）
+        async processReport(reportId, action) {
+            return API.request('/admin/process-report/', 'POST', {
+                report_id: reportId,
+                action: action
+            });
+        },
+
+        async getUsers(keyword = '') {
+            const qs = keyword ? `?keyword=${encodeURIComponent(keyword)}` : '';
+            return API.request(`/admin/users/${qs}`);
+        },
+
+        async resetUserPassword(userId, newPassword) {
+            return API.request('/admin/reset-user-password/', 'POST', {
+                user_id: userId,
+                new_password: newPassword
+            });
+        },
+
+        async toggleUserDisabled(userId) {
+            return API.request('/admin/toggle-user-disabled/', 'POST', { user_id: userId });
+        },
+
+        async getPosts() {
+            return API.request('/admin/posts/');
+        },
+
+        async deletePost(postId) {
+            return API.request('/admin/delete-post/', 'POST', { post_id: postId });
+        },
+
+        async togglePostPinned(postId) {
+            return API.request('/admin/toggle-post-pinned/', 'POST', { post_id: postId });
+        },
+
+        // AI助理接口配置：读取（Key 打码）与保存
+        async getAiConfig() {
+            return API.request('/admin/ai-config/');
+        },
+
+        async saveAiConfig(data) {
+            return API.request('/admin/ai-config/save/', 'POST', data);
         }
     }
 };

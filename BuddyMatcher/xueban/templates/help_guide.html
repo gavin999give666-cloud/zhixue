@@ -1,262 +1,513 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>使用帮助 - 挚学-大学生学习伙伴智能匹配平台</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Microsoft YaHei', Arial, sans-serif;
-            background-color: #fff9ef;
-        }
-        .navbar {
-            background-color: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            padding: 15px 20px;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-        }
-        .navbar-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .logo {
-            font-size: 20px;
-            font-weight: bold;
-            color: #FF7A2E;
-        }
-        .nav-menu {
-            display: flex;
-            list-style: none;
-            gap: 30px;
-        }
-        .nav-menu li a {
-            text-decoration: none;
-            color: #333;
-            font-weight: 500;
-        }
-        .nav-menu li a:hover {
-            color: #FF7A2E;
-        }
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            cursor: pointer;
-        }
-        .user-name {
-            font-weight: 500;
-        }
-        .user-status {
-            font-size: 12px;
-            color: #666;
-            background-color: #f0f0f0;
-            padding: 2px 8px;
-            border-radius: 10px;
-        }
-        .user-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #f77a28;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            cursor: pointer;
-            overflow: hidden;
-        }
-        .container {
-            margin-top: 80px;
-            padding: 40px 20px;
-            max-width: 900px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .help-header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        .help-header h1 {
-            font-size: 28px;
-            color: #333;
-            margin-bottom: 10px;
-        }
-        .help-header p {
-            color: #666;
-            font-size: 14px;
-        }
-        .help-content {
-            background: white;
-            border-radius: 16px;
-            padding: 32px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        }
-        .help-section {
-            margin-bottom: 40px;
-        }
-        .help-section:last-child {
-            margin-bottom: 0;
-        }
-        .help-section h2 {
-            font-size: 18px;
-            color: #333;
-            margin-bottom: 20px;
-            padding-left: 12px;
-            border-left: 4px solid #FF7A2E;
-        }
-        .help-item {
-            margin-bottom: 24px;
-        }
-        .help-item:last-child {
-            margin-bottom: 0;
-        }
-        .help-item h3 {
-            font-size: 15px;
-            color: #333;
-            margin-bottom: 8px;
-        }
-        .help-item p {
-            color: #666;
-            font-size: 14px;
-            line-height: 1.6;
-            margin-bottom: 8px;
-        }
-        .help-item ul {
-            margin-left: 20px;
-            color: #666;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-        .help-item li {
-            margin-bottom: 4px;
-        }
-        .footer {
-            text-align: center;
-            padding: 40px 20px;
-            color: #999;
-            font-size: 12px;
-        }
-    </style>
-</head>
-<body>
-    <nav class="navbar">
-        <div class="navbar-container">
-            <div class="logo">挚学-大学生学习伙伴智能匹配平台</div>
-            <ul class="nav-menu">
-                <li><a href="/">发现</a></li>
-                <li><a href="/dashboard/">学习室</a></li>
-                <li><a href="/resource-station/">资源驿站</a></li>
-                <li><a href="/growth-track/">成长轨迹</a></li>
-            </ul>
-            <div class="user-info" onclick="goToSettings()">
-                <span class="user-name" id="navUserName">王小二</span>
-                <span class="user-status" id="navUserStatus">学习中</span>
-                <div class="user-avatar" id="navUserAvatar">王</div>
-            </div>
-        </div>
+{% extends "help_base.html" %}
+{% load static %}
+
+{% block title %}使用指南 - 挚学{% endblock %}
+
+{% block help_nav_guide %}active{% endblock %}
+
+{% block page_title %}使用指南{% endblock %}
+
+{% block extra_css %}
+<style>
+.guide-layout {
+    display: flex;
+    gap: var(--space-xl);
+    align-items: flex-start;
+}
+.guide-toc {
+    width: 220px;
+    flex-shrink: 0;
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-xl));
+}
+.guide-toc-title {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0 var(--space-md) var(--space-sm);
+}
+.guide-toc a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 10px var(--space-md);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: all var(--transition-fast);
+    margin-bottom: 2px;
+}
+.guide-toc a:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+.guide-toc a.active {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+.guide-toc a .toc-icon {
+    font-size: var(--text-lg);
+    width: 24px;
+    text-align: center;
+}
+.guide-content {
+    flex: 1;
+    min-width: 0;
+}
+.guide-section {
+    margin-bottom: var(--space-2xl);
+    scroll-margin-top: calc(var(--navbar-height) + var(--space-xl));
+}
+.guide-section:last-child {
+    margin-bottom: 0;
+}
+.guide-section-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-md);
+    border-bottom: 2px solid var(--color-primary-soft);
+}
+.guide-section-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-2xl);
+    flex-shrink: 0;
+}
+.guide-section-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-text);
+}
+.guide-section-desc {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-top: 2px;
+}
+.guide-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    transition: box-shadow var(--transition-normal);
+}
+.guide-card:hover {
+    box-shadow: var(--shadow-sm);
+}
+.guide-step {
+    display: flex;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+}
+.guide-step:last-child {
+    margin-bottom: 0;
+}
+.guide-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.guide-step-body {
+    flex: 1;
+}
+.guide-step-title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: var(--space-xs);
+}
+.guide-step-text {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+.guide-tip {
+    display: flex;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--color-info-bg);
+    border-radius: var(--radius-sm);
+    margin-top: var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+.guide-tip .tip-icon {
+    flex-shrink: 0;
+    font-size: var(--text-lg);
+}
+.guide-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+}
+.guide-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--color-bg-alt);
+    border-radius: var(--radius-sm);
+}
+.guide-feature .feat-icon {
+    font-size: var(--text-xl);
+    flex-shrink: 0;
+}
+.guide-feature .feat-text {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+}
+.guide-feature .feat-text strong {
+    color: var(--color-text);
+    display: block;
+    margin-bottom: 2px;
+}
+@media (max-width: 768px) {
+    .guide-toc {
+        display: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="guide-layout">
+    <!-- 左侧目录 -->
+    <nav class="guide-toc" id="guideToc">
+        <div class="guide-toc-title">目录</div>
+        <a href="#section-quickstart" class="active" onclick="scrollToSection(event, 'section-quickstart', this)">
+            <span class="toc-icon">🚀</span> 快速入门
+        </a>
+        <a href="#section-partner" onclick="scrollToSection(event, 'section-partner', this)">
+            <span class="toc-icon">🔍</span> 找搭子
+        </a>
+        <a href="#section-group" onclick="scrollToSection(event, 'section-group', this)">
+            <span class="toc-icon">👥</span> 学习小组
+        </a>
+        <a href="#section-square" onclick="scrollToSection(event, 'section-square', this)">
+            <span class="toc-icon">💬</span> 帖子广场
+        </a>
+        <a href="#section-resource" onclick="scrollToSection(event, 'section-resource', this)">
+            <span class="toc-icon">📚</span> 资源站
+        </a>
+        <a href="#section-focus" onclick="scrollToSection(event, 'section-focus', this)">
+            <span class="toc-icon">⏱️</span> 专注计时
+        </a>
+        <a href="#section-growth" onclick="scrollToSection(event, 'section-growth', this)">
+            <span class="toc-icon">📈</span> 成长轨迹
+        </a>
     </nav>
-    <div class="container">
-        <div class="help-header">
-            <h1>📖 使用帮助</h1>
-            <p>了解如何使用挚学平台的各项功能</p>
-        </div>
-        <div class="help-content">
-            <div class="help-section">
-                <h2>账号注册与登录</h2>
-                <div class="help-item">
-                    <h3>如何注册账号？</h3>
-                    <p>1. 点击页面右上角的"注册"按钮</p>
-                    <p>2. 输入手机号并获取验证码</p>
-                    <p>3. 设置登录密码</p>
-                    <p>4. 完善个人资料（昵称、学院、专业等）</p>
-                    <p>5. 完成注册，开始使用系统</p>
-                </div>
-                <div class="help-item">
-                    <h3>忘记密码怎么办？</h3>
-                    <p>在登录页面点击"忘记密码"，输入注册手机号获取验证码，然后设置新密码即可。</p>
+
+    <!-- 右侧内容 -->
+    <div class="guide-content">
+        <!-- 快速入门 -->
+        <section class="guide-section" id="section-quickstart">
+            <div class="guide-section-header">
+                <div class="guide-section-icon">🚀</div>
+                <div>
+                    <div class="guide-section-title">快速入门</div>
+                    <div class="guide-section-desc">几分钟内熟悉挚学平台的基本操作</div>
                 </div>
             </div>
-            <div class="help-section">
-                <h2>寻找学习伙伴</h2>
-                <div class="help-item">
-                    <h3>如何匹配学习搭子？</h3>
-                    <p>系统会根据您的学习习惯、目标和专业，智能推荐匹配度高的学习伙伴。您可以：</p>
-                    <ul>
-                        <li>浏览推荐的学习伙伴列表</li>
-                        <li>查看伙伴详情和匹配度分析</li>
-                        <li>发送搭子邀请或接受他人邀请</li>
-                        <li>建立学习小组共同学习</li>
-                    </ul>
+            <div class="guide-card">
+                <div class="guide-step">
+                    <div class="guide-step-num">1</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">注册账号</div>
+                        <div class="guide-step-text">点击页面右上角"注册"按钮，输入手机号获取验证码，设置密码并完善个人资料（昵称、学院、专业等），即可完成注册。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">2</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">登录平台</div>
+                        <div class="guide-step-text">使用注册时的手机号和密码登录。忘记密码可在登录页点击"忘记密码"进行重置。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">3</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">完善资料</div>
+                        <div class="guide-step-text">进入设置页面，完善学习目标、学习习惯等信息，系统会根据这些为你推荐合拍的学习伙伴。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">4</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">开始使用</div>
+                        <div class="guide-step-text">通过左侧导航栏访问仪表盘、找搭子、资源站等功能模块，很快就能上手。</div>
+                    </div>
+                </div>
+                <div class="guide-tip">
+                    <span class="tip-icon">💡</span>
+                    <span>完善个人资料可以让搭子匹配更合拍，建议认真填写学习目标和偏好。</span>
                 </div>
             </div>
-            <div class="help-section">
-                <h2>学习功能</h2>
-                <div class="help-item">
-                    <h3>如何使用专注学习功能？</h3>
-                    <p>进入学习室，点击"开始专注"按钮，设置专注时长后开始计时。专注期间系统会记录您的学习时间，完成后可获得积分奖励。</p>
-                </div>
-                <div class="help-item">
-                    <h3>任务管理功能</h3>
-                    <p>您可以创建学习任务，设置重复规则（每日、每周），完成任务后打卡获得积分。任务进度会同步到您的成长轨迹中。</p>
-                </div>
-            </div>
-            <div class="help-section">
-                <h2>积分系统</h2>
-                <div class="help-item">
-                    <h3>如何获取积分？</h3>
-                    <ul>
-                        <li>完成专注学习获得积分</li>
-                        <li>完成每日任务获得积分</li>
-                        <li>参与话题讨论获得积分</li>
-                        <li>邀请好友注册获得积分</li>
-                    </ul>
-                </div>
-                <div class="help-item">
-                    <h3>积分有什么用？</h3>
-                    <p>积分可以兑换学习资源、解锁高级功能、参与抽奖活动等。</p>
+        </section>
+
+        <!-- 找搭子 -->
+        <section class="guide-section" id="section-partner">
+            <div class="guide-section-header">
+                <div class="guide-section-icon">🔍</div>
+                <div>
+                    <div class="guide-section-title">找搭子</div>
+                    <div class="guide-section-desc">智能匹配学习伙伴，一起进步</div>
                 </div>
             </div>
-            <div class="help-section">
-                <h2>资源驿站</h2>
-                <div class="help-item">
-                    <h3>如何获取学习资源？</h3>
-                    <p>进入资源驿站，浏览各类学习资料（课件、笔记、题库等），下载或收藏您需要的资源。部分资源可能需要消耗积分获取。</p>
+            <div class="guide-card">
+                <div class="guide-step">
+                    <div class="guide-step-num">1</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">浏览推荐</div>
+                        <div class="guide-step-text">进入"找搭子"页面，系统会根据专业、课程、学习目标等因素智能推荐匹配度高的学习伙伴。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">2</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">查看详情</div>
+                        <div class="guide-step-text">点击伙伴卡片查看详细信息，包括个人简介、学习标签和匹配度分析。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">3</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">发送邀请</div>
+                        <div class="guide-step-text">点击"联系伙伴"发送搭子邀请，对方接受后即成为学习搭子，可以开始私聊和共同学习。</div>
+                    </div>
+                </div>
+                <div class="guide-feature-grid">
+                    <div class="guide-feature">
+                        <span class="feat-icon">📊</span>
+                        <div class="feat-text"><strong>智能匹配</strong>多维度算法自动推荐</div>
+                    </div>
+                    <div class="guide-feature">
+                        <span class="feat-icon">💬</span>
+                        <div class="feat-text"><strong>即时通讯</strong>与搭子实时沟通</div>
+                    </div>
+                    <div class="guide-feature">
+                        <span class="feat-icon">🎁</span>
+                        <div class="feat-text"><strong>互动激励</strong>送礼增强学习动力</div>
+                    </div>
                 </div>
             </div>
-        </div>
+        </section>
+
+        <!-- 学习小组 -->
+        <section class="guide-section" id="section-group">
+            <div class="guide-section-header">
+                <div class="guide-section-icon">👥</div>
+                <div>
+                    <div class="guide-section-title">学习小组</div>
+                    <div class="guide-section-desc">组建团队，一起学更容易坚持</div>
+                </div>
+            </div>
+            <div class="guide-card">
+                <div class="guide-step">
+                    <div class="guide-step-num">1</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">创建小组</div>
+                        <div class="guide-step-text">在"学习小组"页面点击"创建小组"，填写小组名称、简介和学习目标，生成邀请码邀请好友加入。小组人数上限为 10 人。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">2</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">加入小组</div>
+                        <div class="guide-step-text">输入邀请码加入已有小组，或浏览公开小组列表申请加入感兴趣的小组。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">3</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">小组协作</div>
+                        <div class="guide-step-text">在小组内发送消息、分享资源、互相督促，共同完成学习目标。</div>
+                    </div>
+                </div>
+                <div class="guide-tip">
+                    <span class="tip-icon">💡</span>
+                    <span>小组长可以在设置中管理成员，处理加入申请，维护良好的学习氛围。</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 帖子广场 -->
+        <section class="guide-section" id="section-square">
+            <div class="guide-section-header">
+                <div class="guide-section-icon">💬</div>
+                <div>
+                    <div class="guide-section-title">帖子广场</div>
+                    <div class="guide-section-desc">交流学习经验，分享干货</div>
+                </div>
+            </div>
+            <div class="guide-card">
+                <div class="guide-step">
+                    <div class="guide-step-num">1</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">浏览帖子</div>
+                        <div class="guide-step-text">在"帖子广场"按分类浏览学习经验、资料分享、求助提问等内容，支持按分类筛选和搜索。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">2</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">发布帖子</div>
+                        <div class="guide-step-text">点击"发帖"按钮，选择分类、填写标题和正文，即可发布你的学习心得或提问。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">3</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">互动交流</div>
+                        <div class="guide-step-text">对感兴趣的帖子点赞、评论和回复，参与讨论可获得积分奖励。</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 资源站 -->
+        <section class="guide-section" id="section-resource">
+            <div class="guide-section-header">
+                <div class="guide-section-icon">📚</div>
+                <div>
+                    <div class="guide-section-title">资源站</div>
+                    <div class="guide-section-desc">上传与下载学习资料</div>
+                </div>
+            </div>
+            <div class="guide-card">
+                <div class="guide-step">
+                    <div class="guide-step-num">1</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">我的资源站</div>
+                        <div class="guide-step-text">在"资源站"上传你的学习资料（课件、笔记、题库等），可设置文件描述便于管理。个人存储空间为 500MB。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">2</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">资源广场</div>
+                        <div class="guide-step-text">浏览所有用户分享的公开资源，按类型筛选（文档、图片、视频、压缩包），搜索并下载需要的资料。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">3</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">贡献资源</div>
+                        <div class="guide-step-text">上传高质量公开资源可获得成长值奖励，帮助社区共建学习资料库。</div>
+                    </div>
+                </div>
+                <div class="guide-tip">
+                    <span class="tip-icon">💡</span>
+                    <span>上传文件时可填写描述，方便日后查找。公开分享的资源会出现在资源广场供大家下载。</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 专注计时 -->
+        <section class="guide-section" id="section-focus">
+            <div class="guide-section-header">
+                <div class="guide-section-icon">⏱️</div>
+                <div>
+                    <div class="guide-section-title">专注计时</div>
+                    <div class="guide-section-desc">番茄工作法，提升专注力</div>
+                </div>
+            </div>
+            <div class="guide-card">
+                <div class="guide-step">
+                    <div class="guide-step-num">1</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">开始专注</div>
+                        <div class="guide-step-text">进入学习室，点击"开始专注"按钮，设置专注时长后开始计时。专注期间系统会记录你的学习时间。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">2</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">完成任务</div>
+                        <div class="guide-step-text">在任务看板创建学习任务，设置重复规则（每日、单次），完成后打卡获得积分。任务进度同步到成长轨迹。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">3</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">积累时长</div>
+                        <div class="guide-step-text">专注学习的时间会累计统计，连续打卡还能获得额外奖励。</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 成长轨迹 -->
+        <section class="guide-section" id="section-growth">
+            <div class="guide-section-header">
+                <div class="guide-section-icon">📈</div>
+                <div>
+                    <div class="guide-section-title">成长轨迹</div>
+                    <div class="guide-section-desc">记录进步，见证成长</div>
+                </div>
+            </div>
+            <div class="guide-card">
+                <div class="guide-step">
+                    <div class="guide-step-num">1</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">数据统计</div>
+                        <div class="guide-step-text">在"成长轨迹"页面查看学习时长、完成任务数、连续打卡天数、伙伴互动等数据统计。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">2</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">成就勋章</div>
+                        <div class="guide-step-text">达成特定条件可解锁成就勋章，如"晨间战神""百科达人""学习马拉松"等，见证你的每一分耕耘。</div>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="guide-step-num">3</div>
+                    <div class="guide-step-body">
+                        <div class="guide-step-title">积分体系</div>
+                        <div class="guide-step-text">通过专注学习、完成任务、参与讨论、邀请好友等方式获取积分，积分可兑换学习资源和解锁高级功能。</div>
+                    </div>
+                </div>
+                <div class="guide-feature-grid">
+                    <div class="guide-feature">
+                        <span class="feat-icon">🏆</span>
+                        <div class="feat-text"><strong>成就系统</strong>24 个勋章等你解锁</div>
+                    </div>
+                    <div class="guide-feature">
+                        <span class="feat-icon">📊</span>
+                        <div class="feat-text"><strong>数据可视</strong>学习进度一目了然</div>
+                    </div>
+                    <div class="guide-feature">
+                        <span class="feat-icon">🍊</span>
+                        <div class="feat-text"><strong>积分激励</strong>持续学习获得回报</div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
-    <div class="footer">
-        <p>&copy; 2026 挚学-大学生学习伙伴智能匹配平台. All rights reserved.</p>
-    </div>
-    <script>
-        function goToSettings() {
-            window.location.href = '/settings/';
-        }
-        document.addEventListener('DOMContentLoaded', function() {
-            const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-            if (userInfo.nickname) {
-                document.getElementById('navUserName').textContent = userInfo.nickname;
-            }
-            if (userInfo.status) {
-                document.getElementById('navUserStatus').textContent = userInfo.status;
-            }
-            if (userInfo.avatar) {
-                document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
-            }
-        });
-    </script>
-</body>
-</html>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/help_guide.js' %}"></script>
+{% endblock %}

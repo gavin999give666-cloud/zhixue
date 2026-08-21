@@ -4,15 +4,13 @@
 里头的查询和保存逻辑一行没动，前端靠 message 文案判断结果，所以提示语都原样保留。
 """
 
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from ..models import Task
 from .decorators import api_login_required
-from .helpers import json_ok, json_fail, parse_json_body
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_learning_tasks(request):
@@ -31,16 +29,17 @@ def fetch_learning_tasks(request):
             })
 
         return json_ok(tasks=renwu_list)
-    except Exception as e:
-        return json_fail(f'获取任务失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('获取任务失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def create_learning_task(request):
     try:
         shuju = parse_json_body(request)
+        if shuju is None:
+            return json_fail('请求数据格式错误')
         name = shuju.get('name', '')
         repeat_type = shuju.get('repeat_type', 'once')
         repeat_interval = shuju.get('repeat_interval', 1)
@@ -64,16 +63,17 @@ def create_learning_task(request):
             'repeat_interval': task.repeat_interval,
             'created_at': task.created_at.strftime('%Y-%m-%d %H:%M:%S')
         })
-    except Exception as e:
-        return json_fail(f'添加任务失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('添加任务失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def refresh_learning_task(request):
     try:
         data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         task_id = data.get('id')
         is_completed = data.get('is_completed')
 
@@ -91,16 +91,17 @@ def refresh_learning_task(request):
         })
     except Task.DoesNotExist:
         return json_fail('任务不存在')
-    except Exception as e:
-        return json_fail(f'更新任务失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('更新任务失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def remove_learning_task(request):
     try:
         data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         task_id = data.get('id')
 
         if not task_id:
@@ -113,5 +114,5 @@ def remove_learning_task(request):
         return json_ok('任务删除成功')
     except Task.DoesNotExist:
         return json_fail('任务不存在')
-    except Exception as e:
-        return json_fail(f'删除任务失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('删除任务失败，请稍后重试', exc=True)

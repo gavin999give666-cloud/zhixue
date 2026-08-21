@@ -4,15 +4,15 @@
 每次只提交一部分，整表覆盖会丢数据。
 """
 
-from django.views.decorators.csrf import csrf_exempt
+import json
+
 from django.views.decorators.http import require_http_methods
 
 from ..models import User
 from .decorators import api_login_required
-from .helpers import json_ok, json_fail, parse_json_body, serialize_user
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body, serialize_user
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_learner_profile(request):
@@ -25,9 +25,10 @@ def fetch_learner_profile(request):
         return json_ok('获取成功', user=serialize_user(user))
     except User.DoesNotExist:
         return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def update_learner_profile(request):
@@ -35,6 +36,8 @@ def update_learner_profile(request):
     try:
         user = User.objects.get(id=request.session.get('user_id'))
         shuju = parse_json_body(request)
+        if shuju is None:
+            return json_fail('请求数据格式错误')
 
         if 'nickname' in shuju:
             user.nickname = shuju['nickname']
@@ -81,9 +84,53 @@ def update_learner_profile(request):
                 user.save()
                 return json_ok('已关闭高安全社交计划，搭子评分已调整', user=serialize_user(user))
 
+        # 个人资料扩展字段
+        if 'bio' in shuju:
+            user.bio = shuju['bio']
+        if 'grade' in shuju:
+            user.grade = shuju['grade']
+        if 'learning_tags' in shuju:
+            tags = shuju['learning_tags']
+            if isinstance(tags, list):
+                user.learning_tags = json.dumps(tags, ensure_ascii=False)
+            else:
+                user.learning_tags = tags
+
+        # 通知设置
+        if 'notif_invite' in shuju:
+            user.notif_invite = bool(shuju['notif_invite'])
+        if 'notif_message' in shuju:
+            user.notif_message = bool(shuju['notif_message'])
+        if 'notif_reply' in shuju:
+            user.notif_reply = bool(shuju['notif_reply'])
+        if 'notif_study' in shuju:
+            user.notif_study = bool(shuju['notif_study'])
+        # 免打扰：开关 + 时间段，开启时才校验时间格式
+        if 'dnd_enabled' in shuju:
+            user.dnd_enabled = bool(shuju['dnd_enabled'])
+        if 'dnd_start_time' in shuju:
+            user.dnd_start_time = shuju['dnd_start_time']
+        if 'dnd_end_time' in shuju:
+            user.dnd_end_time = shuju['dnd_end_time']
+
+        # 隐私设置
+        if 'public_study_data' in shuju:
+            user.public_study_data = bool(shuju['public_study_data'])
+        if 'allow_recommend' in shuju:
+            user.allow_recommend = bool(shuju['allow_recommend'])
+        if 'show_online_status' in shuju:
+            user.show_online_status = bool(shuju['show_online_status'])
+        # 资料可见性：限定的可选值之外一律忽略，避免脏数据落库
+        if 'profile_visibility' in shuju:
+            pv = shuju['profile_visibility']
+            if pv in ('everyone', 'partners', 'self'):
+                user.profile_visibility = pv
+
         user.save()
 
         return json_ok('更新成功', user=serialize_user(user))
 
     except User.DoesNotExist:
         return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)

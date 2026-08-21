@@ -1,1620 +1,1083 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>挚学-大学生学习伙伴智能匹配平台</title>
+    <title>挚学 - 大学生学习搭子智能匹配平台</title>
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            background-color: #fff9ef;
-            color: #333;
-        }
-        .navbar {
-            background-color: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            padding: 15px 20px;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        .navbar-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .logo {
-            font-size: 20px;
-            font-weight: bold;
-            color: #f77a28;
-        }
-        .nav-menu {
-            display: flex;
-            list-style: none;
-            gap: 30px;
-        }
-        .nav-menu li a {
-            text-decoration: none;
-            color: #333;
-            font-weight: 500;
-        }
-        .nav-menu li a.active {
-            color: #f77a28;
-        }
-        .nav-menu li a:hover {
-            color: #f77a28;
-        }
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            cursor: pointer;
-        }
-        .user-name {
-            font-weight: 500;
-        }
-        .user-status {
-            font-size: 12px;
-            color: #666;
-            background-color: #f0f0f0;
-            padding: 2px 8px;
-            border-radius: 10px;
-        }
-        .user-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #f77a28;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            overflow: hidden;
-        }
-        .user-avatar:hover {
-            background-color: #e66a18;
-            transform: scale(1.05);
-        }
-        .user-points {
-            font-size: 14px;
-            color: #f77a28;
-            font-weight: 500;
-        }
-        .login-btn {
-            background: #f77a28;
-            color: white;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            transition: background 0.3s;
-        }
-        .login-btn:hover {
-            background: #e66a18;
-        }
-        .main-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 30px;
-        }
-        .main-content {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        .welcome-banner {
-            background: linear-gradient(135deg, #f77a28 0%, #ff9a5e 100%);
-            color: white;
-            padding: 30px;
-            border-radius: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .welcome-content h2 {
-            font-size: 24px;
-            margin-bottom: 8px;
-        }
-        .welcome-content p {
-            opacity: 0.9;
-        }
-        .welcome-illustration {
-            font-size: 60px;
-        }
-        .task-board {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .task-board-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .task-board-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-        }
-        .add-task-btn {
-            background: #f77a28;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background 0.3s;
-        }
-        .add-task-btn:hover {
-            background: #e66a18;
-        }
-        .task-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .task-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px;
-            background: #f9f9f9;
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-        .task-item.completed {
-            background: #fff3e6;
-        }
-        .task-checkbox {
-            width: 20px;
-            height: 20px;
-            cursor: pointer;
-            accent-color: #f77a28;
-        }
-        .task-text {
-            flex: 1;
-            font-size: 14px;
-        }
-        .task-item.completed .task-text {
-            text-decoration: line-through;
-            color: #999;
-        }
-        .task-delete {
-            color: #999;
-            cursor: pointer;
-            font-size: 18px;
-            padding: 0 8px;
-            transition: color 0.3s;
-        }
-        .task-delete:hover {
-            color: #ff4d4f;
-        }
-        .partners-section {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .section-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-        }
-        .view-all-btn {
-            color: #f77a28;
-            text-decoration: none;
-            font-size: 14px;
-        }
-        .partners-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
-        }
-        .partner-card {
-            border: 1px solid #eee;
-            border-radius: 10px;
-            padding: 16px;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-        .partner-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        .partner-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        .partner-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 20px;
-        }
-        .partner-info h4 {
-            font-size: 16px;
-            color: #333;
-            margin-bottom: 4px;
-        }
-        .match-rate {
-            font-size: 12px;
-            color: #f77a28;
-            font-weight: 500;
-        }
-        .partner-bio {
-            font-size: 13px;
-            color: #666;
-            line-height: 1.5;
-            margin-bottom: 12px;
-        }
-        .partner-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-        .tag {
-            background: #fff3e6;
-            color: #f77a28;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-        }
-        .connect-btn {
-            width: 100%;
-            background: white;
-            color: #f77a28;
-            border: 1px solid #f77a28;
-            padding: 8px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
-        }
-        .connect-btn:hover {
-            background: #f77a28;
-            color: white;
-        }
-        .sidebar-card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .sidebar-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 16px;
-        }
-        .stats-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
-        }
-        .stats-item:last-child {
-            border-bottom: none;
-        }
-        .stats-label {
-            font-size: 14px;
-            color: #666;
-        }
-        .stats-value {
-            font-size: 18px;
-            font-weight: bold;
-            color: #f77a28;
-        }
-        .topic-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        .topic-item:last-child {
-            border-bottom: none;
-        }
-        .topic-item:hover {
-            background: #f9f9f9;
-            margin: 0 -20px;
-            padding: 12px 20px;
-        }
-        .topic-rank {
-            width: 24px;
-            height: 24px;
-            background: #f0f0f0;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: bold;
-            color: #666;
-        }
-        .topic-rank.top {
-            background: #f77a28;
-            color: white;
-        }
-        .topic-content {
-            flex: 1;
-        }
-        .topic-title {
-            font-size: 14px;
-            color: #333;
-            margin-bottom: 4px;
-        }
-        .topic-meta {
-            font-size: 12px;
-            color: #999;
-        }
-        .topic-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .add-topic-btn {
-            padding: 4px 10px;
-            background-color: #f77a28;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-        .add-topic-btn:hover {
-            background-color: #e66a1a;
-        }
-        .topic-detail-modal {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 90%;
-            max-width: 600px;
-            max-height: 80vh;
-            background-color: white;
-            border-radius: 16px;
-            display: none;
-            flex-direction: column;
-            z-index: 2001;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-        }
-        .topic-detail-modal.active {
-            display: flex;
-        }
-        .topic-detail-header {
-            padding: 20px;
-            border-bottom: 1px solid #eee;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .topic-detail-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-        }
-        .topic-detail-close {
-            width: 30px;
-            height: 30px;
-            border: none;
-            background: none;
-            font-size: 24px;
-            color: #999;
-            cursor: pointer;
-        }
-        .topic-detail-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-        }
-        .topic-detail-meta {
-            font-size: 13px;
-            color: #999;
-            margin-bottom: 16px;
-        }
-        .comment-list {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        .comment-item {
-            display: flex;
-            gap: 12px;
-        }
-        .comment-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #f0f0f0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            color: #666;
-            flex-shrink: 0;
-        }
-        .comment-avatar img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-        .comment-content {
-            flex: 1;
-        }
-        .comment-user {
-            font-size: 14px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 4px;
-        }
-        .comment-text {
-            font-size: 14px;
-            color: #555;
-            line-height: 1.5;
-        }
-        .comment-time {
-            font-size: 12px;
-            color: #999;
-            margin-top: 4px;
-        }
-        .topic-detail-footer {
-            padding: 16px 20px;
-            border-top: 1px solid #eee;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-        .comment-input {
-            flex: 1;
-            padding: 10px 14px;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            font-size: 14px;
-            outline: none;
-        }
-        .comment-input:focus {
-            border-color: #f77a28;
-        }
-        .comment-submit-btn {
-            padding: 8px 16px;
-            background-color: #f77a28;
-            color: white;
-            border: none;
-            border-radius: 20px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-        .comment-submit-btn:hover {
-            background-color: #e66a1a;
-        }
-        .create-topic-modal {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 90%;
-            max-width: 400px;
-            background-color: white;
-            border-radius: 16px;
-            display: none;
-            flex-direction: column;
-            z-index: 2001;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-        }
-        .create-topic-modal.active {
-            display: flex;
-        }
-        .create-topic-header {
-            padding: 20px;
-            border-bottom: 1px solid #eee;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .create-topic-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-        }
-        .create-topic-close {
-            width: 30px;
-            height: 30px;
-            border: none;
-            background: none;
-            font-size: 24px;
-            color: #999;
-            cursor: pointer;
-        }
-        .create-topic-body {
-            padding: 20px;
-        }
-        .create-topic-input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-            outline: none;
-        }
-        .create-topic-input:focus {
-            border-color: #f77a28;
-        }
-        .create-topic-hint {
-            font-size: 12px;
-            color: #999;
-            margin-top: 8px;
-        }
-        .create-topic-footer {
-            padding: 16px 20px;
-            border-top: 1px solid #eee;
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-        }
-        .create-topic-cancel {
-            padding: 10px 24px;
-            background-color: #f0f0f0;
-            color: #666;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-        .create-topic-submit {
-            padding: 10px 24px;
-            background-color: #f77a28;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-        .create-topic-submit:hover {
-            background-color: #e66a1a;
-        }
-        .privacy-quick-control {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .privacy-quick-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 16px;
-        }
-        .privacy-quick-items {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        .privacy-quick-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px;
-            background: #f9f9f9;
-            border-radius: 8px;
-            transition: background 0.3s;
-        }
-        .privacy-quick-item:hover {
-            background: #f0f0f0;
-        }
-        .privacy-quick-item-label {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .privacy-quick-item-name {
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-        }
-        .privacy-quick-item-desc {
-            font-size: 12px;
-            color: #999;
-        }
-        .privacy-toggle-switch {
-            width: 44px;
-            height: 24px;
-            background: #e0e0e0;
-            border-radius: 12px;
-            position: relative;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        .privacy-toggle-switch.active {
-            background: #f77a28;
-        }
-        .privacy-toggle-switch::after {
-            content: '';
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            background: white;
-            border-radius: 50%;
-            top: 2px;
-            left: 2px;
-            transition: all 0.3s;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-        }
-        .privacy-toggle-switch.active::after {
-            left: 22px;
-        }
-        .modal-overlay {
-            display: none;
+        /* === 落地页专属样式 === */
+        .landing-body {
+            background: var(--color-bg);
+        }
+
+        /* 顶部导航 */
+        .landing-nav {
             position: fixed;
             top: 0;
             left: 0;
+            right: 0;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--color-border-light);
+            transition: box-shadow var(--transition-normal);
+        }
+        .landing-nav.scrolled {
+            box-shadow: var(--shadow-sm);
+        }
+        .landing-nav-inner {
+            max-width: var(--content-max-width);
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+            height: var(--navbar-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .landing-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+        .landing-logo .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: var(--text-lg);
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-primary);
+        }
+        .landing-nav-links {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+        .landing-nav-links a {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            transition: color var(--transition-fast);
+        }
+        .landing-nav-links a:hover {
+            color: var(--color-primary);
+        }
+        .landing-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        .nav-user-chip {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: 6px 16px 6px 6px;
+            background: var(--color-primary-soft);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+        .nav-user-chip:hover {
+            background: var(--color-primary-bg);
+        }
+        .nav-user-chip .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: var(--text-sm);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .nav-user-chip .avatar img {
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 2000;
+            object-fit: cover;
+        }
+        .nav-user-chip .chip-name {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        /* Hero 区域 */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
             justify-content: center;
-            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+            background: radial-gradient(ellipse at top right, var(--color-primary-bg) 0%, var(--color-bg) 60%);
         }
-        .modal-overlay.active {
-            display: flex;
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--color-primary-soft) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
         }
-        .modal {
-            background: white;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 480px;
-            padding: 24px;
-            animation: modalSlideIn 0.3s ease;
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -150px;
+            left: -150px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
         }
-        @keyframes modalSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .modal-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-        .modal-icon {
-            font-size: 24px;
-        }
-        .modal-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-        }
-        .modal-close {
-            margin-left: auto;
-            background: none;
-            border: none;
-            font-size: 24px;
-            color: #999;
-            cursor: pointer;
-        }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        .form-label {
-            display: block;
-            font-size: 14px;
-            color: #333;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-        .form-input {
+        .hero-inner {
+            max-width: var(--content-max-width);
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: border-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2xl);
+            position: relative;
+            z-index: 1;
         }
-        .form-input:focus {
-            outline: none;
-            border-color: #f77a28;
+        .hero-text {
+            flex: 1;
+            max-width: 600px;
         }
-        .input-with-count {
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 6px 16px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-xs);
+        }
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--color-primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.8); }
+        }
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--color-text);
+            margin-bottom: var(--space-md);
+            letter-spacing: -0.02em;
+        }
+        .hero-title .accent {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: var(--text-lg);
+            color: var(--color-text-muted);
+            line-height: 1.7;
+            margin-bottom: var(--space-xl);
+        }
+        .hero-cta {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+        .hero-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            color: #fff;
+            font-size: var(--text-base);
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-primary);
+            transition: all var(--transition-normal);
+        }
+        .hero-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-primary-strong);
+        }
+        .hero-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: 14px 32px;
+            background: var(--color-surface);
+            color: var(--color-text);
+            font-size: var(--text-base);
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-xs);
+            transition: all var(--transition-normal);
+        }
+        .hero-btn-secondary:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            transform: translateY(-2px);
+        }
+        .hero-trust {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+        .hero-trust-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+        }
+        .hero-trust-item .check {
+            width: 20px;
+            height: 20px;
+            background: var(--color-success-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-success);
+            font-size: var(--text-xs);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Hero 视觉 */
+        .hero-visual {
+            flex: 0 0 420px;
             position: relative;
         }
-        .char-count {
+        .hero-card-stack {
+            position: relative;
+            height: 480px;
+        }
+        .hero-card {
             position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 12px;
-            color: #999;
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-lg);
+            transition: transform var(--transition-slow);
         }
-        .repeat-type {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
+        .hero-card-1 {
+            top: 0;
+            left: 20px;
+            width: 280px;
+            animation: float1 6s ease-in-out infinite;
         }
-        .type-btn {
-            flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
-            background: white;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
+        .hero-card-2 {
+            top: 140px;
+            right: 0;
+            width: 260px;
+            animation: float2 7s ease-in-out infinite;
         }
-        .type-btn.active {
-            background: #f77a28;
-            color: white;
-            border-color: #f77a28;
+        .hero-card-3 {
+            bottom: 0;
+            left: 40px;
+            width: 300px;
+            animation: float3 8s ease-in-out infinite;
         }
-        .repeat-count {
+        @keyframes float1 {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-12px) rotate(-2deg); }
+        }
+        @keyframes float2 {
+            0%, 100% { transform: translateY(0) rotate(3deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        @keyframes float3 {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-8px) rotate(-1deg); }
+        }
+        .hero-card .hc-header {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
         }
-        .count-input {
-            width: 80px;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 14px;
-        }
-        .modal-footer {
+        .hero-card .hc-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
             display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 24px;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: var(--text-base);
+            flex-shrink: 0;
         }
-        .btn-secondary {
-            padding: 10px 24px;
-            background: #f0f0f0;
-            color: #666;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background 0.3s;
+        .hero-card .hc-name {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--color-text);
         }
-        .btn-secondary:hover {
-            background: #e0e0e0;
+        .hero-card .hc-meta {
+            font-size: var(--text-xs);
+            color: var(--color-text-light);
         }
-        .btn-primary {
-            padding: 10px 32px;
-            background: #f77a28;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background 0.3s;
+        .hero-card .hc-body {
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+            line-height: 1.5;
         }
-        .btn-primary:hover {
-            background: #e66a18;
+        .hero-card .hc-tags {
+            display: flex;
+            gap: var(--space-xs);
+            margin-top: var(--space-sm);
+            flex-wrap: wrap;
         }
-        .footer {
-            background: #333;
-            color: white;
-            padding: 40px 20px;
-            margin-top: 40px;
+        .hero-card .hc-tag {
+            font-size: 11px;
+            padding: 3px 10px;
+            background: var(--color-primary-soft);
+            color: var(--color-primary);
+            border-radius: var(--radius-full);
+            font-weight: 500;
         }
-        .footer-content {
-            max-width: 1200px;
+        .hero-card .hc-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: var(--space-sm);
+            padding-top: var(--space-sm);
+            border-top: 1px solid var(--color-border-light);
+        }
+        .hero-card .hc-stat-val {
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+        .hero-card .hc-stat-label {
+            font-size: var(--text-xs);
+            color: var(--color-text-light);
+        }
+
+        /* 特性区 */
+        .features {
+            padding: var(--space-2xl) var(--space-lg);
+            background: var(--color-surface);
+        }
+        .section-inner {
+            max-width: var(--content-max-width);
             margin: 0 auto;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+        .section-eyebrow {
+            display: inline-block;
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: var(--space-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .section-title {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: var(--space-sm);
+            line-height: 1.3;
+        }
+        .section-desc {
+            font-size: var(--text-lg);
+            color: var(--color-text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .features-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 30px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
         }
-        .footer-section h4 {
-            font-size: 16px;
-            margin-bottom: 16px;
+        .feature-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl) var(--space-lg);
+            text-align: center;
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
         }
-        .footer-section ul {
-            list-style: none;
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+            transform: scaleX(0);
+            transition: transform var(--transition-normal);
         }
-        .footer-section ul li {
-            margin-bottom: 8px;
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--color-primary-soft);
         }
-        .footer-section ul li a {
-            color: #aaa;
-            text-decoration: none;
-            font-size: 14px;
-            transition: color 0.3s;
+        .feature-card:hover::before {
+            transform: scaleX(1);
         }
-        .footer-section ul li a:hover {
-            color: white;
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto var(--space-md);
+        }
+        .feature-icon.orange { background: var(--color-primary-soft); }
+        .feature-icon.blue { background: var(--color-info-bg); }
+        .feature-icon.green { background: var(--color-success-bg); }
+        .feature-icon.amber { background: var(--color-warning-bg); }
+        .feature-title {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: var(--space-sm);
+        }
+        .feature-desc {
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        /* 统计区 */
+        .stats {
+            padding: var(--space-2xl) var(--space-lg);
+            background: var(--color-bg);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            margin-top: var(--space-2xl);
+        }
+        .stat-card {
+            text-align: center;
+            padding: var(--space-xl) var(--space-md);
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: transform var(--transition-normal);
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+            margin-bottom: var(--space-xs);
+        }
+        .stat-label {
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+            font-weight: 500;
+        }
+
+        /* 步骤区 */
+        .how-it-works {
+            padding: var(--space-2xl) var(--space-lg);
+            background: var(--color-surface);
+        }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-xl);
+            margin-top: var(--space-2xl);
+            position: relative;
+        }
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 16%;
+            right: 16%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--color-primary-soft), var(--color-border), var(--color-primary-soft));
+            z-index: 0;
+        }
+        .step-item {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .step-num {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-full);
+            background: var(--color-surface);
+            border: 2px solid var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-2xl);
+            font-weight: 700;
+            color: var(--color-primary);
+            margin: 0 auto var(--space-md);
+            box-shadow: 0 0 0 6px var(--color-primary-bg);
+        }
+        .step-title {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: var(--space-sm);
+        }
+        .step-desc {
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+            line-height: 1.6;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* CTA 区 */
+        .cta-section {
+            padding: var(--space-2xl) var(--space-lg);
+            background: var(--color-bg);
+        }
+        .cta-box {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl) var(--space-xl);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+        .cta-box::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+        .cta-title {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: var(--space-sm);
+            position: relative;
+            z-index: 1;
+        }
+        .cta-desc {
+            font-size: var(--text-lg);
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: var(--space-xl);
+            position: relative;
+            z-index: 1;
+        }
+        .cta-actions {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+        .cta-btn-white {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: 14px 36px;
+            background: #fff;
+            color: var(--color-primary);
+            font-size: var(--text-base);
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-normal);
+        }
+        .cta-btn-white:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .cta-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: 14px 36px;
+            background: transparent;
+            color: #fff;
+            font-size: var(--text-base);
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            transition: all var(--transition-normal);
+        }
+        .cta-btn-outline:hover {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* 底部 */
+        .landing-footer {
+            background: var(--color-text);
+            color: #fff;
+            padding: var(--space-2xl) var(--space-lg) var(--space-lg);
+        }
+        .footer-inner {
+            max-width: var(--content-max-width);
+            margin: 0 auto;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-2xl);
+        }
+        .footer-brand .logo-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: var(--space-md);
+        }
+        .footer-brand .logo-row .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: var(--text-lg);
+            font-weight: 700;
+        }
+        .footer-brand p {
+            font-size: var(--text-sm);
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.7;
+            max-width: 320px;
+        }
+        .footer-col h4 {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: var(--space-md);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .footer-col ul li {
+            margin-bottom: var(--space-sm);
+        }
+        .footer-col ul li a {
+            font-size: var(--text-sm);
+            color: rgba(255, 255, 255, 0.6);
+            transition: color var(--transition-fast);
+        }
+        .footer-col ul li a:hover {
+            color: var(--color-primary-light);
         }
         .footer-bottom {
-            max-width: 1200px;
-            margin: 30px auto 0;
-            padding-top: 20px;
-            border-top: 1px solid #444;
+            padding-top: var(--space-lg);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
             text-align: center;
-            color: #aaa;
-            font-size: 14px;
+            font-size: var(--text-sm);
+            color: rgba(255, 255, 255, 0.4);
         }
-        @media (max-width: 768px) {
-            .main-container {
-                grid-template-columns: 1fr;
-            }
-            .nav-menu {
-                display: none;
-            }
-            .partners-grid {
-                grid-template-columns: 1fr;
-            }
-            .welcome-banner {
+
+        /* 响应式 */
+        @media (max-width: 968px) {
+            .hero-inner {
                 flex-direction: column;
                 text-align: center;
-                gap: 20px;
+            }
+            .hero-visual {
+                flex: 0 0 auto;
+                width: 100%;
+                max-width: 420px;
+            }
+            .hero-cta, .hero-trust {
+                justify-content: center;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .landing-nav-links {
+                display: none;
+            }
+        }
+        @media (max-width: 640px) {
+            .hero-title {
+                font-size: 2.25rem;
+            }
+            .hero-cta {
+                flex-direction: column;
+                width: 100%;
+            }
+            .hero-btn-primary, .hero-btn-secondary {
+                justify-content: center;
+            }
+            .hero-trust {
+                flex-direction: column;
+                gap: var(--space-sm);
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-grid::before {
+                display: none;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .cta-actions {
+                flex-direction: column;
             }
         }
     </style>
 </head>
-<body>
-    <nav class="navbar">
-        <div class="navbar-container">
-            <div class="logo">挚学-大学生学习伙伴智能匹配平台</div>
-            <ul class="nav-menu">
-                <li><a href="/" class="active">发现</a></li>
-                <li><a href="/dashboard/">学习室</a></li>
-                <li><a href="/resource-station/">资源驿站</a></li>
-                <li><a href="/growth-track/">成长轨迹</a></li>
-            </ul>
-            <div id="navRightSection">
-                <div class="user-info" id="userInfoSection" onclick="goToSettings()" style="display: none;">
-                    <span class="user-name" id="navUserName">王小二</span>
-                    <span class="user-status" id="navUserStatus">期末冲刺中</span>
-                    <span class="user-points" id="navUserPoints">🍊 20</span>
-                    <div class="user-avatar" id="navUserAvatar">王</div>
-                </div>
-                <button class="login-btn" id="loginBtn" onclick="goToLogin()">登录</button>
+<body class="landing-body">
+
+    <!-- 顶部导航 -->
+    <nav class="landing-nav" id="landingNav">
+        <div class="landing-nav-inner">
+            <a href="/" class="landing-logo">
+                <span class="logo-icon">挚</span>
+                <span>挚学</span>
+            </a>
+            <div class="landing-nav-links">
+                <a href="#features">核心功能</a>
+                <a href="#stats">平台数据</a>
+                <a href="#how-it-works">使用流程</a>
+                <a href="/help/guide/">使用指南</a>
+            </div>
+            <div class="landing-nav-actions" id="navActions">
+                <a href="/login/" class="btn btn-ghost btn-sm">登录</a>
+                <a href="/register/step1/" class="btn btn-primary btn-sm">免费注册</a>
             </div>
         </div>
     </nav>
-    <div class="main-container">
-        <div class="main-content">
-            <div class="welcome-banner">
-                <div class="welcome-content">
-                    <h2 id="welcomeDate">3月30日，周五</h2>
-                    <p>今天也是学习的好日子，加油！</p>
+
+    <!-- Hero 区域 -->
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-text">
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    <span>全新上线 · 专注大学生学习社交</span>
                 </div>
-                <div class="welcome-illustration">📚</div>
+                <h1 class="hero-title">
+                    找到你的<span class="accent">学习搭子</span><br>
+                    一起进步不孤单
+                </h1>
+                <p class="hero-subtitle">
+                    挚学是专为中国大学生打造的学习搭子匹配平台。基于智能算法，帮你找到目标一致、节奏相合的学习搭子，组队学习、互相督促、共同成长。
+                </p>
+                <div class="hero-cta">
+                    <a href="/register/step1/" class="hero-btn-primary">
+                        <span>立即开始</span>
+                        <span>→</span>
+                    </a>
+                    <a href="/login/" class="hero-btn-secondary">
+                        <span>已有账号，登录</span>
+                    </a>
+                </div>
+                <div class="hero-trust">
+                    <div class="hero-trust-item">
+                        <span class="check">✓</span>
+                        <span>免费注册</span>
+                    </div>
+                    <div class="hero-trust-item">
+                        <span class="check">✓</span>
+                        <span>智能匹配</span>
+                    </div>
+                    <div class="hero-trust-item">
+                        <span class="check">✓</span>
+                        <span>隐私保护</span>
+                    </div>
+                </div>
             </div>
-            <div class="task-board">
-                <div class="task-board-header">
-                    <h3 class="task-board-title">本周任务看板</h3>
-                    <button class="add-task-btn" onclick="openTaskModal()">+ 添加新任务</button>
-                </div>
-                <div class="task-list" id="taskList">
-                    <div class="task-item">
-                        <input type="checkbox" class="task-checkbox" onchange="toggleTask(this)">
-                        <span class="task-text">完成数学作业第3章</span>
-                        <span class="task-delete" onclick="deleteTask(this)">×</span>
-                    </div>
-                    <div class="task-item">
-                        <input type="checkbox" class="task-checkbox" onchange="toggleTask(this)">
-                        <span class="task-text">阅读英语文章30分钟</span>
-                        <span class="task-delete" onclick="deleteTask(this)">×</span>
-                    </div>
-                    <div class="task-item">
-                        <input type="checkbox" class="task-checkbox" onchange="toggleTask(this)">
-                        <span class="task-text">复习物理笔记</span>
-                        <span class="task-delete" onclick="deleteTask(this)">×</span>
-                    </div>
-                </div>
-            </div>
-            <div class="partners-section">
-                <div class="section-header">
-                    <h3 class="section-title">推荐学习伙伴</h3>
-                    <a href="/find-partner/" class="view-all-btn">查看全部 →</a>
-                </div>
-                <div class="partners-grid">
-                    <div class="partner-card">
-                        <div class="partner-header">
-                            <div class="partner-avatar">A</div>
-                            <div class="partner-info">
-                                <h4>Alice</h4>
-                                <span class="match-rate">匹配度 95%</span>
+
+            <!-- Hero 视觉卡片 -->
+            <div class="hero-visual">
+                <div class="hero-card-stack">
+                    <!-- 卡片1：匹配搭子 -->
+                    <div class="hero-card hero-card-1">
+                        <div class="hc-header">
+                            <div class="hc-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">李</div>
+                            <div>
+                                <div class="hc-name">小李 · 计算机科学</div>
+                                <div class="hc-meta">匹配度 96%</div>
                             </div>
                         </div>
-                        <p class="partner-bio">计算机科学专业，喜欢算法和数据结构，正在准备考研</p>
-                        <div class="partner-tags">
-                            <span class="tag">考研</span>
-                            <span class="tag">算法</span>
-                            <span class="tag">编程</span>
+                        <div class="hc-body">正在准备考研，每天图书馆打卡，希望找一个节奏一致的搭子互相督促～</div>
+                        <div class="hc-tags">
+                            <span class="hc-tag">考研</span>
+                            <span class="hc-tag">算法</span>
+                            <span class="hc-tag">早起型</span>
                         </div>
-                        <button class="connect-btn" onclick="connectPartner('Alice')">联系伙伴</button>
                     </div>
-                    <div class="partner-card">
-                        <div class="partner-header">
-                            <div class="partner-avatar">B</div>
-                            <div class="partner-info">
-                                <h4>Bob</h4>
-                                <span class="match-rate">匹配度 92%</span>
+
+                    <!-- 卡片2：学习计时 -->
+                    <div class="hero-card hero-card-2">
+                        <div class="hc-header">
+                            <div class="hc-avatar" style="background: linear-gradient(135deg, #10b981, #059669);">⏱</div>
+                            <div>
+                                <div class="hc-name">今日专注</div>
+                                <div class="hc-meta">已坚持 21 天</div>
                             </div>
                         </div>
-                        <p class="partner-bio">数学专业，擅长概率论和统计学，希望找伙伴一起学习</p>
-                        <div class="partner-tags">
-                            <span class="tag">数学</span>
-                            <span class="tag">统计</span>
-                            <span class="tag">考研</span>
-                        </div>
-                        <button class="connect-btn" onclick="connectPartner('Bob')">联系伙伴</button>
-                    </div>
-                    <div class="partner-card">
-                        <div class="partner-header">
-                            <div class="partner-avatar">C</div>
-                            <div class="partner-info">
-                                <h4>Carol</h4>
-                                <span class="match-rate">匹配度 88%</span>
+                        <div class="hc-stat">
+                            <div>
+                                <div class="hc-stat-val">4h 32m</div>
+                                <div class="hc-stat-label">专注时长</div>
+                            </div>
+                            <div>
+                                <div class="hc-stat-val" style="color: var(--color-success);">+15%</div>
+                                <div class="hc-stat-label">较昨日</div>
                             </div>
                         </div>
-                        <p class="partner-bio">英语专业，口语流利，正在准备雅思考试</p>
-                        <div class="partner-tags">
-                            <span class="tag">英语</span>
-                            <span class="tag">雅思</span>
-                            <span class="tag">口语</span>
+                    </div>
+
+                    <!-- 卡片3：学习小组 -->
+                    <div class="hero-card hero-card-3">
+                        <div class="hc-header">
+                            <div class="hc-avatar" style="background: linear-gradient(135deg, #f59e0b, #d97706);">👥</div>
+                            <div>
+                                <div class="hc-name">高数冲刺小组</div>
+                                <div class="hc-meta">6 位成员 · 活跃中</div>
+                            </div>
                         </div>
-                        <button class="connect-btn" onclick="connectPartner('Carol')">联系伙伴</button>
+                        <div class="hc-body">本周目标：完成高数第六章习题 + 周末模考。大家加油！</div>
+                        <div class="hc-tags">
+                            <span class="hc-tag">高数</span>
+                            <span class="hc-tag">期末</span>
+                            <span class="hc-tag">6/6</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="right-sidebar">
-            <div class="sidebar-card">
-                <h3 class="sidebar-title">我的学习统计</h3>
-                <div class="stats-item">
-                    <span class="stats-label">本周学习时长</span>
-                    <span class="stats-value">24h</span>
-                </div>
-                <div class="stats-item">
-                    <span class="stats-label">完成任务数</span>
-                    <span class="stats-value">18</span>
-                </div>
-                <div class="stats-item">
-                    <span class="stats-label">连续打卡</span>
-                    <span class="stats-value">7天</span>
-                </div>
-                <div class="stats-item">
-                    <span class="stats-label">伙伴互动</span>
-                    <span class="stats-value">12</span>
-                </div>
+    </section>
+
+    <!-- 特性介绍 -->
+    <section class="features" id="features">
+        <div class="section-inner">
+            <div class="section-header">
+                <span class="section-eyebrow">核心功能</span>
+                <h2 class="section-title">为学习而生的社交平台</h2>
+                <p class="section-desc">从找搭子到组队学习，从专注计时到成长追踪，挚学覆盖学习社交全链路</p>
             </div>
-            <div class="sidebar-card">
-                <div class="topic-header">
-                    <h3 class="sidebar-title">热门话题</h3>
-                    <button class="add-topic-btn" onclick="openCreateTopicModal()">发起话题</button>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon orange">🔍</div>
+                    <h3 class="feature-title">智能找搭子</h3>
+                    <p class="feature-desc">基于专业、目标、学习习惯等多维度智能匹配，找到最合拍的学习伙伴</p>
                 </div>
-                <div class="topic-list" id="topicList">
-                    <div class="topic-item" onclick="openTopicDetail(1)">
-                        <span class="topic-rank top">1</span>
-                        <div class="topic-content">
-                            <div class="topic-title">如何高效备考研究生？</div>
-                            <div class="topic-meta">1256 人参与讨论</div>
-                        </div>
-                    </div>
-                    <div class="topic-item" onclick="openTopicDetail(2)">
-                        <span class="topic-rank top">2</span>
-                        <div class="topic-content">
-                            <div class="topic-title">英语学习经验分享</div>
-                            <div class="topic-meta">892 人参与讨论</div>
-                        </div>
-                    </div>
-                    <div class="topic-item" onclick="openTopicDetail(3)">
-                        <span class="topic-rank top">3</span>
-                        <div class="topic-content">
-                            <div class="topic-title">编程入门学习路线</div>
-                            <div class="topic-meta">654 人参与讨论</div>
-                        </div>
-                    </div>
-                    <div class="topic-item" onclick="openTopicDetail(4)">
-                        <span class="topic-rank">4</span>
-                        <div class="topic-content">
-                            <div class="topic-title">数学建模竞赛准备</div>
-                            <div class="topic-meta">423 人参与讨论</div>
-                        </div>
-                    </div>
-                    <div class="topic-item" onclick="openTopicDetail(5)">
-                        <span class="topic-rank">5</span>
-                        <div class="topic-content">
-                            <div class="topic-title">期末复习方法总结</div>
-                            <div class="topic-meta">287 人参与讨论</div>
-                        </div>
-                    </div>
+                <div class="feature-card">
+                    <div class="feature-icon blue">👥</div>
+                    <h3 class="feature-title">学习小组</h3>
+                    <p class="feature-desc">创建或加入学习小组，与志同道合的同学一起制定计划、互相督促</p>
                 </div>
-            </div>
-            <div class="privacy-quick-control">
-                <h3 class="privacy-quick-title">隐私快速控制</h3>
-                <div class="privacy-quick-items">
-                    <div class="privacy-quick-item">
-                        <div class="privacy-quick-item-label">
-                            <span class="privacy-quick-item-name">仅好友可见</span>
-                            <span class="privacy-quick-item-desc">开启后仅好友可查看你的信息</span>
-                        </div>
-                        <div class="privacy-toggle-switch" id="friendsOnlyToggle" onclick="togglePrivacySwitch('friendsOnlyToggle', 'friend_only')"></div>
-                    </div>
-                    <div class="privacy-quick-item">
-                        <div class="privacy-quick-item-label">
-                            <span class="privacy-quick-item-name">隐身模式</span>
-                            <span class="privacy-quick-item-desc">开启后其他用户无法看到你在线</span>
-                        </div>
-                        <div class="privacy-toggle-switch" id="stealthToggle" onclick="togglePrivacySwitch('stealthToggle', 'is_hidden')"></div>
-                    </div>
+                <div class="feature-card">
+                    <div class="feature-icon green">⏱️</div>
+                    <h3 class="feature-title">专注计时</h3>
+                    <p class="feature-desc">番茄钟专注计时，记录每天学习时长，用数据见证你的每一步成长</p>
                 </div>
-            </div>
-            <div class="modal-overlay" id="topicDetailOverlay"></div>
-            <div class="topic-detail-modal" id="topicDetailModal">
-                <div class="topic-detail-header">
-                    <h3 class="topic-detail-title" id="topicDetailTitle">话题标题</h3>
-                    <button class="topic-detail-close" onclick="closeTopicDetail()">×</button>
-                </div>
-                <div class="topic-detail-body">
-                    <div class="topic-detail-meta" id="topicDetailMeta"></div>
-                    <div class="comment-list" id="commentList"></div>
-                </div>
-                <div class="topic-detail-footer">
-                    <input type="text" class="comment-input" id="commentInput" placeholder="写下你的评论...">
-                    <button class="comment-submit-btn" onclick="submitComment()">发送</button>
-                </div>
-            </div>
-            <div class="modal-overlay" id="createTopicOverlay"></div>
-            <div class="create-topic-modal" id="createTopicModal">
-                <div class="create-topic-header">
-                    <h3 class="create-topic-title">发起新话题</h3>
-                    <button class="create-topic-close" onclick="closeCreateTopicModal()">×</button>
-                </div>
-                <div class="create-topic-body">
-                    <input type="text" class="create-topic-input" id="newTopicTitle" placeholder="请输入话题标题" maxlength="15">
-                    <div class="create-topic-hint">话题标题不超过15个字</div>
-                </div>
-                <div class="create-topic-footer">
-                    <button class="create-topic-cancel" onclick="closeCreateTopicModal()">取消</button>
-                    <button class="create-topic-submit" onclick="submitNewTopic()">发起</button>
+                <div class="feature-card">
+                    <div class="feature-icon amber">📈</div>
+                    <h3 class="feature-title">成长追踪</h3>
+                    <p class="feature-desc">可视化学习数据统计，打卡日历、时长趋势，让进步看得见摸得着</p>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="modal-overlay" id="taskModal">
-        <div class="modal">
-            <div class="modal-header">
-                <span class="modal-icon">📝</span>
-                <h3 class="modal-title">任务新建</h3>
-                <button class="modal-close" onclick="closeTaskModal()">×</button>
+    </section>
+
+    <!-- 平台数据 -->
+    <section class="stats" id="stats">
+        <div class="section-inner">
+            <div class="section-header">
+                <span class="section-eyebrow">平台数据</span>
+                <h2 class="section-title">越来越多同学的选择</h2>
+                <p class="section-desc">加入挚学，与全国大学生一起学习进步</p>
             </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label class="form-label">任务名称</label>
-                    <div class="input-with-count">
-                        <input type="text" class="form-input" id="taskName" placeholder="请输入内容" maxlength="20">
-                        <span class="char-count"><span id="charCount">0</span>/20</span>
-                    </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" data-target="12800">0</div>
+                    <div class="stat-label">注册用户</div>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">重复类型</label>
-                    <div class="repeat-type">
-                        <button class="type-btn active" onclick="selectRepeatType(this, 'daily')">每日</button>
-                        <button class="type-btn" onclick="selectRepeatType(this, 'once')">单次</button>
-                    </div>
-                    <div class="repeat-count" id="repeatCountDiv">
-                        <span>每</span>
-                        <input type="number" class="count-input" id="repeatInterval" value="1" min="1">
-                        <span>天重复</span>
-                    </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="3600">0</div>
+                    <div class="stat-label">成功匹配搭子</div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn-secondary" onclick="closeTaskModal()">取消</button>
-                <button class="btn-primary" onclick="addTask()">确认</button>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="860">0</div>
+                    <div class="stat-label">活跃学习小组</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="52000">0</div>
+                    <div class="stat-label">累计专注小时</div>
+                </div>
             </div>
         </div>
-    </div>
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h4>关于我们</h4>
-                <ul>
-                    <li><a href="#">平台介绍</a></li>
-                    <li><a href="#">联系我们</a></li>
-                    <li><a href="#">加入我们</a></li>
-                </ul>
+    </section>
+
+    <!-- 使用流程 -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="section-inner">
+            <div class="section-header">
+                <span class="section-eyebrow">使用流程</span>
+                <h2 class="section-title">三步开始你的学习之旅</h2>
+                <p class="section-desc">简单几步，即可找到你的学习搭子</p>
             </div>
-            <div class="footer-section">
-                <h4>学习资源</h4>
-                <ul>
-                    <li><a href="#">学习指南</a></li>
-                    <li><a href="#">资料下载</a></li>
-                    <li><a href="#">经验分享</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>帮助中心</h4>
-                <ul>
-                    <li><a href="/help/guide/">使用帮助</a></li>
-                    <li><a href="/help/faq/">常见问题</a></li>
-                    <li><a href="/help/feedback/">意见反馈</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>关注我们</h4>
-                <ul>
-                    <li><a href="#">微信公众号</a></li>
-                    <li><a href="#">微博</a></li>
-                    <li><a href="#">QQ群</a></li>
-                </ul>
+            <div class="steps-grid">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <h3 class="step-title">注册完善资料</h3>
+                    <p class="step-desc">输入手机号注册，填写专业、学习目标和学习习惯，让系统更懂你</p>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <h3 class="step-title">智能匹配搭子</h3>
+                    <p class="step-desc">系统根据你的画像智能推荐学习搭子，直接发送匹配请求</p>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <h3 class="step-title">组队开始学习</h3>
+                    <p class="step-desc">匹配成功后即可聊天互动、组队学习，互相督促，一起进步</p>
+                </div>
             </div>
         </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 挚学-大学生学习伙伴智能匹配平台. All rights reserved.</p>
+    </section>
+
+    <!-- CTA 区域 -->
+    <section class="cta-section">
+        <div class="cta-box">
+            <h2 class="cta-title">准备好找到你的学习搭子了吗？</h2>
+            <p class="cta-desc">免费注册，马上开始找搭子</p>
+            <div class="cta-actions">
+                <a href="/register/step1/" class="cta-btn-white">
+                    <span>免费注册</span>
+                    <span>→</span>
+                </a>
+                <a href="/login/" class="cta-btn-outline">
+                    <span>登录平台</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="landing-footer">
+        <div class="footer-inner">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo-row">
+                        <span class="logo-icon">挚</span>
+                        <span>挚学</span>
+                    </div>
+                    <p>大学生学习搭子智能匹配平台。让每一位同学都能找到志同道合的学习伙伴，一起进步，不再孤单。</p>
+                </div>
+                <div class="footer-col">
+                    <h4>产品</h4>
+                    <ul>
+                        <li><a href="/register/step1/">免费注册</a></li>
+                        <li><a href="/login/">登录</a></li>
+                        <li><a href="#features">核心功能</a></li>
+                        <li><a href="#how-it-works">使用流程</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>帮助</h4>
+                    <ul>
+                        <li><a href="/help/guide/">使用指南</a></li>
+                        <li><a href="/help/faq/">常见问题</a></li>
+                        <li><a href="/help/feedback/">意见反馈</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>关于</h4>
+                    <ul>
+                        <li><a href="/help/about/">平台介绍</a></li>
+                        <li><a href="/help/contact/">联系我们</a></li>
+                        <li><a href="/help/privacy/">隐私政策</a></li>
+                        <li><a href="/help/terms/">用户协议</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 挚学大学生学习搭子智能匹配平台 V1.0 · All rights reserved.</p>
+            </div>
         </div>
     </footer>
-    <script src="/static/js/api.js"></script>
-    <script>
-        function setCurrentDate() {
-            const now = new Date();
-            const month = now.getMonth() + 1;
-            const date = now.getDate();
-            const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-            const weekday = weekdays[now.getDay()];
-            document.getElementById('welcomeDate').textContent = `${month}月${date}日，${weekday}`;
-        }
-        setCurrentDate();
-        function openTaskModal() {
-            document.getElementById('taskModal').classList.add('active');
-            document.getElementById('taskName').value = '';
-            document.getElementById('charCount').textContent = '0';
-            document.getElementById('taskName').focus();
-        }
-        function closeTaskModal() {
-            document.getElementById('taskModal').classList.remove('active');
-        }
-        document.getElementById('taskName').addEventListener('input', function() {
-            document.getElementById('charCount').textContent = this.value.length;
-        });
-        function selectRepeatType(btn, type) {
-            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            const repeatCountDiv = document.getElementById('repeatCountDiv');
-            if (type === 'once') {
-                repeatCountDiv.style.display = 'none';
-            } else {
-                repeatCountDiv.style.display = 'flex';
-            }
-        }
-        async function addTask() {
-            const taskName = document.getElementById('taskName').value.trim();
-            if (!taskName) {
-                alert('请输入任务名称');
-                return;
-            }
-            const activeBtn = document.querySelector('.type-btn.active');
-            const repeatType = activeBtn.textContent === '每日' ? 'daily' : 'once';
-            const repeatInterval = parseInt(document.getElementById('repeatInterval').value) || 1;
-            const result = await API.task.add({
-                name: taskName,
-                repeat_type: repeatType,
-                repeat_interval: repeatInterval
-            });
-            if (result.success) {
-                // 重新加载任务列表
-                await loadTasks();
-                closeTaskModal();
-            } else {
-                alert(result.message || '添加任务失败');
-            }
-        }
-        async function toggleTask(checkbox) {
-            const taskItem = checkbox.closest('.task-item');
-            const taskId = taskItem.dataset.taskId;
-            const isCompleted = checkbox.checked;
-            const result = await API.task.update(taskId, {
-                is_completed: isCompleted
-            });
-            if (result.success) {
-                if (isCompleted) {
-                    taskItem.classList.add('completed');
-                } else {
-                    taskItem.classList.remove('completed');
-                }
-            } else {
-                alert(result.message || '更新任务失败');
-                checkbox.checked = !isCompleted; // 恢复原来的状态
-            }
-        }
-        async function deleteTask(deleteBtn) {
-            if (confirm('确定要删除这个任务吗？')) {
-                const taskItem = deleteBtn.closest('.task-item');
-                const taskId = taskItem.dataset.taskId;
-                const result = await API.task.delete(taskId);
-                if (result.success) {
-                    taskItem.remove();
-                } else {
-                    alert(result.message || '删除任务失败');
-                }
-            }
-        }
-        async function connectPartner(partnerId) {
-            const result = await API.partner.connect(partnerId);
-            if (result.success) {
-                alert('已向伙伴发送联系请求！');
-            } else {
-                alert(result.message || '发送请求失败');
-            }
-        }
-        document.getElementById('taskModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeTaskModal();
-            }
-        });
-        function goToSettings() {
-            window.location.href = '/settings/';
-        }
-        function goToLogin() {
-            window.location.href = '/login/';
-        }
-        async function loadUserInfo() {
-            let isLoggedIn = false;
-            try {
-                const result = await API.user.getInfo();
-                if (result.success) {
-                    isLoggedIn = true;
-                    const user = result.user;
-                    document.getElementById('navUserName').textContent = user.nickname;
-                    document.getElementById('navUserStatus').textContent = user.status || '学习中';
-                    document.getElementById('navUserPoints').textContent = `🍊 ${user.points || 0}`;
-                    if (user.avatar) {
-                        document.getElementById('navUserAvatar').innerHTML = `<img src="${user.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
-                    } else {
-                        document.getElementById('navUserAvatar').textContent = user.nickname.charAt(0);
-                    }
-                    localStorage.setItem('userInfo', JSON.stringify(user));
-                } else {
-                    const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-                    if (userInfo.nickname) {
-                        isLoggedIn = true;
-                        document.getElementById('navUserName').textContent = userInfo.nickname;
-                        if (userInfo.status) {
-                            document.getElementById('navUserStatus').textContent = userInfo.status;
-                        }
-                        if (userInfo.points) {
-                            document.getElementById('navUserPoints').textContent = `🍊 ${userInfo.points}`;
-                        }
-                        if (userInfo.avatar) {
-                            document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
-                        }
-                    }
-                }
-            } catch (error) {
-                console.error('加载用户信息失败:', error);
-                const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-                if (userInfo.nickname) {
-                    isLoggedIn = true;
-                    document.getElementById('navUserName').textContent = userInfo.nickname;
-                    if (userInfo.status) {
-                        document.getElementById('navUserStatus').textContent = userInfo.status;
-                    }
-                    if (userInfo.points) {
-                        document.getElementById('navUserPoints').textContent = `🍊 ${userInfo.points}`;
-                    }
-                    if (userInfo.avatar) {
-                        document.getElementById('navUserAvatar').innerHTML = `<img src="${userInfo.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
-                    }
-                }
-            }
-            if (isLoggedIn) {
-                document.getElementById('userInfoSection').style.display = 'flex';
-                document.getElementById('loginBtn').style.display = 'none';
-                await loadTasks();
-                await loadPartners();
-                await loadStats();
-                await loadTopics();
-                if (result.success) {
-                    renderPrivacySettings(result.user);
-                }
-            } else {
-                document.getElementById('userInfoSection').style.display = 'none';
-                document.getElementById('loginBtn').style.display = 'block';
-            }
-        }
-        async function loadTasks() {
-            try {
-                const result = await API.task.getList();
-                if (result.success) {
-                    const taskList = document.getElementById('taskList');
-                    taskList.innerHTML = '';
-                    if (result.tasks.length === 0) {
-                        taskList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无任务，点击添加新任务</div>';
-                        return;
-                    }
-                    result.tasks.forEach(task => {
-                        const taskItem = document.createElement('div');
-                        taskItem.className = `task-item ${task.is_completed ? 'completed' : ''}`;
-                        taskItem.dataset.taskId = task.id;
-                        taskItem.innerHTML = `
-                            <input type="checkbox" class="task-checkbox" onchange="toggleTask(this)" ${task.is_completed ? 'checked' : ''}>
-                            <span class="task-text">${task.name}</span>
-                            <span class="task-delete" onclick="deleteTask(this)">×</span>
-                        `;
-                        taskList.appendChild(taskItem);
-                    });
-                }
-            } catch (error) {
-                console.error('加载任务失败:', error);
-            }
-        }
-        async function loadPartners() {
-            try {
-                const result = await API.partner.getRecommended();
-                if (result.success) {
-                    const partnersGrid = document.querySelector('.partners-grid');
-                    partnersGrid.innerHTML = '';
-                    if (result.partners.length === 0) {
-                        partnersGrid.innerHTML = '<div style="text-align: center; color: #999; padding: 20px; grid-column: 1 / -1;">暂无推荐伙伴</div>';
-                        return;
-                    }
-                    result.partners.forEach(partner => {
-                        const partnerCard = document.createElement('div');
-                        partnerCard.className = 'partner-card';
-                        partnerCard.innerHTML = `
-                            <div class="partner-header">
-                                <div class="partner-avatar">${partner.nickname.charAt(0)}</div>
-                                <div class="partner-info">
-                                    <h4>${partner.nickname}</h4>
-                                    <span class="match-rate">匹配度 ${partner.match_rate}%</span>
-                                </div>
-                            </div>
-                            <p class="partner-bio">${partner.bio}</p>
-                            <div class="partner-tags">
-                                ${partner.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
-                            </div>
-                            <button class="connect-btn" onclick="connectPartner(${partner.id})")">联系伙伴</button>
-                        `;
-                        partnersGrid.appendChild(partnerCard);
-                    });
-                }
-            } catch (error) {
-                console.error('加载推荐伙伴失败:', error);
-            }
-        }
-        async function loadStats() {
-            try {
-                const result = await API.stats.get();
-                if (result.success) {
-                    const stats = result.stats;
-                    document.querySelector('.stats-item:nth-child(1) .stats-value').textContent = `${stats.week_study_hours}h`;
-                    document.querySelector('.stats-item:nth-child(2) .stats-value').textContent = stats.completed_tasks;
-                    document.querySelector('.stats-item:nth-child(3) .stats-value').textContent = `${stats.consecutive_checkins}天`;
-                    document.querySelector('.stats-item:nth-child(4) .stats-value').textContent = stats.partner_interactions;
-                }
-            } catch (error) {
-                console.error('加载学习统计失败:', error);
-            }
-        }
-        async function loadTopics() {
-            try {
-                const result = await API.topic.getTop();
-                if (result.success) {
-                    const topicList = document.getElementById('topicList');
-                    const topicsHTML = result.topics.map((topic, index) => {
-                        const isTop = index < 3;
-                        return `
-                            <div class="topic-item" onclick="openTopicDetail(${topic.id})">
-                                <span class="topic-rank ${isTop ? 'top' : ''}">${index + 1}</span>
-                                <div class="topic-content">
-                                    <div class="topic-title">${topic.title}</div>
-                                    <div class="topic-meta">${topic.participant_count} 人参与讨论</div>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                    topicList.innerHTML = topicsHTML;
-                }
-            } catch (error) {
-                console.error('加载热门话题失败:', error);
-            }
-        }
-        let currentTopicId = null;
-        async function openTopicDetail(topicId) {
-            currentTopicId = topicId;
-            try {
-                const result = await API.topic.getDetail(topicId);
-                if (result.success) {
-                    const topic = result.topic;
-                    const comments = result.comments;
-                    document.getElementById('topicDetailTitle').textContent = topic.title;
-                    document.getElementById('topicDetailMeta').textContent = `${topic.participant_count} 人参与讨论 · 创建于 ${topic.created_at}`;
-                    const commentList = document.getElementById('commentList');
-                    if (comments.length === 0) {
-                        commentList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无评论，快来抢沙发吧！</div>';
-                    } else {
-                        commentList.innerHTML = comments.map(comment => `
-                            <div class="comment-item">
-                                <div class="comment-avatar">
-                                    ${comment.user_avatar ? `<img src="${comment.user_avatar}" alt="">` : comment.user_nickname.charAt(0)}
-                                </div>
-                                <div class="comment-content">
-                                    <div class="comment-user">${comment.user_nickname}</div>
-                                    <div class="comment-text">${comment.content}</div>
-                                    <div class="comment-time">${comment.created_at}</div>
-                                </div>
-                            </div>
-                        `).join('');
-                    }
-                    document.getElementById('topicDetailOverlay').classList.add('active');
-                    document.getElementById('topicDetailModal').classList.add('active');
-                    document.getElementById('commentInput').focus();
-                } else {
-                    alert(result.message || '加载话题详情失败');
-                }
-            } catch (error) {
-                console.error('加载话题详情失败:', error);
-                alert('加载话题详情失败');
-            }
-        }
-        function closeTopicDetail() {
-            document.getElementById('topicDetailOverlay').classList.remove('active');
-            document.getElementById('topicDetailModal').classList.remove('active');
-            document.getElementById('commentInput').value = '';
-            currentTopicId = null;
-        }
-        async function submitComment() {
-            const content = document.getElementById('commentInput').value.trim();
-            if (!content) {
-                alert('请输入评论内容');
-                return;
-            }
-            try {
-                const result = await API.topic.addComment(currentTopicId, content);
-                if (result.success) {
-                    document.getElementById('commentInput').value = '';
-                    const comment = result.comment;
-                    const commentList = document.getElementById('commentList');
-                    const emptyMessage = commentList.querySelector('div[style*="暂无评论"]');
-                    if (emptyMessage) {
-                        emptyMessage.remove();
-                    }
-                    const newComment = document.createElement('div');
-                    newComment.className = 'comment-item';
-                    newComment.innerHTML = `
-                        <div class="comment-avatar">
-                            ${comment.user_avatar ? `<img src="${comment.user_avatar}" alt="">` : comment.user_nickname.charAt(0)}
-                        </div>
-                        <div class="comment-content">
-                            <div class="comment-user">${comment.user_nickname}</div>
-                            <div class="comment-text">${comment.content}</div>
-                            <div class="comment-time">${comment.created_at}</div>
-                        </div>
-                    `;
-                    commentList.appendChild(newComment);
-                    commentList.scrollTop = commentList.scrollHeight;
-                    const metaText = document.getElementById('topicDetailMeta').textContent;
-                    const countMatch = metaText.match(/(\d+) 人参与讨论/);
-                    if (countMatch) {
-                        const newCount = parseInt(countMatch[1]) + 1;
-                        document.getElementById('topicDetailMeta').textContent = metaText.replace(/\d+ 人参与讨论/, `${newCount} 人参与讨论`);
-                    }
-                } else {
-                    alert(result.message || '评论失败');
-                }
-            } catch (error) {
-                console.error('评论失败:', error);
-                alert('评论失败');
-            }
-        }
-        function openCreateTopicModal() {
-            document.getElementById('createTopicOverlay').classList.add('active');
-            document.getElementById('createTopicModal').classList.add('active');
-            document.getElementById('newTopicTitle').value = '';
-            document.getElementById('newTopicTitle').focus();
-        }
-        function closeCreateTopicModal() {
-            document.getElementById('createTopicOverlay').classList.remove('active');
-            document.getElementById('createTopicModal').classList.remove('active');
-        }
-        async function submitNewTopic() {
-            const title = document.getElementById('newTopicTitle').value.trim();
-            if (!title) {
-                alert('请输入话题标题');
-                return;
-            }
-            if (title.length > 15) {
-                alert('话题标题不能超过15个字');
-                return;
-            }
-            try {
-                const result = await API.topic.create(title);
-                if (result.success) {
-                    alert('话题已提交，等待管理员审核');
-                    closeCreateTopicModal();
-                } else {
-                    alert(result.message || '发起话题失败');
-                }
-            } catch (error) {
-                console.error('发起话题失败:', error);
-                alert('发起话题失败');
-            }
-        }
-        document.addEventListener('DOMContentLoaded', function() {
-            loadUserInfo();
-        });
-        async function togglePrivacySwitch(toggleId, field) {
-            const toggle = document.getElementById(toggleId);
-            const isActive = toggle.classList.contains('active');
-            toggle.classList.toggle('active');
-            try {
-                const result = await API.user.update({
-                    [field]: !isActive
-                });
-                if (!result.success) {
-                    toggle.classList.toggle('active');
-                    alert('更新隐私设置失败');
-                }
-            } catch (error) {
-                console.error('更新隐私设置失败:', error);
-                toggle.classList.toggle('active');
-                alert('更新隐私设置失败');
-            }
-        }
-        function renderPrivacySettings(user) {
-            const stealthToggle = document.getElementById('stealthToggle');
-            const friendsOnlyToggle = document.getElementById('friendsOnlyToggle');
-            if (user.is_hidden) {
-                stealthToggle.classList.add('active');
-            } else {
-                stealthToggle.classList.remove('active');
-            }
-            if (user.friend_only) {
-                friendsOnlyToggle.classList.add('active');
-            } else {
-                friendsOnlyToggle.classList.remove('active');
-            }
-        }
-    </script>
+
+    <!-- 脚本 -->
+    <script src="{% static 'js/api.js' %}"></script>
+    <script src="{% static 'js/index.js' %}"></script>
 </body>
 </html>

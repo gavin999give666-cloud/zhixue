@@ -1,752 +1,211 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>资源探索 - 分类浏览</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Microsoft YaHei', Arial, sans-serif;
-            background-color: #FFF9F0;
-        }
-        /* 顶部导航栏 */
-        .top-nav {
-            background-color: white;
-            padding: 15px 30px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .nav-left {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        .back-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #f5f5f5;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-        }
-        .nav-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .brand-icon {
-            width: 36px;
-            height: 36px;
-            background-color: #FF7A2E;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-        }
-        .brand-text {
-            font-size: 16px;
-            font-weight: bold;
-            color: #333;
-        }
-        .brand-subtext {
-            font-size: 12px;
-            color: #999;
-        }
-        .nav-center {
-            flex: 1;
-            max-width: 400px;
-            margin: 0 30px;
-        }
-        .search-box {
-            width: 100%;
-            padding: 10px 15px;
-            border: 1px solid #e0e0e0;
-            border-radius: 20px;
-            background-color: #f9f9f9;
-            font-size: 14px;
-        }
-        .nav-right {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        .notification-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #f5f5f5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .user-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #FF7A2E;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-        }
-        /* 标签导航 */
-        .tag-nav {
-            background-color: white;
-            padding: 10px 30px;
-            border-bottom: 1px solid #f0f0f0;
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-        }
-        .tag-item {
-            padding: 6px 16px;
-            border-radius: 16px;
-            font-size: 13px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.3s;
-        }
-        .tag-item.active {
-            background-color: #FF7A2E;
-            color: white;
-        }
-        .tag-item:not(.active) {
-            background-color: #f5f5f5;
-            color: #666;
-        }
-        .tag-item:not(.active):hover {
-            background-color: #e8e8e8;
-        }
-        /* 主内容区 */
-        .main-container {
-            display: flex;
-            padding: 20px 30px;
-            gap: 20px;
-        }
-        /* 左侧边栏 */
-        .sidebar {
-            width: 200px;
-            flex-shrink: 0;
-        }
-        .sidebar-header {
-            margin-bottom: 15px;
-        }
-        .sidebar-title {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 5px;
-        }
-        .sidebar-count {
-            font-size: 18px;
-            font-weight: bold;
-            color: #FF7A2E;
-        }
-        .sidebar-section {
-            margin-bottom: 20px;
-        }
-        .sidebar-section-title {
-            font-size: 12px;
-            color: #999;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-        .category-list {
-            list-style: none;
-        }
-        .category-item {
-            padding: 10px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            color: #666;
-            transition: all 0.3s;
-        }
-        .category-item:hover,
-        .category-item.active {
-            background-color: #FFF3E6;
-            color: #FF7A2E;
-        }
-        .category-icon {
-            font-size: 16px;
-        }
-        .filter-section {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #f0f0f0;
-        }
-        .filter-title {
-            font-size: 12px;
-            color: #999;
-            margin-bottom: 10px;
-        }
-        .filter-options {
-            display: flex;
-            gap: 8px;
-        }
-        .filter-option {
-            padding: 6px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            cursor: pointer;
-            background-color: #f5f5f5;
-            color: #666;
-        }
-        .filter-option.active {
-            background-color: #FF7A2E;
-            color: white;
-        }
-        .apply-btn {
-            width: 100%;
-            padding: 12px;
-            background-color: #FF7A2E;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            cursor: pointer;
-            margin-top: 20px;
-        }
-        /* 右侧内容区 */
-        .content-area {
-            flex: 1;
-        }
-        .content-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .content-title {
-            font-size: 16px;
-            color: #333;
-        }
-        .content-title span {
-            color: #FF7A2E;
-            font-weight: bold;
-        }
-        .view-toggle {
-            display: flex;
-            gap: 8px;
-        }
-        .view-btn {
-            padding: 8px 16px;
-            border: 1px solid #e0e0e0;
-            background-color: white;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #666;
-            transition: all 0.3s;
-        }
-        .view-btn.active {
-            background-color: #FF7A2E;
-            color: white;
-            border-color: #FF7A2E;
-        }
-        .view-btn:hover:not(.active) {
-            background-color: #f5f5f5;
-        }
-        /* 网格视图 */
-        .resource-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
-        }
-        .resource-card {
-            background-color: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-        .resource-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-        }
-        .resource-image {
-            width: 100%;
-            height: 160px;
-            object-fit: cover;
-            position: relative;
-        }
-        .resource-rating {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background-color: rgba(255,255,255,0.95);
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            color: #FF7A2E;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .resource-rating::before {
-            content: "★";
-            color: #FFD700;
-        }
-        .resource-info {
-            padding: 15px;
-        }
-        .resource-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 8px;
-            line-height: 1.4;
-        }
-        .resource-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .resource-author {
-            font-size: 12px;
-            color: #999;
-        }
-        .resource-avatar {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background-color: #f0f0f0;
-        }
-        .image-wrapper {
-            position: relative;
-            width: 100%;
-            height: 160px;
-        }
-        .image-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        /* 列表视图 */
-        .resource-list {
-            display: none;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .resource-list.active {
-            display: flex;
-        }
-        .resource-list-item {
-            background-color: white;
-            border-radius: 12px;
-            padding: 12px;
-            display: flex;
-            gap: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-        .resource-list-item:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        .list-image-wrapper {
-            position: relative;
-            width: 200px;
-            height: 120px;
-            flex-shrink: 0;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        .list-image-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .list-rating {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            background-color: rgba(255,255,255,0.95);
-            padding: 3px 8px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: bold;
-            color: #FF7A2E;
-            display: flex;
-            align-items: center;
-            gap: 3px;
-        }
-        .list-rating::before {
-            content: "★";
-            color: #FFD700;
-            font-size: 10px;
-        }
-        .list-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .list-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 8px;
-        }
-        .list-meta {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .list-author {
-            font-size: 13px;
-            color: #666;
-        }
-        .list-avatar {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background-color: #f0f0f0;
-        }
-        .resource-grid.hidden {
-            display: none;
-        }
-    </style>
-</head>
-<body>
-    <nav class="top-nav">
-        <div class="nav-left">
-            <button class="back-btn" onclick="history.back()">←</button>
-            <div class="nav-brand">
-                <div class="brand-icon">📚</div>
-                <div>
-                    <div class="brand-text">资源探索</div>
-                    <div class="brand-subtext">分类浏览</div>
-                </div>
-            </div>
-        </div>
-        <div class="nav-center">
-            <input type="text" class="search-box" placeholder="搜索资源...">
-        </div>
-        <div class="nav-right">
-            <div class="notification-icon">🔔</div>
-            <div class="user-avatar">王</div>
-        </div>
-    </nav>
-    <div class="tag-nav">
-        <div class="tag-item active">热门推荐</div>
-        <div class="tag-item">为你推荐</div>
-        <div class="tag-item">本周热门</div>
-        <div class="tag-item">Python资源</div>
-        <div class="tag-item">UI组件</div>
-        <div class="tag-item">图标素材</div>
-        <div class="tag-item">前端模板</div>
-        <div class="tag-item">3D插画</div>
-        <div class="tag-item">配色方案</div>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}资源广场 - 挚学{% endblock %}
+
+{% block page_title %}资源广场{% endblock %}
+{% block nav_resource_explore %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.re-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-lg);
+}
+.re-search {
+    position: relative;
+    max-width: 360px;
+    width: 100%;
+}
+.re-search input {
+    padding-left: 38px;
+}
+.re-search .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-light);
+    font-size: var(--text-sm);
+    pointer-events: none;
+}
+.re-filters {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+.re-filter {
+    padding: 6px 16px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    transition: all var(--transition-fast);
+}
+.re-filter:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+.re-filter.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+}
+.re-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-lg);
+}
+.re-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    display: flex;
+    flex-direction: column;
+}
+.re-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+}
+.re-card-banner {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    position: relative;
+}
+.re-card-banner.doc { background: linear-gradient(135deg, #dbeafe, #eff6ff); }
+.re-card-banner.image { background: linear-gradient(135deg, #d1fae5, #ecfdf5); }
+.re-card-banner.video { background: linear-gradient(135deg, #fef3c7, #fffbeb); }
+.re-card-banner.archive { background: linear-gradient(135deg, #ffedd5, #fff7ed); }
+.re-card-banner.other { background: linear-gradient(135deg, #e0e7ff, #eef2ff); }
+.re-card-badge {
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+}
+.re-card-body {
+    padding: var(--space-md);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.re-card-title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: var(--space-sm);
+    line-height: 1.4;
+    word-break: break-all;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.re-card-desc {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin-bottom: var(--space-md);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+}
+.re-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--text-xs);
+    color: var(--color-text-light);
+}
+.re-card-meta .meta-uploader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+.re-card-footer {
+    padding: var(--space-sm) var(--space-md);
+    border-top: 1px solid var(--color-border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.re-card-footer .file-size {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+.re-stats {
+    display: flex;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+.re-stat-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+.re-stat-item .stat-num {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--color-primary);
+}
+.re-stat-item .stat-label {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 概览统计 -->
+<div class="re-stats">
+    <div class="re-stat-item">
+        <span class="stat-num" id="totalResources">0</span>
+        <span class="stat-label">个公开资源</span>
     </div>
-    <div class="main-container">
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-title">分类筛选</div>
-                <div class="sidebar-count">找到 24 个资源</div>
-            </div>
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">设计资源</div>
-                <ul class="category-list">
-                    <li class="category-item active">
-                        <span class="category-icon">🎨</span>
-                        <span>UI组件</span>
-                    </li>
-                    <li class="category-item">
-                        <span class="category-icon">📊</span>
-                        <span>图标</span>
-                    </li>
-                    <li class="category-item">
-                        <span class="category-icon">📑</span>
-                        <span>模板</span>
-                    </li>
-                </ul>
-            </div>
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">学习文档</div>
-                <ul class="category-list">
-                    <li class="category-item">
-                        <span class="category-icon">📖</span>
-                        <span>前端教程</span>
-                    </li>
-                    <li class="category-item">
-                        <span class="category-icon">🎯</span>
-                        <span>设计规范</span>
-                    </li>
-                    <li class="category-item">
-                        <span class="category-icon">📄</span>
-                        <span>API文档</span>
-                    </li>
-                </ul>
-            </div>
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">代码库</div>
-                <ul class="category-list">
-                    <li class="category-item">
-                        <span class="category-icon">⚛️</span>
-                        <span>React组件</span>
-                    </li>
-                    <li class="category-item">
-                        <span class="category-icon">💚</span>
-                        <span>Vue组件</span>
-                    </li>
-                    <li class="category-item">
-                        <span class="category-icon">🛠️</span>
-                        <span>工具函数</span>
-                    </li>
-                </ul>
-            </div>
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">图片素材</div>
-            </div>
-            <div class="filter-section">
-                <div class="filter-title">排序方式</div>
-                <div class="filter-options">
-                    <div class="filter-option active">热门</div>
-                    <div class="filter-option">最新</div>
-                    <div class="filter-option">精选</div>
-                </div>
-            </div>
-            <button class="apply-btn">应用筛选</button>
-        </aside>
-        <main class="content-area">
-            <div class="content-header">
-                <div class="content-title">筛选结果：<span>24个资源</span></div>
-                <div class="view-toggle">
-                    <button class="view-btn active" id="gridViewBtn" onclick="switchView('grid')">
-                        <span>⊞</span>
-                        <span>网格视图</span>
-                    </button>
-                    <button class="view-btn" id="listViewBtn" onclick="switchView('list')">
-                        <span>☰</span>
-                        <span>列表视图</span>
-                    </button>
-                </div>
-            </div>
-            <div class="resource-grid" id="gridView">
-                <div class="resource-card">
-                    <div class="image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=300&fit=crop" alt="Python数据分析">
-                        <div class="resource-rating">4.8</div>
-                    </div>
-                    <div class="resource-info">
-                        <div class="resource-title">Python数据分析实战指南</div>
-                        <div class="resource-meta">
-                            <span class="resource-author">张伟</span>
-                            <div class="resource-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-card">
-                    <div class="image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=400&h=300&fit=crop" alt="UI交互设计">
-                        <div class="resource-rating">4.9</div>
-                    </div>
-                    <div class="resource-info">
-                        <div class="resource-title">UI交互设计深度思维与方法论</div>
-                        <div class="resource-meta">
-                            <span class="resource-author">李静</span>
-                            <div class="resource-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-card">
-                    <div class="image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop" alt="前端全栈开发">
-                        <div class="resource-rating">4.7</div>
-                    </div>
-                    <div class="resource-info">
-                        <div class="resource-title">前端全栈开发：从入门到架构</div>
-                        <div class="resource-meta">
-                            <span class="resource-author">王志强</span>
-                            <div class="resource-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-card">
-                    <div class="image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=300&fit=crop" alt="数字化营销">
-                        <div class="resource-rating">4.5</div>
-                    </div>
-                    <div class="resource-info">
-                        <div class="resource-title">数字化营销闭环运营手册</div>
-                        <div class="resource-meta">
-                            <span class="resource-author">陈美丽</span>
-                            <div class="resource-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-card">
-                    <div class="image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=300&fit=crop" alt="人工智能">
-                        <div class="resource-rating">4.9</div>
-                    </div>
-                    <div class="resource-info">
-                        <div class="resource-title">人工智能在大模型时代的机遇</div>
-                        <div class="resource-meta">
-                            <span class="resource-author">周博士</span>
-                            <div class="resource-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-card">
-                    <div class="image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop" alt="商业理财">
-                        <div class="resource-rating">4.6</div>
-                    </div>
-                    <div class="resource-info">
-                        <div class="resource-title">商业理财与全球经济走势分析</div>
-                        <div class="resource-meta">
-                            <span class="resource-author">赵芳</span>
-                            <div class="resource-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="resource-list" id="listView">
-                <div class="resource-list-item">
-                    <div class="list-image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=300&fit=crop" alt="Python数据分析">
-                        <div class="list-rating">4.8</div>
-                    </div>
-                    <div class="list-content">
-                        <div class="list-title">Python数据分析实战指南</div>
-                        <div class="list-meta">
-                            <span class="list-author">张伟</span>
-                            <div class="list-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-list-item">
-                    <div class="list-image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=400&h=300&fit=crop" alt="UI交互设计">
-                        <div class="list-rating">4.9</div>
-                    </div>
-                    <div class="list-content">
-                        <div class="list-title">UI交互设计深度思维与方法论</div>
-                        <div class="list-meta">
-                            <span class="list-author">李静</span>
-                            <div class="list-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-list-item">
-                    <div class="list-image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop" alt="前端全栈开发">
-                        <div class="list-rating">4.7</div>
-                    </div>
-                    <div class="list-content">
-                        <div class="list-title">前端全栈开发：从入门到架构</div>
-                        <div class="list-meta">
-                            <span class="list-author">王志强</span>
-                            <div class="list-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-list-item">
-                    <div class="list-image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=300&fit=crop" alt="数字化营销">
-                        <div class="list-rating">4.5</div>
-                    </div>
-                    <div class="list-content">
-                        <div class="list-title">数字化营销闭环运营手册</div>
-                        <div class="list-meta">
-                            <span class="list-author">陈美丽</span>
-                            <div class="list-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-list-item">
-                    <div class="list-image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=300&fit=crop" alt="人工智能">
-                        <div class="list-rating">4.9</div>
-                    </div>
-                    <div class="list-content">
-                        <div class="list-title">人工智能在大模型时代的机遇</div>
-                        <div class="list-meta">
-                            <span class="list-author">周博士</span>
-                            <div class="list-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="resource-list-item">
-                    <div class="list-image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop" alt="商业理财">
-                        <div class="list-rating">4.6</div>
-                    </div>
-                    <div class="list-content">
-                        <div class="list-title">商业理财与全球经济走势分析</div>
-                        <div class="list-meta">
-                            <span class="list-author">赵芳</span>
-                            <div class="list-avatar"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+    <div class="re-stat-item">
+        <span class="stat-num" id="totalContributors">0</span>
+        <span class="stat-label">位贡献者</span>
     </div>
-    <script>
-        // 切换视图功能
-        function switchView(viewType) {
-            const gridView = document.getElementById('gridView');
-            const listView = document.getElementById('listView');
-            const gridBtn = document.getElementById('gridViewBtn');
-            const listBtn = document.getElementById('listViewBtn');
-            if (viewType === 'grid') {
-                gridView.classList.remove('hidden');
-                listView.classList.remove('active');
-                gridBtn.classList.add('active');
-                listBtn.classList.remove('active');
-            } else {
-                gridView.classList.add('hidden');
-                listView.classList.add('active');
-                gridBtn.classList.remove('active');
-                listBtn.classList.add('active');
-            }
-        }
-        // 标签切换
-        document.querySelectorAll('.tag-item').forEach(tag => {
-            tag.addEventListener('click', function() {
-                document.querySelectorAll('.tag-item').forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-        // 分类切换
-        document.querySelectorAll('.category-item').forEach(item => {
-            item.addEventListener('click', function() {
-                document.querySelectorAll('.category-item').forEach(i => i.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-        // 排序切换
-        document.querySelectorAll('.filter-option').forEach(option => {
-            option.addEventListener('click', function() {
-                document.querySelectorAll('.filter-option').forEach(o => o.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-    </script>
-</body>
-</html>
+</div>
+
+<!-- 工具栏 -->
+<div class="re-toolbar">
+    <div class="re-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="resourceSearch" placeholder="搜索资源名称..." oninput="renderResources()">
+    </div>
+    <div class="re-filters" id="categoryFilters">
+        <button class="re-filter active" data-cat="all" onclick="setCategory('all', this)">全部</button>
+        <button class="re-filter" data-cat="doc" onclick="setCategory('doc', this)">📄 文档</button>
+        <button class="re-filter" data-cat="image" onclick="setCategory('image', this)">🖼️ 图片</button>
+        <button class="re-filter" data-cat="video" onclick="setCategory('video', this)">🎬 视频</button>
+        <button class="re-filter" data-cat="archive" onclick="setCategory('archive', this)">📦 压缩包</button>
+        <button class="re-filter" data-cat="other" onclick="setCategory('other', this)">📎 其他</button>
+    </div>
+</div>
+
+<!-- 资源网格 -->
+<div id="resourceContainer">
+    <div class="loading">正在加载公开资源...</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/resource_explore.js' %}"></script>
+{% endblock %}

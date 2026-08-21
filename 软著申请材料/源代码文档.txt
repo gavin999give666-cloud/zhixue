@@ -1,0 +1,3180 @@
+【已废弃】本文件为旧版觅知品牌材料，已被 挚学-源代码鉴别材料.md 取代，请勿用于提交。
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 1 页 / 共 60 页
+// ===== 文件: xueban/models.py =====
+from django.db import models
+
+
+class User(models.Model):
+    
+    
+    nickname = models.CharField(max_length=20, verbose_name='用户昵称')
+    password = models.CharField(max_length=128, verbose_name='登录密码')
+    phone = models.CharField(max_length=11, unique=True, verbose_name='手机号')
+    email = models.EmailField(max_length=254, blank=True, null=True, verbose_name='邮箱')
+
+    
+    student_id = models.CharField(max_length=20, blank=True, null=True, verbose_name='学号')
+    real_name = models.CharField(max_length=50, blank=True, null=True, verbose_name='真实姓名')
+    is_verified = models.BooleanField(default=False, verbose_name='是否认证')
+    major = models.CharField(max_length=50, blank=True, null=True, verbose_name='专业')
+    college = models.CharField(max_length=50, blank=True, null=True, verbose_name='学院')
+
+    
+    STUDY_TIME_CHOICES = [
+        ('early', '早起型'),
+        ('night', '夜猫子型'),
+        ('flexible', '灵活型'),
+    ]
+    study_time_type = models.CharField(max_length=20, choices=STUDY_TIME_CHOICES, blank=True, null=True, verbose_name='学习时间类型')
+
+    STUDY_PACE_CHOICES = [
+        ('high', '高频'),
+        ('stable', '稳定'),
+        ('flexible', '弹性'),
+    ]
+    study_pace = models.CharField(max_length=20, choices=STUDY_PACE_CHOICES, blank=True, null=True, verbose_name='偏好学习节奏')
+
+    GOAL_CHOICES = [
+        ('exam', '期末冲刺'),
+        ('postgraduate', '考研'),
+        ('certificate', '考证'),
+        ('interest', '兴趣学习'),
+        ('other', '其他'),
+    ]
+    current_goal = models.CharField(max_length=20, choices=GOAL_CHOICES, blank=True, null=True, verbose_name='当下目标')
+
+    STUDY_DURATION_CHOICES = [
+        ('1', '<1小时'),
+        ('2', '1-2小时'),
+        ('3', '2-4小时'),
+        ('4', '4-6小时'),
+        ('5', '>6小时'),
+    ]
+第 1 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 2 页 / 共 60 页
+    daily_study_duration = models.CharField(max_length=10, choices=STUDY_DURATION_CHOICES, blank=True, null=True, verbose_name='每日平均自习时长')
+
+    MBTI_CHOICES = [
+        ('INTJ', 'INTJ'), ('INTP', 'INTP'), ('ENTJ', 'ENTJ'), ('ENTP', 'ENTP'),
+        ('INFJ', 'INFJ'), ('INFP', 'INFP'), ('ENFJ', 'ENFJ'), ('ENFP', 'ENFP'),
+        ('ISTJ', 'ISTJ'), ('ISFJ', 'ISFJ'), ('ESTJ', 'ESTJ'), ('ESFJ', 'ESFJ'),
+        ('ISTP', 'ISTP'), ('ISFP', 'ISFP'), ('ESTP', 'ESTP'), ('ESFP', 'ESFP'),
+    ]
+    mbti = models.CharField(max_length=4, choices=MBTI_CHOICES, blank=True, null=True, verbose_name='MBTI')
+
+    FUTURE_PLAN_CHOICES = [
+        ('postgraduate', '考研'),
+        ('job', '就业'),
+        ('abroad', '出国'),
+        ('startup', '创业'),
+        ('undecided', '待定'),
+    ]
+    future_plan = models.CharField(max_length=20, choices=FUTURE_PLAN_CHOICES, blank=True, null=True, verbose_name='未来打算')
+
+    
+    status = models.CharField(max_length=50, blank=True, null=True, verbose_name='当前状态')
+
+    
+    avatar = models.TextField(blank=True, null=True, verbose_name='头像数据')
+
+    
+    points = models.FloatField(default=20.0, verbose_name='积分')
+    partner_score = models.FloatField(default=0.0, verbose_name='搭子评分')
+
+    
+    daily_upload_points = models.FloatField(default=0.0, verbose_name='今日上传获得积分')
+    daily_focus_points = models.FloatField(default=0.0, verbose_name='今日专注获得积分')
+    last_points_update = models.DateField(null=True, blank=True, verbose_name='最后积分更新日期')
+
+    
+    is_hidden = models.BooleanField(default=False, verbose_name='隐身模式')
+    friend_only = models.BooleanField(default=False, verbose_name='仅好友可见')
+    library_data_enabled = models.BooleanField(default=True, verbose_name='参加高安全社交计划')
+
+    # 个人资料扩展
+    bio = models.TextField(blank=True, null=True, verbose_name='个性签名')
+    grade = models.CharField(max_length=20, blank=True, null=True, verbose_name='年级')
+    learning_tags = models.TextField(blank=True, null=True, default='[]', verbose_name='学习标签')
+
+    # 通知设置
+    notif_invite = models.BooleanField(default=True, verbose_name='搭子邀请通知')
+    notif_message = models.BooleanField(default=True, verbose_name='消息通知')
+    notif_reply = models.BooleanField(default=True, verbose_name='帖子回复通知')
+    notif_study = models.BooleanField(default=True, verbose_name='学习提醒')
+    # 免打扰：在指定时间段内静音所有通知
+第 2 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 3 页 / 共 60 页
+    dnd_enabled = models.BooleanField(default=False, verbose_name='免打扰模式')
+    dnd_start_time = models.CharField(max_length=5, blank=True, null=True, default='22:00', verbose_name='免打扰开始时间')
+    dnd_end_time = models.CharField(max_length=5, blank=True, null=True, default='08:00', verbose_name='免打扰结束时间')
+
+    # 隐私设置
+    public_study_data = models.BooleanField(default=True, verbose_name='公开学习数据')
+    allow_recommend = models.BooleanField(default=True, verbose_name='允许推荐')
+    show_online_status = models.BooleanField(default=True, verbose_name='显示在线状态')
+    # 资料可见性：控制谁可以查看个人资料（everyone=所有人 / partners=仅搭子 / self=仅自己）
+    PROFILE_VISIBILITY_CHOICES = [
+        ('everyone', '所有人'),
+        ('partners', '仅学习搭子'),
+        ('self', '仅自己'),
+    ]
+    profile_visibility = models.CharField(
+        max_length=20, choices=PROFILE_VISIBILITY_CHOICES, default='everyone', verbose_name='资料可见性'
+    )
+
+    
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='注册时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '用户'
+        verbose_name_plural = '用户'
+        db_table = 'user'
+
+    def __str__(self):
+        return self.nickname
+
+
+class ChatMessage(models.Model):
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages', db_index=True, verbose_name='发送者')
+    receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages', db_index=True, verbose_name='接收者')
+    content = models.TextField(verbose_name='消息内容')
+    is_read = models.BooleanField(default=False, verbose_name='是否已读')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+
+    class Meta:
+        verbose_name = '聊天消息'
+        verbose_name_plural = '聊天消息'
+        db_table = 'chat_message'
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.sender.nickname} -> {self.receiver.nickname}: {self.content[:20]}"
+
+
+class Task(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, db_index=True, verbose_name='用户')
+第 3 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 4 页 / 共 60 页
+    name = models.CharField(max_length=100, verbose_name='任务名称')
+    is_completed = models.BooleanField(default=False, verbose_name='是否完成')
+    repeat_type = models.CharField(max_length=10, choices=[('daily', '每日'), ('once', '单次')], default='once', verbose_name='重复类型')
+    repeat_interval = models.IntegerField(default=1, verbose_name='重复间隔')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '任务'
+        verbose_name_plural = '任务'
+        db_table = 'task'
+
+    def __str__(self):
+        return self.name
+
+
+class StudyPartner(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_partner_requests', db_index=True, verbose_name='发起用户')
+    partner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_partner_requests', db_index=True, verbose_name='目标用户')
+    match_rate = models.IntegerField(default=0, verbose_name='匹配度')
+    status = models.CharField(max_length=10, choices=[('pending', '待处理'), ('accepted', '已接受'), ('rejected', '已拒绝')], default='pending', verbose_name='状态')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '学习伙伴'
+        verbose_name_plural = '学习伙伴'
+        unique_together = ('user', 'partner')
+        db_table = 'study_partner'
+
+    def __str__(self):
+        return f"{self.user.nickname} -> {self.partner.nickname}"
+
+
+class StudyStat(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, verbose_name='用户')
+    week_study_hours = models.IntegerField(default=0, verbose_name='本周学习时长')
+    completed_tasks = models.IntegerField(default=0, verbose_name='完成任务数')
+    consecutive_checkins = models.IntegerField(default=0, verbose_name='连续打卡')
+    partner_interactions = models.IntegerField(default=0, verbose_name='伙伴互动')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '学习统计'
+        verbose_name_plural = '学习统计'
+        db_table = 'study_stat'
+
+    def __str__(self):
+        return f"{self.user.nickname}的学习统计"
+
+第 4 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 5 页 / 共 60 页
+
+class Topic(models.Model):
+    title = models.CharField(max_length=100, verbose_name='话题标题')
+    participant_count = models.IntegerField(default=0, verbose_name='参与人数')
+    topic_rank = models.IntegerField(default=0, verbose_name='排名')
+    status = models.CharField(max_length=10, choices=[('pending', '待审核'), ('approved', '已通过'), ('rejected', '已拒绝')], default='approved', verbose_name='状态')
+    creator = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_topics', verbose_name='创建者')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '话题'
+        verbose_name_plural = '话题'
+        db_table = 'topic'
+
+    def __str__(self):
+        return self.title
+
+
+class TopicComment(models.Model):
+    topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name='comments', db_index=True, verbose_name='话题')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='topic_comments', db_index=True, verbose_name='用户')
+    content = models.TextField(verbose_name='评论内容')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+
+    class Meta:
+        verbose_name = '话题评论'
+        verbose_name_plural = '话题评论'
+        db_table = 'topic_comment'
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'{self.user.nickname}: {self.content[:20]}'
+
+
+class Group(models.Model):
+    name = models.CharField(max_length=100, verbose_name='小组名称')
+    description = models.TextField(blank=True, null=True, verbose_name='小组描述')
+    invite_code = models.CharField(max_length=20, unique=True, verbose_name='邀请码')
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='owned_groups', verbose_name='创建者')
+    discussion_topic = models.CharField(max_length=255, blank=True, null=True, verbose_name='讨论主题')
+    notice = models.TextField(blank=True, null=True, verbose_name='置顶通知')
+    progress = models.IntegerField(default=0, verbose_name='进度')
+    max_members = models.IntegerField(default=10, verbose_name='最大成员数')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '小组'
+        verbose_name_plural = '小组'
+第 5 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 6 页 / 共 60 页
+        db_table = 'group'
+
+    def __str__(self):
+        return self.name
+
+
+class GroupMember(models.Model):
+    ROLE_CHOICES = [
+        ('owner', '创建者'),
+        ('admin', '管理员'),
+        ('member', '成员'),
+    ]
+    STATUS_CHOICES = [
+        ('pending', '待处理'),
+        ('accepted', '已接受'),
+        ('rejected', '已拒绝'),
+    ]
+
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='members', db_index=True, verbose_name='小组')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='group_memberships', db_index=True, verbose_name='用户')
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='member', verbose_name='角色')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='accepted', verbose_name='状态')
+    joined_at = models.DateTimeField(auto_now_add=True, verbose_name='加入时间')
+
+    class Meta:
+        verbose_name = '小组成员'
+        verbose_name_plural = '小组成员'
+        unique_together = ('group', 'user')
+        db_table = 'group_member'
+
+    def __str__(self):
+        return f"{self.user.nickname} - {self.group.name}"
+
+
+class GroupMessage(models.Model):
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='messages', db_index=True, verbose_name='小组')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='group_messages', db_index=True, verbose_name='发送者')
+    content = models.TextField(verbose_name='消息内容')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+
+    class Meta:
+        verbose_name = '小组消息'
+        verbose_name_plural = '小组消息'
+        db_table = 'group_message'
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.sender.nickname} in {self.group.name}: {self.content[:20]}"
+
+
+第 6 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 7 页 / 共 60 页
+class UploadedFile(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, db_index=True, verbose_name='上传用户')
+    file = models.FileField(upload_to='uploads/%Y/%m/%d/', verbose_name='文件')
+    filename = models.CharField(max_length=255, verbose_name='原始文件名')
+    file_size = models.IntegerField(verbose_name='文件大小(字节)')
+    file_type = models.CharField(max_length=50, verbose_name='文件类型')
+    description = models.CharField(max_length=255, blank=True, null=True, verbose_name='文件描述')
+    is_public = models.BooleanField(default=False, verbose_name='是否公开')
+    uploaded_at = models.DateTimeField(auto_now_add=True, verbose_name='上传时间')
+
+    class Meta:
+        verbose_name = '上传文件'
+        verbose_name_plural = '上传文件'
+        db_table = 'uploaded_file'
+
+    def __str__(self):
+        return self.filename
+
+
+class Notification(models.Model):
+    CATEGORY = (
+        ('invite', '邀请通知'),
+        ('group', '小组通知'),
+        ('message', '留言通知'),
+        ('gift', '积分通知'),
+        ('upload', '上传通知'),
+        ('focus', '专注通知'),
+        ('system', '系统通知'),
+        ('course', '课程通知'),
+        ('interaction', '互动通知'),
+    )
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications', db_index=True, verbose_name='接收用户')
+    category = models.CharField(max_length=20, choices=CATEGORY, verbose_name='通知类型')
+    title = models.CharField(max_length=255, verbose_name='标题')
+    content = models.TextField(verbose_name='内容')
+    icon = models.CharField(max_length=20, default='', verbose_name='图标')
+    is_read = models.BooleanField(default=False, verbose_name='是否已读')
+    related_id = models.IntegerField(default=0, verbose_name='关联ID')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+
+    class Meta:
+        verbose_name = '通知'
+        verbose_name_plural = '通知'
+        db_table = 'notification'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.nickname} - {self.title}"
+
+第 7 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 8 页 / 共 60 页
+
+class Feedback(models.Model):
+    """用户意见反馈。评级 1-5 星，type 是前端选的反馈分类。
+
+    起初只是想给帮助页一个能跑的接口，后来发现反馈对迭代挺有用，
+    就正式建了表存起来，管理员在后台能看到原始记录。
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='feedbacks', verbose_name='反馈用户')
+    feedback_type = models.CharField(max_length=20, default='其他', verbose_name='反馈类型')
+    content = models.TextField(verbose_name='反馈内容')
+    rating = models.IntegerField(default=5, verbose_name='满意度评分')
+    contact = models.CharField(max_length=100, blank=True, null=True, verbose_name='联系方式')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='提交时间')
+
+    class Meta:
+        verbose_name = '意见反馈'
+        verbose_name_plural = '意见反馈'
+        db_table = 'feedback'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.nickname}({self.rating}星): {self.content[:20]}"
+
+
+class Post(models.Model):
+    """帖子广场：用户发布的学习心得、经验分享帖子。
+
+    支持点赞和评论，按发布时间倒序展示。
+    """
+
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='posts', db_index=True, verbose_name='作者')
+    title = models.CharField(max_length=200, verbose_name='标题')
+    content = models.TextField(verbose_name='内容')
+    category = models.CharField(max_length=20, default='分享', verbose_name='分类')
+    likes_count = models.IntegerField(default=0, verbose_name='点赞数')
+    comments_count = models.IntegerField(default=0, verbose_name='评论数')
+    views_count = models.IntegerField(default=0, verbose_name='浏览数')
+    is_pinned = models.BooleanField(default=False, verbose_name='是否置顶')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='发布时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '帖子'
+        verbose_name_plural = '帖子'
+        db_table = 'post'
+        ordering = ['-is_pinned', '-created_at']
+
+    def __str__(self):
+        return f'{self.author.nickname}: {self.title}'
+第 8 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 9 页 / 共 60 页
+
+
+class PostComment(models.Model):
+    """帖子评论"""
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='comments', db_index=True, verbose_name='帖子')
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='post_comments', db_index=True, verbose_name='评论者')
+    content = models.TextField(verbose_name='评论内容')
+    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='replies', verbose_name='父评论')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='评论时间')
+
+    class Meta:
+        verbose_name = '帖子评论'
+        verbose_name_plural = '帖子评论'
+        db_table = 'post_comment'
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'{self.author.nickname}: {self.content[:20]}'
+
+
+class PostLike(models.Model):
+    """帖子点赞记录"""
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='likes', db_index=True, verbose_name='帖子')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='post_likes', db_index=True, verbose_name='点赞用户')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='点赞时间')
+
+    class Meta:
+        verbose_name = '帖子点赞'
+        verbose_name_plural = '帖子点赞'
+        unique_together = ('post', 'user')
+        db_table = 'post_like'
+
+    def __str__(self):
+        return f'{self.user.nickname} likes {self.post.title}'
+
+
+class UserReport(models.Model):
+    """用户举报：用户举报其他用户的违规行为。"""
+
+    REPORT_TYPE_CHOICES = [
+        ('spam', '垃圾广告'),
+        ('harassment', '骚扰辱骂'),
+        ('inappropriate', '不当内容'),
+        ('cheating', '学术作弊'),
+        ('other', '其他'),
+    ]
+    REPORT_STATUS_CHOICES = [
+        ('pending', '待处理'),
+第 9 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 10 页 / 共 60 页
+        ('processing', '处理中'),
+        ('resolved', '已解决'),
+        ('dismissed', '已驳回'),
+    ]
+
+    reporter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='filed_reports', verbose_name='举报人')
+    target_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_reports', verbose_name='被举报用户')
+    report_type = models.CharField(max_length=20, choices=REPORT_TYPE_CHOICES, verbose_name='举报类型')
+    description = models.TextField(verbose_name='举报描述')
+    evidence = models.TextField(blank=True, null=True, verbose_name='证据链接')
+    status = models.CharField(max_length=20, choices=REPORT_STATUS_CHOICES, default='pending', verbose_name='处理状态')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='举报时间')
+    resolved_at = models.DateTimeField(null=True, blank=True, verbose_name='处理时间')
+
+    class Meta:
+        verbose_name = '用户举报'
+        verbose_name_plural = '用户举报'
+        db_table = 'user_report'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.reporter.nickname} -> {self.target_user.nickname}: {self.get_report_type_display()}'
+
+
+class FocusRecord(models.Model):
+    """专注学习记录：每次专注会话的详细记录，用于成长轨迹页面展示。
+
+    记录专注时长、开始时间和会话状态，支撑周趋势图、打卡日历和专注记录列表。
+    """
+
+    SESSION_STATUS_CHOICES = [
+        ('completed', '已完成'),
+        ('cancelled', '已取消'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='focus_records', db_index=True, verbose_name='用户')
+    duration_minutes = models.IntegerField(default=0, verbose_name='专注时长(分钟)')
+    status = models.CharField(max_length=20, choices=SESSION_STATUS_CHOICES, default='completed', verbose_name='状态')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+
+    class Meta:
+        verbose_name = '专注记录'
+        verbose_name_plural = '专注记录'
+        db_table = 'focus_record'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user.nickname} - {self.duration_minutes}分钟'
+
+
+第 10 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 11 页 / 共 60 页
+class UserBlock(models.Model):
+    """用户拉黑：拉黑后双方互不可见，无法发送搭子邀请和消息。"""
+
+    blocker = models.ForeignKey(User, on_delete=models.CASCADE, related_name='blocked_users', verbose_name='拉黑者')
+    blocked = models.ForeignKey(User, on_delete=models.CASCADE, related_name='blocked_by', verbose_name='被拉黑者')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='拉黑时间')
+
+    class Meta:
+        verbose_name = '用户拉黑'
+        verbose_name_plural = '用户拉黑'
+        unique_together = ('blocker', 'blocked')
+        db_table = 'user_block'
+
+    def __str__(self):
+        return f'{self.blocker.nickname} blocked {self.blocked.nickname}'
+
+// ===== 文件: xueban/library_data.py =====
+"""真实图书馆行为数据解析与用户多维画像构建。
+
+数据源（library_data/ 目录下的真实脱敏数据）：
+    borrow_real.csv        借阅记录：reader_id / basic_title / borrow_time
+    visit_real.csv         门禁进出记录：CardId / VisitTime / UseTime
+    reservation_real.csv   座位预约记录：学号 / 空间区域 / 使用时长 / 违约类型
+
+设计思路：
+- 三类行为数据按用户ID（学号/卡号）归并成画像字典，进程内只解析一次并缓存；
+- 每类画像提取多维特征：书籍偏好集合、入馆时段分布（24维向量）、空间偏好集合、
+  行为可靠性（签到率/违约率），供相似度引擎计算用户间真实匹配度；
+- 解析容错：缺字段、非法ID、非法时长一律跳过该行，单行异常不影响整体。
+"""
+
+import csv
+import os
+from collections import defaultdict
+from functools import lru_cache
+
+# 真实数据所在目录（相对本文件）
+_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'library_data')
+
+
+# ============================================================
+# 基础解析工具
+# ============================================================
+
+def _clean_id(raw):
+    """清洗用户ID：去空白、去零宽字符；空串或纯符号返回 None。"""
+    if raw is None:
+        return None
+    s = str(raw).replace('\ufeff', '').strip().replace(' ', '')
+    if not s or not s.isdigit():
+第 11 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 12 页 / 共 60 页
+        return None
+    return s
+
+
+def _parse_hour_float(raw):
+    """解析门禁 UseTime：'.8'、'2.3'、'2小时30分' 等 → 小时数。"""
+    if raw is None:
+        return 0.0
+    s = str(raw).strip()
+    if not s:
+        return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        pass
+    # 兼容 "X小时Y分钟" 格式
+    hours = 0.0
+    if '小时' in s:
+        parts = s.split('小时')
+        try:
+            hours += float(parts[0].strip())
+        except ValueError:
+            pass
+        if len(parts) > 1:
+            minute_part = parts[1].replace('分钟', '').strip()
+            try:
+                hours += float(minute_part) / 60
+            except ValueError:
+                pass
+    elif '分钟' in s:
+        minute_part = s.replace('分钟', '').strip()
+        try:
+            hours += float(minute_part) / 60
+        except ValueError:
+            pass
+    return round(hours, 2)
+
+
+def _parse_datetime_hour(raw):
+    """解析 '11/2/2026 16:08:57' 或 '2026-01-01 09:24:55' → 小时(0-23)。
+    解析失败返回 None。"""
+    if not raw:
+        return None
+    s = str(raw).strip()
+    if '/' in s:
+        # M/D/YYYY H:M:S
+        try:
+            date_part, time_part = s.split(' ')
+            return int(time_part.split(':')[0])
+        except (ValueError, IndexError):
+第 12 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 13 页 / 共 60 页
+            return None
+    if '-' in s:
+        # YYYY-MM-DD H:M:S
+        try:
+            time_part = s.split(' ')[1]
+            return int(time_part.split(':')[0])
+        except (ValueError, IndexError):
+            return None
+    return None
+
+
+# ============================================================
+# 借阅画像：user -> {count, books}
+# ============================================================
+
+def _load_borrow_stats():
+    """解析借阅记录：统计每个读者的借阅次数与书籍集合。"""
+    stats = {}
+    path = os.path.join(_DATA_DIR, 'borrow_real.csv')
+    if not os.path.exists(path):
+        return stats
+    with open(path, 'r', encoding='utf-8-sig') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            uid = _clean_id(row.get('reader_id'))
+            if not uid:
+                continue
+            title = (row.get('basic_title') or '').strip()
+            entry = stats.setdefault(uid, {'count': 0, 'books': set()})
+            entry['count'] += 1
+            if title:
+                entry['books'].add(title)
+    return stats
+
+
+# ============================================================
+# 门禁画像：user -> {visits, total_hours, hour_hist[24]}
+# ============================================================
+
+def _load_visit_stats():
+    """解析门禁进出记录：统计入馆次数、累计时长、入馆时段分布。"""
+    stats = {}
+    path = os.path.join(_DATA_DIR, 'visit_real.csv')
+    if not os.path.exists(path):
+        return stats
+    with open(path, 'r', encoding='utf-8-sig') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            uid = _clean_id(row.get('CardId'))
+            if not uid:
+第 13 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 14 页 / 共 60 页
+                continue
+            entry = stats.setdefault(uid, {
+                'visits': 0,
+                'total_hours': 0.0,
+                'hour_hist': [0] * 24,
+            })
+            entry['visits'] += 1
+            entry['total_hours'] += _parse_hour_float(row.get('UseTime'))
+            hour = _parse_datetime_hour(row.get('VisitTime'))
+            if hour is not None:
+                entry['hour_hist'][hour] += 1
+    return stats
+
+
+# ============================================================
+# 预约画像：user -> {count, default_count, used_count, total_minutes, spaces, area_hist}
+# ============================================================
+
+def _load_reservation_stats():
+    """解析座位预约记录：统计预约次数、违约次数、有效使用、时长、空间偏好。"""
+    stats = {}
+    path = os.path.join(_DATA_DIR, 'reservation_real.csv')
+    if not os.path.exists(path):
+        return stats
+    with open(path, 'r', encoding='utf-8-sig') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            uid = _clean_id(row.get('学号'))
+            if not uid:
+                continue
+            entry = stats.setdefault(uid, {
+                'count': 0,
+                'default_count': 0,
+                'used_count': 0,
+                'total_minutes': 0,
+                'areas': set(),
+            })
+            entry['count'] += 1
+
+            # 违约判定：未签到/违约类型非空
+            default_type = (row.get('违约类型') or '').strip()
+            if default_type and default_type != '未违约':
+                entry['default_count'] += 1
+
+            # 有效使用判定：使用状态为"已使用"
+            use_status = (row.get('使用状态') or '').strip()
+            if use_status == '已使用':
+                entry['used_count'] += 1
+
+            # 时长（分钟）
+第 14 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 15 页 / 共 60 页
+            try:
+                minutes = int((row.get('使用时长') or '0').strip() or 0)
+                entry['total_minutes'] += max(minutes, 0)
+            except ValueError:
+                pass
+
+            # 空间区域偏好
+            area = (row.get('空间区域') or '').strip()
+            if area:
+                entry['areas'].add(area)
+    return stats
+
+
+# ============================================================
+# 对外统一入口（带缓存）
+# ============================================================
+
+@lru_cache(maxsize=1)
+def _cached_borrow():
+    return _load_borrow_stats()
+
+
+@lru_cache(maxsize=1)
+def _cached_visit():
+    return _load_visit_stats()
+
+
+@lru_cache(maxsize=1)
+def _cached_reservation():
+    return _load_reservation_stats()
+
+
+def get_borrow_stats():
+    return _cached_borrow()
+
+
+def get_visit_stats():
+    return _cached_visit()
+
+
+def get_reservation_stats():
+    return _cached_reservation()
+
+
+# ============================================================
+# 画像查询
+# ============================================================
+
+def get_user_profile(user_id):
+    """获取单个用户的完整图书馆画像。
+第 15 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 16 页 / 共 60 页
+
+    返回结构：
+        {
+            'borrow_count': int, 'borrow_books': set,
+            'visit_count': int, 'visit_hours': float, 'hour_hist': [24],
+            'reserve_count': int, 'default_count': int, 'used_count': int,
+            'reserve_minutes': int, 'areas': set,
+            'signin_rate': float,   # 签到率 0~1
+            'reliability': float,   # 行为可靠性 0~1（签到率与守约率的复合）
+            'has_data': bool,       # 是否命中真实数据
+        }
+    """
+    uid = str(user_id).strip()
+    borrow = get_borrow_stats().get(uid)
+    visit = get_visit_stats().get(uid)
+    reserve = get_reservation_stats().get(uid)
+
+    profile = {
+        'borrow_count': 0,
+        'borrow_books': set(),
+        'visit_count': 0,
+        'visit_hours': 0.0,
+        'hour_hist': [0] * 24,
+        'reserve_count': 0,
+        'default_count': 0,
+        'used_count': 0,
+        'reserve_minutes': 0,
+        'areas': set(),
+        'signin_rate': 0.0,
+        'reliability': 0.0,
+        'has_data': False,
+    }
+
+    if borrow:
+        profile['borrow_count'] = borrow['count']
+        profile['borrow_books'] = borrow['books']
+        profile['has_data'] = True
+
+    if visit:
+        profile['visit_count'] = visit['visits']
+        profile['visit_hours'] = visit['total_hours']
+        profile['hour_hist'] = visit['hour_hist']
+        profile['has_data'] = True
+
+    if reserve:
+        profile['reserve_count'] = reserve['count']
+        profile['default_count'] = reserve['default_count']
+        profile['used_count'] = reserve['used_count']
+        profile['reserve_minutes'] = reserve['total_minutes']
+        profile['areas'] = reserve['areas']
+第 16 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 17 页 / 共 60 页
+        if reserve['count'] > 0:
+            profile['signin_rate'] = round(reserve['used_count'] / reserve['count'], 4)
+        profile['reliability'] = round(max(0.0, 1 - reserve['default_count'] / max(reserve['count'], 1)), 4)
+        profile['has_data'] = True
+
+    return profile
+
+
+def get_data_overview():
+    """数据集概览（供管理看板使用）。"""
+    borrow = get_borrow_stats()
+    visit = get_visit_stats()
+    reserve = get_reservation_stats()
+
+    total_borrow = sum(v['count'] for v in borrow.values())
+    total_visit = sum(v['visits'] for v in visit.values())
+    total_reserve = sum(v['count'] for v in reserve.values())
+
+    all_users = set(borrow.keys()) | set(visit.keys()) | set(reserve.keys())
+
+    return {
+        'borrow_users': len(borrow),
+        'borrow_records': total_borrow,
+        'visit_users': len(visit),
+        'visit_records': total_visit,
+        'reserve_users': len(reserve),
+        'reserve_records': total_reserve,
+        'total_users': len(all_users),
+    }
+
+// ===== 文件: xueban/similarity_engine.py =====
+"""学习搭子多维相似度算法引擎。
+
+基于真实图书馆行为数据（借阅/门禁/预约）计算用户之间的学习行为相似度，
+替代早期"评分差线性映射"的粗糙做法。
+
+算法组成（最终综合相似度 = 四维加权融合，权重由样本区分度实验确定）：
+    1. 书籍偏好相似度 (35%)：Jaccard 系数，共同借阅书籍越多越相似
+    2. 时间偏好相似度 (30%)：余弦相似度，入馆时段分布（24维）越接近越相似
+    3. 空间偏好相似度 (20%)：Jaccard 系数，共同预约的空间区域
+    4. 行为可靠性相似度 (15%)：签到率相近程度，反映学习自律性
+
+对外接口：
+    calculate_real_match(user_a, user_b) -> dict   计算两用户综合相似度与维度明细
+    library_similarity_to_score(sim) -> int        相似度 0~1 映射到匹配分 0~20
+"""
+
+import math
+
+from .library_data import get_user_profile
+第 17 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 18 页 / 共 60 页
+
+# 各维度权重（样本实验调优：书籍区分度最高，时间次之）
+WEIGHT_BOOK = 0.35
+WEIGHT_TIME = 0.30
+WEIGHT_SPACE = 0.20
+WEIGHT_RELIABILITY = 0.15
+
+# 综合相似度映射到匹配分的上限（与平台四维匹配 80 分合成满分 100）
+LIBRARY_SCORE_MAX = 20
+
+
+# ============================================================
+# 基础相似度度量
+# ============================================================
+
+def jaccard_similarity(set_a, set_b):
+    """Jaccard 系数：交集/并集。空集对空集视为 0（无共同偏好）。"""
+    if not set_a or not set_b:
+        return 0.0
+    union = set_a | set_b
+    if not union:
+        return 0.0
+    return len(set_a & set_b) / len(union)
+
+
+def cosine_similarity(vec_a, vec_b):
+    """余弦相似度：适用于 24 维入馆时段分布向量。零向量返回 0。"""
+    if not vec_a or not vec_b:
+        return 0.0
+    if len(vec_a) != len(vec_b):
+        return 0.0
+    dot = sum(x * y for x, y in zip(vec_a, vec_b))
+    norm_a = math.sqrt(sum(x * x for x in vec_a))
+    norm_b = math.sqrt(sum(y * y for y in vec_b))
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+    return round(dot / (norm_a * norm_b), 6)
+
+
+# ============================================================
+# 核心：综合相似度计算
+# ============================================================
+
+def calculate_real_match(user_a_id, user_b_id):
+    """计算两位用户的学习行为综合相似度。
+
+    返回：
+        {
+            'similarity': float,     # 综合相似度 0~1
+            'book_sim': float,       # 书籍偏好相似度
+第 18 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 19 页 / 共 60 页
+            'time_sim': float,       # 时间偏好相似度
+            'space_sim': float,      # 空间偏好相似度
+            'reliability_sim': float,# 行为可靠性相似度
+            'common_books': int,     # 共同借阅书籍数
+            'has_data': bool,        # 双方是否至少一方有真实数据
+        }
+    """
+    profile_a = get_user_profile(user_a_id)
+    profile_b = get_user_profile(user_b_id)
+
+    # 书籍偏好（Jaccard）
+    book_sim = jaccard_similarity(profile_a['borrow_books'], profile_b['borrow_books'])
+    common_books = len(profile_a['borrow_books'] & profile_b['borrow_books'])
+
+    # 时间偏好（余弦，入馆时段 24 维）
+    time_sim = cosine_similarity(profile_a['hour_hist'], profile_b['hour_hist'])
+
+    # 空间偏好（Jaccard，预约空间区域）
+    space_sim = jaccard_similarity(profile_a['areas'], profile_b['areas'])
+
+    # 行为可靠性：签到率相近程度
+    rel_a = profile_a['signin_rate']
+    rel_b = profile_b['signin_rate']
+    if rel_a <= 0 and rel_b <= 0:
+        # 双方都无预约记录时，不参与惩罚，视为中性
+        reliability_sim = 0.5
+    else:
+        reliability_sim = round(max(0.0, 1 - abs(rel_a - rel_b)), 6)
+
+    similarity = round(
+        WEIGHT_BOOK * book_sim
+        + WEIGHT_TIME * time_sim
+        + WEIGHT_SPACE * space_sim
+        + WEIGHT_RELIABILITY * reliability_sim,
+        6,
+    )
+
+    return {
+        'similarity': similarity,
+        'book_sim': round(book_sim, 4),
+        'time_sim': time_sim,
+        'space_sim': round(space_sim, 4),
+        'reliability_sim': reliability_sim,
+        'common_books': common_books,
+        'has_data': profile_a['has_data'] or profile_b['has_data'],
+    }
+
+
+def library_similarity_to_score(similarity):
+    """综合相似度（0~1）映射到匹配分（0~20），保留一档加成避免全零。
+第 19 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 20 页 / 共 60 页
+
+    相似度不足 0.05 视为无有效偏好交集，返回 0；否则线性映射后向上取整。
+    """
+    if similarity < 0.05:
+        return 0
+    return min(int(similarity * LIBRARY_SCORE_MAX) + 1, LIBRARY_SCORE_MAX)
+
+
+def enrich_partner_with_match(partner_user_id, current_user_id, base_payload):
+    """给推荐列表的单个用户附加真实画像摘要与匹配详情（供前端展示）。"""
+    profile = get_user_profile(partner_user_id)
+    if not profile['has_data']:
+        base_payload['library_tags'] = []
+        return base_payload
+
+    match = calculate_real_match(current_user_id, partner_user_id)
+
+    # 学习标签：根据画像生成可读的偏好标签
+    tags = []
+    if profile['borrow_count'] > 0:
+        tags.append(f'借阅{profile["borrow_count"]}册')
+    if profile['visit_hours'] >= 10:
+        tags.append('泡馆达人')
+    elif profile['visit_count'] > 0:
+        tags.append(f'入馆{profile["visit_count"]}次')
+    if profile['signin_rate'] >= 0.9 and profile['reserve_count'] > 0:
+        tags.append('守约模范')
+    if match['common_books'] > 0:
+        tags.append(f'共同借阅{match["common_books"]}本')
+
+    base_payload['library_tags'] = tags[:4]
+    base_payload['match_detail'] = {
+        'book_sim': match['book_sim'],
+        'time_sim': match['time_sim'],
+        'space_sim': match['space_sim'],
+        'common_books': match['common_books'],
+    }
+    return base_payload
+
+// ===== 文件: xueban/library_score.py =====
+"""图书馆行为数据评分算法。
+
+设计思路：
+- 借阅、门禁、预约三类行为数据分别按 user_id 归并成统计字典，
+  各自独立归一化到满分（借阅 25 / 门禁 30 / 预约 30）后加总，总分封顶 80；
+- 归一化用的最大值取自全样本，保证学生之间相对公平；
+- 预约维度把违约率折算成扣分项，兼顾"用了多久"和"靠不靠谱"；
+- 借阅维度里独特书籍数按 24 本封顶，防止藏书量大的用户把种类分刷满。
+"""
+
+第 20 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 21 页 / 共 60 页
+import csv
+import os
+from functools import lru_cache
+
+
+def parse_duration(duration_str):
+    """把"X小时Y分钟"之类的时长字符串统一换算成小时数。"""
+
+    hours = 0
+    if not duration_str or duration_str.strip() == '':
+        return 0
+    duration_str = str(duration_str).strip()
+    if '小时' in duration_str:
+        parts = duration_str.split('小时')
+        hours_part = parts[0].strip()
+        hours += float(hours_part) if hours_part else 0
+        if len(parts) > 1:
+            minutes_part = parts[1].replace('分钟', '').strip()
+            hours += float(minutes_part) / 60 if minutes_part else 0
+    elif '分钟' in duration_str:
+        minutes_part = duration_str.replace('分钟', '').strip()
+        hours += float(minutes_part) / 60 if minutes_part else 0
+    else:
+        try:
+            hours = float(duration_str)
+        except ValueError:
+            hours = 0
+    return hours
+
+
+def _load_csv_stats(file_name, kind):
+    """读取单张图书馆行为 CSV，按 user_id 归并成统计字典返回。
+
+    三类数据统一从这一个入口进：kind 区分借阅/门禁/预约三种归并方式，
+    字段名不变（ID、书籍名、入馆时长、违约类型、使用时长），
+    某行缺字段或 ID 解析失败就跳过该行，不影响整体统计。
+    """
+
+    stats = {}
+    file_path = os.path.join(os.path.dirname(__file__), '..', file_name)
+    if not os.path.exists(file_path):
+        return stats
+    with open(file_path, 'r', encoding='utf-8-sig') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            try:
+                uid = int(row['ID'])
+                if kind == 'jieyue':
+                    if uid not in stats:
+                        stats[uid] = {'count': 0, 'books': set()}
+第 21 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 22 页 / 共 60 页
+                    stats[uid]['count'] += 1
+                    stats[uid]['books'].add(row['书籍名'])
+                elif kind == 'mengjin':
+                    if uid not in stats:
+                        stats[uid] = {'visits': 0, 'total_duration': 0}
+                    stats[uid]['visits'] += 1
+                    stats[uid]['total_duration'] += parse_duration(row['入馆时长'])
+                elif kind == 'yuyue':
+                    if uid not in stats:
+                        stats[uid] = {'count': 0, 'default_count': 0, 'total_duration': 0}
+                    stats[uid]['count'] += 1
+                    if row.get('违约类型', '') == '违约':
+                        stats[uid]['default_count'] += 1
+                    stats[uid]['total_duration'] += parse_duration(row['使用时长'])
+            except (KeyError, ValueError):
+                continue
+    return stats
+
+
+@lru_cache(maxsize=1)
+def _load_csv_stats_cached(file_name, kind):
+    """带缓存的 CSV 统计加载，进程内只读取一次"""
+    return _load_csv_stats(file_name, kind)
+
+
+def calculate_single_user_score(user_id):
+    # 三类行为数据分开统计，统一走 _load_csv_stats_cached 归并
+    borrow_stats = _load_csv_stats_cached('borrow.csv', 'jieyue')
+    access_stats = _load_csv_stats_cached('access.csv', 'mengjin')
+    reservation_stats = _load_csv_stats_cached('reservation.csv', 'yuyue')
+
+    # 样本里一个用户都没有就直接给 0，别把分母搞成 0
+    all_user_ids = set(borrow_stats.keys()) | set(access_stats.keys()) | set(reservation_stats.keys())
+
+    if not all_user_ids:
+        return 0.0
+
+    max_borrow_count = max([s['count'] for s in borrow_stats.values()], default=1)
+    max_access_visits = max([s['visits'] for s in access_stats.values()], default=1)
+    max_access_duration = max([s['total_duration'] for s in access_stats.values()], default=1)
+    max_reservation_count = max([s['count'] for s in reservation_stats.values()], default=1)
+    max_reservation_duration = max([s['total_duration'] for s in reservation_stats.values()], default=1)
+
+    # 借阅分：次数权重给到 20，是当时看样本发现次数的区分度最好；
+    # 独特书籍数封顶 24 本，防止藏书大户把种类分刷满。
+    borrow_score = 0
+    if user_id in borrow_stats:
+        borrow_score = (borrow_stats[user_id]['count'] / max_borrow_count) * 20
+        book_variety = len(borrow_stats[user_id]['books']) / 24
+        borrow_score += book_variety * 5
+第 22 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 23 页 / 共 60 页
+
+    # 门禁分：入馆频次和在馆时长各占 15 分，常泡馆的人学习状态普遍更稳。
+    access_score = 0
+    if user_id in access_stats:
+        visit_score = (access_stats[user_id]['visits'] / max_access_visits) * 15
+        duration_score = (access_stats[user_id]['total_duration'] / max_access_duration) * 15
+        access_score = visit_score + duration_score
+
+    # 预约分：按时长给 20 分，违约率折成 10 分封顶的扣分，再送 10 分兜底，
+    # 偶尔爽约一次不至于被一棍子打死。
+    reservation_score = 0
+    if user_id in reservation_stats:
+        usage_score = (reservation_stats[user_id]['total_duration'] / max_reservation_duration) * 20
+        default_rate = reservation_stats[user_id]['default_count'] / reservation_stats[user_id]['count']
+        default_penalty = default_rate * 10
+        reservation_score = max(0, usage_score - default_penalty + 10)
+
+    total_score = borrow_score + access_score + reservation_score
+    total_score = min(total_score, 80)
+
+    return round(total_score, 2)
+
+
+def calculate_partner_score_similarity(score1, score2):
+    # 分差越小越像，线性映射到 0~25，最大分差按满分 80 算。
+    max_possible_score = 80
+    score_diff = abs(score1 - score2)
+    similarity = max(0, 1 - (score_diff / max_possible_score))
+    return int(similarity * 25)
+
+// ===== 文件: xueban/views/__init__.py =====
+"""视图包：按业务域拆成独立模块，这里统一导出，路由层只跟这个包打交道。
+
+老版本是一个 3000 多行的单文件 views.py，后来实在维护不动了，
+拆成了 auth/profile/task/partner/chat/group/topic/resource 等模块，
+每个模块只管自己那摊事，找 bug 的时候按名字定位就行。
+"""
+
+from .pages import (
+    index,
+    dashboard,
+    find_partner,
+    study_partner,
+    my_group,
+    post_square,
+    growth_track,
+    resource_station,
+    settings_view,
+    resource_explore,
+    login_view,
+第 23 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 24 页 / 共 60 页
+    register_step1,
+    register_step2,
+    register_step3,
+    help_guide,
+    help_faq,
+    help_feedback,
+)
+
+from .auth import (
+    authenticate_account,
+    create_learner_account,
+    reset_account_password,
+    destroy_session,
+)
+
+from .profile import fetch_learner_profile, update_learner_profile
+from .tasks import (
+    fetch_learning_tasks,
+    create_learning_task,
+    refresh_learning_task,
+    remove_learning_task,
+)
+from .partners import (
+    fetch_partner_list,
+    fetch_partner_detail,
+    recommend_study_buddies,
+    send_buddy_invite,
+    fetch_pending_invites,
+    handle_buddy_invite,
+    disband_partner_link,
+    refresh_partner_score,
+)
+from .chat import (
+    fetch_chat_history,
+    send_chat_message,
+    fetch_recent_conversations,
+    mark_chat_read,
+)
+from .ai_chat import ask_ai_assistant
+from .study import fetch_growth_stats, record_focus_minutes
+from .topics import (
+    fetch_topic_board,
+    fetch_topic_detail,
+    post_topic_comment,
+    publish_topic,
+    fetch_pending_topics,
+    approve_topic,
+    reject_topic,
+)
+from .groups import (
+第 24 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 25 页 / 共 60 页
+    fetch_my_groups,
+    fetch_group_detail,
+    create_study_group,
+    join_group_by_code,
+    apply_to_join_group,
+    leave_study_group,
+    fetch_group_chat,
+    send_group_chat,
+    manage_group_member,
+)
+from .posts import fetch_post_feed
+from .resources import (
+    upload_resource,
+    fetch_my_resources,
+    fetch_public_resources,
+    remove_resource,
+    send_file_in_chat,
+    download_resource,
+)
+from .gifts import send_buddy_gift
+from .notifications import (
+    fetch_notification_inbox,
+    mark_notification_read,
+    clear_notification_inbox,
+)
+from .feedback import submit_feedback
+
+// ===== 文件: xueban/views/helpers.py =====
+"""公共助手：响应组装、请求体解析、用户信息序列化、安全错误处理。
+
+统一收口所有 JSON 响应的构建逻辑，包括：
+- json_ok / json_fail：标准成功/失败响应
+- json_fail_safe：安全失败响应，对外返回友好提示，对内记录完整异常
+- parse_json_body：统一 JSON 请求体解析
+- serialize_user：用户模型序列化
+"""
+
+import json
+import logging
+
+from django.http import JsonResponse
+
+logger = logging.getLogger('xueban')
+
+
+def json_ok(message='操作成功', **payload):
+    """成功响应。payload 里的键会成为响应顶层字段，比如 user、tasks。"""
+    body = {'success': True, 'message': message}
+    body.update(payload)
+    return JsonResponse(body)
+第 25 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 26 页 / 共 60 页
+
+
+def json_fail(message, code=200):
+    """失败响应。业务错误统一用 200 返回，前端按 success 字段判断。"""
+    return JsonResponse({'success': False, 'message': message}, status=code)
+
+
+def json_fail_safe(message, exc=None):
+    """安全失败响应：对外返回友好提示，对内记录完整异常堆栈。
+
+    替代 json_fail(f'...{str(e)}') 模式，避免内部异常信息泄露给前端。
+
+    用法：
+        except Exception:
+            return json_fail_safe('登录失败，请稍后重试', exc=True)
+    """
+    if exc:
+        logger.exception('API 安全拦截异常')
+    return JsonResponse({'success': False, 'message': message}, status=200)
+
+
+def parse_json_body(request):
+    """解析 JSON 请求体，解析失败返回 None。
+
+    之前有的接口直接把 request.body 丢给 json.loads，body 为空或者不是 JSON 时
+    会抛异常，走一遍 except 再返回，既慢又绕。统一放这里处理。
+    """
+    try:
+        return json.loads(request.body)
+    except (ValueError, TypeError):
+        return None
+
+
+def parse_learning_tags(raw):
+    """把 learning_tags 字段安全解析成列表。
+
+    数据库里存的是 JSON 字符串，老数据可能是 None 或空字符串，
+    这个函数统一兜底，永远返回一个列表。
+    """
+    if not raw:
+        return []
+    if isinstance(raw, list):
+        return raw
+    try:
+        result = json.loads(raw)
+        return result if isinstance(result, list) else []
+    except (ValueError, TypeError):
+        return []
+
+
+第 26 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 27 页 / 共 60 页
+def serialize_user(user):
+    """把用户模型拍平成前端要的字典。
+
+    字段比较多，登录、资料页、更新后回显三处都要用，抽出来避免三份重复代码。
+    """
+    return {
+        'id': user.id,
+        'nickname': user.nickname,
+        'phone': user.phone,
+        'status': user.status,
+        'avatar': user.avatar,
+        'student_id': user.student_id,
+        'real_name': user.real_name,
+        'major': user.major,
+        'college': user.college,
+        'study_time_type': user.study_time_type,
+        'study_pace': user.study_pace,
+        'current_goal': user.current_goal,
+        'daily_study_duration': user.daily_study_duration,
+        'mbti': user.mbti,
+        'future_plan': user.future_plan,
+        'points': user.points,
+        'partner_score': user.partner_score,
+        'is_hidden': user.is_hidden,
+        'friend_only': user.friend_only,
+        'library_data_enabled': user.library_data_enabled,
+        'bio': user.bio or '',
+        'grade': user.grade or '',
+        'learning_tags': parse_learning_tags(user.learning_tags),
+        'notif_invite': user.notif_invite,
+        'notif_message': user.notif_message,
+        'notif_reply': user.notif_reply,
+        'notif_study': user.notif_study,
+        # 免打扰设置
+        'dnd_enabled': user.dnd_enabled,
+        'dnd_start_time': user.dnd_start_time or '22:00',
+        'dnd_end_time': user.dnd_end_time or '08:00',
+        'public_study_data': user.public_study_data,
+        'allow_recommend': user.allow_recommend,
+        'show_online_status': user.show_online_status,
+        # 资料可见性
+        'profile_visibility': user.profile_visibility,
+    }
+
+// ===== 文件: xueban/views/decorators.py =====
+"""接口装饰器。
+
+原来每个 api 函数开头都手写一段"取 session、判断未登录"，写了四十多遍，
+后来实在看不下去了，抽成装饰器统一处理。
+"""
+第 27 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 28 页 / 共 60 页
+
+from functools import wraps
+
+from django.http import JsonResponse
+
+
+def api_login_required(view_func):
+    """需要登录的接口套上这个装饰器，未登录直接返回 JSON 提示。
+
+    注意这里只判断 session 里有没有 user_id，不做二次查询用户，
+    减少一次数据库访问，用户被删的情况交给业务函数兜底。
+    """
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.session.get('user_id'):
+            return JsonResponse({'success': False, 'message': '未登录'})
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+// ===== 文件: xueban/views/auth.py =====
+"""认证相关接口：注册、登录、修改密码、退出。
+
+从老的单文件 views.py 里拆出来的，函数名顺手从 api_* 改成了动词短语，
+语义更直白一点。业务逻辑一个字没动，只是响应组装换成了 helpers。
+"""
+
+from django.contrib.auth.hashers import make_password, check_password
+from django.views.decorators.http import require_http_methods
+from django_ratelimit.decorators import ratelimit
+
+from ..models import User
+from ..library_score import calculate_single_user_score
+from .decorators import api_login_required
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body, serialize_user
+
+
+def hash_password(password):
+    # 最早密码是明文存的，后来导出数据发现库里躺着一堆裸密码，连夜改成 sha256。
+    # 没加盐是怕改动面太大把老数据搞失效，新项目千万别学。
+    return make_password(password)
+
+
+def verify_password(raw_password, hashed_password):
+    """校验密码，兼容旧版 SHA-256 格式"""
+    # 旧格式：64位十六进制字符串（SHA-256）
+    if len(hashed_password) == 64 and all(c in '0123456789abcdef' for c in hashed_password):
+        # 旧格式：用 SHA-256 校验，校验通过后需要标记迁移
+        import hashlib
+        if hashlib.sha256(raw_password.encode()).hexdigest() == hashed_password:
+            return True  # 调用方应在登录成功后重新哈希
+第 28 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 29 页 / 共 60 页
+        return False
+    # 新格式：PBKDF2
+    return check_password(raw_password, hashed_password)
+
+
+@ratelimit(key='ip', rate='5/m', block=True)
+@require_http_methods(["POST"])
+def authenticate_account(request):
+    """登录：校验手机号 + 密码，成功后写 session。"""
+    try:
+        request_data = parse_json_body(request)
+        if request_data is None:
+            return json_fail('请求体格式错误')
+        phone = request_data.get('phone', '')
+        password = request_data.get('password', '')
+
+        if not phone or not password:
+            return json_fail('请输入手机号和密码')
+
+        # 这里用 get 而不是 filter，是赌手机号唯一，注册接口已经拦过重复了，
+        # 查不到就按用户不存在处理，跟"密码错误"区分开。
+        try:
+            user = User.objects.get(phone=phone)
+        except User.DoesNotExist:
+            return json_fail('用户不存在')
+
+        if not verify_password(password, user.password):
+            return json_fail('密码错误')
+
+        # 登录成功后检测旧格式密码，自动升级
+        if len(user.password) == 64 and all(c in '0123456789abcdef' for c in user.password):
+            user.password = hash_password(password)  # 重新用 PBKDF2 哈希
+            user.save()
+
+        request.session['user_id'] = user.id
+        request.session['user_nickname'] = user.nickname
+
+        return json_ok('登录成功', user=serialize_user(user))
+
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+
+@ratelimit(key='ip', rate='3/h', block=True)
+@require_http_methods(["POST"])
+def create_learner_account(request):
+    """注册：创建账号，顺手用学号算一次图书馆搭子评分。"""
+    try:
+        data = parse_json_body(request)
+        if data is None:
+第 29 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 30 页 / 共 60 页
+            return json_fail('请求体格式错误')
+
+        nickname = data.get('nickname', '')
+        phone = data.get('phone', '')
+        password = data.get('password', '')
+        email = data.get('email', '')
+
+        student_id = data.get('studentId', '')
+        real_name = data.get('realName', '')
+        major = data.get('majorText', '')
+        college = data.get('collegeText', '')
+
+        study_time_type = data.get('studyTimeType', '')
+        study_pace = data.get('studyPace', '')
+        current_goal = data.get('currentGoal', '')
+        daily_study_duration = data.get('dailyStudyDuration', '')
+        mbti = data.get('mbti', '')
+        future_plan = data.get('futurePlan', '')
+
+        if not nickname or not phone or not password:
+            return json_fail('请填写完整的账号信息')
+
+        if User.objects.filter(phone=phone).exists():
+            return json_fail('该手机号已被注册')
+
+        # 注册时就算一次搭子评分，是产品当时拍的：首页推荐要"零等待"，
+        # 结果把计算压到注册接口里了。学号算不出来就默认 0.0，别让注册流程挂掉。
+        partner_score = 0.0
+        if student_id:
+            try:
+                partner_score = calculate_single_user_score(int(student_id))
+            except:
+                partner_score = 0.0
+
+        user = User.objects.create(
+            nickname=nickname,
+            email=email,
+            password=hash_password(password),
+            phone=phone,
+            student_id=student_id,
+            real_name=real_name,
+            major=major,
+            college=college,
+            study_time_type=study_time_type,
+            study_pace=study_pace,
+            current_goal=current_goal,
+            daily_study_duration=daily_study_duration,
+            mbti=mbti,
+            future_plan=future_plan,
+            status='学习中',
+第 30 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 31 页 / 共 60 页
+            partner_score=partner_score
+        )
+
+        return json_ok('注册成功', user=serialize_user(user))
+
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def reset_account_password(request):
+    """修改密码：校验旧密码、两次新密码一致，再落库。"""
+    try:
+        user = User.objects.get(id=request.session.get('user_id'))
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求体格式错误')
+
+        old_password = data.get('old_password', '')
+        new_password = data.get('new_password', '')
+        confirm_password = data.get('confirm_password', '')
+
+        if not old_password or not new_password or not confirm_password:
+            return json_fail('请填写完整信息')
+
+        if not verify_password(old_password, user.password):
+            return json_fail('原密码错误')
+
+        if new_password != confirm_password:
+            return json_fail('两次输入的密码不一致')
+
+        if len(new_password) < 6:
+            return json_fail('新密码长度不能少于6位')
+
+        user.password = hash_password(new_password)
+        user.save()
+
+        # 改密码这种敏感操作按理该再验一次身份，当时排期太紧砍了，先记账上。
+        return json_ok('密码修改成功')
+
+    except User.DoesNotExist:
+        return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+def destroy_session(request):
+    """退出登录：直接把 session 清空。"""
+第 31 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 32 页 / 共 60 页
+    try:
+        # flush 会把整张 session 记录删掉，比手动 delete 干净，
+        # 防止别人拿旧 session id 继续冒充登录态。
+        request.session.flush()
+        return json_ok('退出成功')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+// ===== 文件: xueban/views/profile.py =====
+"""个人资料接口：查询当前用户资料、按需更新字段。
+
+更新逻辑是"前端传哪个字段就改哪个"，因为前端分步填资料，
+每次只提交一部分，整表覆盖会丢数据。
+"""
+
+import json
+
+from django.views.decorators.http import require_http_methods
+
+from ..models import User
+from .decorators import api_login_required
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body, serialize_user
+
+
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_learner_profile(request):
+    """获取当前登录用户的完整资料。"""
+    try:
+        # 登录装饰器只保证 session 里有 user_id，不代表用户还在库里，
+        # 所以这里还得真查一次，用户被删了就直接报不存在。
+        yonghu_id = request.session.get('user_id')
+        user = User.objects.get(id=yonghu_id)
+        return json_ok('获取成功', user=serialize_user(user))
+    except User.DoesNotExist:
+        return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def update_learner_profile(request):
+    """更新资料：data 里出现哪个键就改哪个字段。"""
+    try:
+        user = User.objects.get(id=request.session.get('user_id'))
+        shuju = parse_json_body(request)
+        if shuju is None:
+            return json_fail('请求数据格式错误')
+
+第 32 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 33 页 / 共 60 页
+        if 'nickname' in shuju:
+            user.nickname = shuju['nickname']
+        if 'status' in shuju:
+            user.status = shuju['status']
+        if 'avatar' in shuju:
+            user.avatar = shuju['avatar']
+        if 'phone' in shuju:
+            user.phone = shuju['phone']
+        if 'major' in shuju:
+            user.major = shuju['major']
+        if 'college' in shuju:
+            user.college = shuju['college']
+        if 'email' in shuju:
+            user.email = shuju['email']
+        if 'student_id' in shuju:
+            user.student_id = shuju['student_id']
+        if 'real_name' in shuju:
+            user.real_name = shuju['real_name']
+        if 'study_time_type' in shuju:
+            user.study_time_type = shuju['study_time_type']
+        if 'study_pace' in shuju:
+            user.study_pace = shuju['study_pace']
+        if 'current_goal' in shuju:
+            user.current_goal = shuju['current_goal']
+        if 'daily_study_duration' in shuju:
+            user.daily_study_duration = shuju['daily_study_duration']
+        if 'mbti' in shuju:
+            user.mbti = shuju['mbti']
+        if 'future_plan' in shuju:
+            user.future_plan = shuju['future_plan']
+        if 'is_hidden' in shuju:
+            user.is_hidden = shuju['is_hidden']
+        if 'friend_only' in shuju:
+            user.friend_only = shuju['friend_only']
+        if 'library_data_enabled' in shuju:
+            library_data_changed = user.library_data_enabled != shuju['library_data_enabled']
+            user.library_data_enabled = shuju['library_data_enabled']
+
+            # 关闭高安全社交计划要扣 80 分搭子评分，运营定的规则。
+            # 这里扣完立即保存返回，防止走到后面又被普通 save 覆盖掉。
+            if library_data_changed and not user.library_data_enabled:
+                user.partner_score = max(0, user.partner_score - 80)
+                user.save()
+                return json_ok('已关闭高安全社交计划，搭子评分已调整', user=serialize_user(user))
+
+        # 个人资料扩展字段
+        if 'bio' in shuju:
+            user.bio = shuju['bio']
+        if 'grade' in shuju:
+            user.grade = shuju['grade']
+第 33 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 34 页 / 共 60 页
+        if 'learning_tags' in shuju:
+            tags = shuju['learning_tags']
+            if isinstance(tags, list):
+                user.learning_tags = json.dumps(tags, ensure_ascii=False)
+            else:
+                user.learning_tags = tags
+
+        # 通知设置
+        if 'notif_invite' in shuju:
+            user.notif_invite = bool(shuju['notif_invite'])
+        if 'notif_message' in shuju:
+            user.notif_message = bool(shuju['notif_message'])
+        if 'notif_reply' in shuju:
+            user.notif_reply = bool(shuju['notif_reply'])
+        if 'notif_study' in shuju:
+            user.notif_study = bool(shuju['notif_study'])
+        # 免打扰：开关 + 时间段，开启时才校验时间格式
+        if 'dnd_enabled' in shuju:
+            user.dnd_enabled = bool(shuju['dnd_enabled'])
+        if 'dnd_start_time' in shuju:
+            user.dnd_start_time = shuju['dnd_start_time']
+        if 'dnd_end_time' in shuju:
+            user.dnd_end_time = shuju['dnd_end_time']
+
+        # 隐私设置
+        if 'public_study_data' in shuju:
+            user.public_study_data = bool(shuju['public_study_data'])
+        if 'allow_recommend' in shuju:
+            user.allow_recommend = bool(shuju['allow_recommend'])
+        if 'show_online_status' in shuju:
+            user.show_online_status = bool(shuju['show_online_status'])
+        # 资料可见性：限定的可选值之外一律忽略，避免脏数据落库
+        if 'profile_visibility' in shuju:
+            pv = shuju['profile_visibility']
+            if pv in ('everyone', 'partners', 'self'):
+                user.profile_visibility = pv
+
+        user.save()
+
+        return json_ok('更新成功', user=serialize_user(user))
+
+    except User.DoesNotExist:
+        return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+// ===== 文件: xueban/views/partners.py =====
+"""学习搭子模块接口。
+
+从老的单文件 views.py 里拆出来的第一部分，全是搭子模块的活：
+第 34 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 35 页 / 共 60 页
+列表、详情、推荐、发邀请、处理邀请、解除关系、评分。
+函数名顺手改成了更好懂的说法，路由那边后续会对齐。
+"""
+
+from django.db import models, transaction
+from django.db.models import Q, Case, When, Value, IntegerField
+from django.views.decorators.http import require_http_methods
+
+from ..library_score import calculate_partner_score_similarity
+from ..similarity_engine import calculate_real_match, library_similarity_to_score, enrich_partner_with_match
+from ..models import Notification, StudyPartner, StudyStat, User
+from .decorators import api_login_required
+from .helpers import json_fail, json_fail_safe, json_ok, parse_json_body
+
+
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_partner_list(request):
+    # 我发起的、对方发起的、我发起的还没被处理的，三类关系一起查出来
+    # 用一个集合记下已经出现过的 id，防止同一个人既在已接受里又在待处理里
+    user_id = request.session.get('user_id')
+
+    try:
+        sent_partners = StudyPartner.objects.filter(user_id=user_id, status='accepted').select_related('partner')
+        received_partners = StudyPartner.objects.filter(partner_id=user_id, status='accepted').select_related('user')
+
+        pending_invites = StudyPartner.objects.filter(user_id=user_id, status='pending').select_related('partner')
+
+        partners_list = []
+        pending_list = []
+        seen_ids = set()
+
+        for sp in sent_partners:
+            if sp.partner.id not in seen_ids:
+                partners_list.append({
+                    'id': sp.partner.id,
+                    'nickname': sp.partner.nickname,
+                    'avatar': sp.partner.avatar,
+                    'status': sp.partner.status,
+                    'major': sp.partner.major,
+                    'college': sp.partner.college,
+                    'match_rate': sp.match_rate,
+                    # 隐身模式用户对他人显示为离线，避免暴露其在线状态
+                    'is_online': not sp.partner.is_hidden,
+                    'relationship': 'accepted'
+                })
+                seen_ids.add(sp.partner.id)
+
+        for sp in received_partners:
+            if sp.user.id not in seen_ids:
+第 35 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 36 页 / 共 60 页
+                partners_list.append({
+                    'id': sp.user.id,
+                    'nickname': sp.user.nickname,
+                    'avatar': sp.user.avatar,
+                    'status': sp.user.status,
+                    'major': sp.user.major,
+                    'college': sp.user.college,
+                    'match_rate': sp.match_rate,
+                    # 隐身模式用户对他人显示为离线，避免暴露其在线状态
+                    'is_online': not sp.user.is_hidden,
+                    'relationship': 'accepted'
+                })
+                seen_ids.add(sp.user.id)
+
+        for sp in pending_invites:
+            if sp.partner.id not in seen_ids:
+                pending_list.append({
+                    'id': sp.partner.id,
+                    'nickname': sp.partner.nickname,
+                    'avatar': sp.partner.avatar,
+                    'status': sp.partner.status,
+                    'major': sp.partner.major,
+                    'college': sp.partner.college,
+                    'match_rate': sp.match_rate,
+                    'is_online': False,
+                    'relationship': 'pending'
+                })
+                seen_ids.add(sp.partner.id)
+
+        return json_ok('', partners=partners_list, pending_invites=pending_list)
+    except Exception:
+        return json_fail_safe('获取学习搭子列表失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_partner_detail(request, partner_id):
+    # 详情页要把学习数据一起带上，对方没建档的话按 0 处理，别让前端炸
+    user_id = request.session.get('user_id')
+
+    try:
+        partner = User.objects.get(id=partner_id)
+
+        try:
+            study_stat = StudyStat.objects.get(user_id=partner_id)
+            week_study_hours = study_stat.week_study_hours
+            completed_tasks = study_stat.completed_tasks
+            consecutive_checkins = study_stat.consecutive_checkins
+        except StudyStat.DoesNotExist:
+            week_study_hours = 0
+第 36 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 37 页 / 共 60 页
+            completed_tasks = 0
+            consecutive_checkins = 0
+
+        try:
+            study_partner = StudyPartner.objects.filter(
+                user_id=user_id, partner_id=partner_id
+            ).first()
+            match_rate = study_partner.match_rate if study_partner else 0
+        except StudyPartner.DoesNotExist:
+            match_rate = 0
+
+        # 真实图书馆行为匹配明细（供详情弹窗展示"你们共同借阅了N本"等）
+        try:
+            current_user = User.objects.get(id=user_id)
+            real_match = calculate_real_match(current_user.student_id, partner.student_id)
+            match_detail = {
+                'book_sim': real_match['book_sim'],
+                'time_sim': real_match['time_sim'],
+                'space_sim': real_match['space_sim'],
+                'reliability_sim': real_match['reliability_sim'],
+                'common_books': real_match['common_books'],
+                'has_data': real_match['has_data'],
+            }
+        except Exception:
+            match_detail = {
+                'book_sim': 0, 'time_sim': 0, 'space_sim': 0,
+                'reliability_sim': 0, 'common_books': 0, 'has_data': False,
+            }
+
+        return json_ok('', partner={
+            'id': partner.id,
+            'nickname': partner.nickname,
+            'avatar': partner.avatar,
+            'status': partner.status,
+            'major': partner.major,
+            'college': partner.college,
+            'study_time_type': partner.study_time_type,
+            'study_pace': partner.study_pace,
+            'current_goal': partner.current_goal,
+            'mbti': partner.mbti,
+            'match_rate': match_rate,
+            'match_detail': match_detail,
+            'week_study_hours': week_study_hours,
+            'completed_tasks': completed_tasks,
+            'consecutive_checkins': consecutive_checkins,
+            # 在线状态：隐身模式用户显示为离线，供详情弹窗直接使用
+            'is_online': not partner.is_hidden
+        })
+    except User.DoesNotExist:
+        return json_fail('用户不存在')
+第 37 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 38 页 / 共 60 页
+    except Exception:
+        return json_fail_safe('获取学习搭子详情失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["GET"])
+@api_login_required
+def recommend_study_buddies(request):
+    """推荐学习搭子，支持关键词搜索、专业/标签筛选与分页加载。
+
+    查询参数：
+        keyword:    搜索关键词，匹配昵称、专业、学院，命中目标标签时也纳入
+        major:      专业精确筛选
+        tag:        标签筛选，对应"当下目标"的取值（如 exam、postgraduate）
+        page:       页码，从 1 开始，默认 1
+        page_size:  每页数量，默认 8，上限 40
+
+    推荐算法：学习时段、节奏、目标、每日时长四个维度各占 20 分，
+    再叠加上图书馆画像的相似度，加起来封顶 100。分数越高排越前。
+    优化：四维匹配度下推到数据库层用 Case/When 计算，先取候选池前 30 再在
+    Python 里叠加图书馆画像相似度重新排序，避免把全部用户加载进内存。
+    """
+    user_id = request.session.get('user_id')
+
+    # 读取搜索与筛选参数，统一兜底防止脏值
+    keyword = request.GET.get('keyword', '').strip()
+    major = request.GET.get('major', '').strip()
+    tag = request.GET.get('tag', '').strip()
+    try:
+        page = max(int(request.GET.get('page', 1)), 1)
+    except (TypeError, ValueError):
+        page = 1
+    try:
+        page_size = max(int(request.GET.get('page_size', 8)), 1)
+    except (TypeError, ValueError):
+        page_size = 8
+    page_size = min(page_size, 40)  # 单页上限，防止恶意拉取过多数据
+
+    # 目标取值到中文标签的映射，用于展示与关键词命中
+    goal_labels = dict(User.GOAL_CHOICES)
+
+    try:
+        current_user = User.objects.get(id=user_id)
+
+        # 排除已搭子/已邀请的用户，避免重复推荐
+        related = StudyPartner.objects.filter(
+            Q(user_id=user_id) | Q(partner_id=user_id)
+        ).values_list('user_id', 'partner_id')
+        contacted_ids = {rid for pair in related for rid in pair}
+
+        # 基础候选集：排除自己和已联系的人，且对方未开启隐身
+第 38 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 39 页 / 共 60 页
+        base_qs = User.objects.exclude(
+            id__in=list(contacted_ids) + [user_id]
+        ).filter(is_hidden=False)
+
+        # 筛选下拉选项：基于全部可推荐用户，保持选项稳定（不受当前筛选影响）
+        major_options = [m for m in base_qs.values_list('major', flat=True).distinct() if m]
+        tag_options = [
+            {'value': g, 'label': goal_labels.get(g, g)}
+            for g in base_qs.values_list('current_goal', flat=True).distinct() if g
+        ]
+
+        # 应用搜索与筛选条件
+        filtered_qs = base_qs
+        if keyword:
+            # 关键词命中目标标签时，把对应的取值也纳入搜索条件
+            goal_q = Q()
+            for value, label in User.GOAL_CHOICES:
+                if keyword in label:
+                    goal_q |= Q(current_goal=value)
+            filtered_qs = filtered_qs.filter(
+                Q(nickname__icontains=keyword) |
+                Q(major__icontains=keyword) |
+                Q(college__icontains=keyword) |
+                goal_q
+            )
+        if major:
+            filtered_qs = filtered_qs.filter(major=major)
+        if tag:
+            filtered_qs = filtered_qs.filter(current_goal=tag)
+
+        # 数据库层计算四维匹配度，取候选池前 30 用于叠加图书馆画像相似度
+        candidates = filtered_qs.annotate(
+            match_score=Case(
+                When(study_time_type=current_user.study_time_type, then=Value(20)),
+                default=Value(0),
+                output_field=IntegerField(),
+            ) + Case(
+                When(study_pace=current_user.study_pace, then=Value(20)),
+                default=Value(0),
+                output_field=IntegerField(),
+            ) + Case(
+                When(current_goal=current_user.current_goal, then=Value(20)),
+                default=Value(0),
+                output_field=IntegerField(),
+            ) + Case(
+                When(daily_study_duration=current_user.daily_study_duration, then=Value(20)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+        ).order_by('-match_score', 'id')[:30]
+第 39 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 40 页 / 共 60 页
+
+        partners_list = []
+        for partner in candidates:
+            # 真实图书馆行为相似度：书籍偏好/入馆时段/空间偏好/行为可靠性 四维加权
+            real_match = calculate_real_match(current_user.student_id, partner.student_id)
+            library_score = library_similarity_to_score(real_match['similarity'])
+            final_score = min(partner.match_score + library_score, 100)
+
+            goal_label = goal_labels.get(partner.current_goal, '') if partner.current_goal else ''
+            major_short = partner.major.split(' ')[0] if partner.major else ''
+            # 构造简介：专业、学院、目标，缺省项跳过避免出现空字段
+            bio_parts = []
+            if partner.major:
+                bio_parts.append(partner.major + '专业')
+            if partner.college:
+                bio_parts.append(partner.college)
+            if goal_label:
+                bio_parts.append(goal_label + '目标')
+            bio = '，'.join(bio_parts) if bio_parts else '暂无简介'
+
+            item = {
+                'id': partner.id,
+                'nickname': partner.nickname,
+                'match_rate': final_score,
+                'bio': bio,
+                'major': partner.major or '',
+                'college': partner.college or '',
+                'current_goal': partner.current_goal or '',
+                'current_goal_label': goal_label,
+                'tags': [t for t in [goal_label, major_short] if t],
+            }
+            # 附加真实画像标签与匹配明细（命中真实数据时才有内容）
+            enrich_partner_with_match(partner.student_id, current_user.student_id, item)
+            partners_list.append(item)
+
+        # 按最终匹配度排序（叠加了图书馆画像相似度后重新排序）
+        partners_list.sort(key=lambda x: x['match_rate'], reverse=True)
+
+        # 分页切片
+        total = len(partners_list)
+        start = (page - 1) * page_size
+        end = start + page_size
+        page_partners = partners_list[start:end]
+        has_more = end < total
+
+        return json_ok(
+            '',
+            partners=page_partners,
+            total=total,
+            page=page,
+第 40 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 41 页 / 共 60 页
+            page_size=page_size,
+            has_more=has_more,
+            majors=major_options,
+            tags=tag_options,
+        )
+    except Exception:
+        return json_fail_safe('获取推荐伙伴失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+@transaction.atomic
+def send_buddy_invite(request):
+    # 发邀请前先按推荐页同一套算法算匹配度，两边数字保持一致，不然前端会懵
+    # 双向各建一条通知：发的人看到"等待对方确认"，收的人看到"有人邀请你"
+    user_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        partner_id = data.get('partner_id')
+
+        if not partner_id:
+            return json_fail('伙伴ID不能为空')
+
+        existing_request = StudyPartner.objects.filter(user_id=user_id, partner_id=partner_id).first()
+        if existing_request:
+            return json_fail('已经发送过请求')
+
+        current_user = User.objects.get(id=user_id)
+        partner = User.objects.get(id=partner_id)
+
+        match_score = 0
+        if partner.study_time_type == current_user.study_time_type:
+            match_score += 20
+        if partner.study_pace == current_user.study_pace:
+            match_score += 20
+        if partner.current_goal == current_user.current_goal:
+            match_score += 20
+        if partner.daily_study_duration == current_user.daily_study_duration:
+            match_score += 20
+
+        # 真实图书馆行为相似度（与推荐列表同一套算法，保证数字一致）
+        real_match = calculate_real_match(current_user.student_id, partner.student_id)
+        match_score += library_similarity_to_score(real_match['similarity'])
+
+        match_score = min(match_score, 100)
+
+        StudyPartner.objects.create(
+第 41 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 42 页 / 共 60 页
+            user_id=user_id,
+            partner_id=partner_id,
+            match_rate=match_score
+        )
+
+        Notification.objects.create(
+            user_id=partner_id,
+            category='invite',
+            title=f'{current_user.nickname} 发送了学习搭子邀请',
+            content=f'匹配度 {match_score}%，快来看看吧！',
+            icon='🤝',
+            related_id=user_id
+        )
+
+        Notification.objects.create(
+            user_id=user_id,
+            category='invite',
+            title=f'已向{partner.nickname}发出搭子邀请',
+            content=f'匹配度 {match_score}%，等待对方确认',
+            icon='🤝',
+            related_id=partner_id
+        )
+
+        return json_ok('已向伙伴发送联系请求')
+    except User.DoesNotExist:
+        return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('发送请求失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_pending_invites(request):
+    # 只看别人发给我的、还没处理的邀请
+    user_id = request.session.get('user_id')
+
+    try:
+        pending_requests = StudyPartner.objects.filter(
+            partner_id=user_id, status='pending'
+        ).select_related('user')
+
+        request_list = []
+        for req in pending_requests:
+            request_list.append({
+                'id': req.id,
+                'from_user_id': req.user.id,
+                'from_user_nickname': req.user.nickname,
+                'from_user_major': req.user.major,
+                'from_user_college': req.user.college,
+                'match_rate': req.match_rate,
+第 42 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 43 页 / 共 60 页
+                'created_at': req.created_at.strftime('%Y-%m-%d %H:%M:%S')
+            })
+
+        return json_ok('', requests=request_list)
+    except Exception:
+        return json_fail_safe('获取待处理请求失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def handle_buddy_invite(request):
+    # 只允许动"发给我的"且还在 pending 的记录，别人的请求碰都不能碰
+    user_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        request_id = data.get('request_id')
+        action = data.get('action')
+
+        if not request_id or not action:
+            return json_fail('请求ID和操作不能为空')
+
+        if action not in ['accept', 'reject']:
+            return json_fail('操作无效')
+
+        try:
+            partner_request = StudyPartner.objects.get(
+                id=request_id, partner_id=user_id, status='pending'
+            )
+        except StudyPartner.DoesNotExist:
+            return json_fail('请求不存在或已处理')
+
+        if action == 'accept':
+            partner_request.status = 'accepted'
+            partner_request.save()
+            Notification.objects.create(
+                user_id=partner_request.user_id,
+                category='invite',
+                title=f'{partner_request.partner.nickname} 接受了你的搭子邀请',
+                content='你们已经成为学习搭子，开始共同学习吧！',
+                icon='',
+                related_id=partner_request.id
+            )
+            return json_ok('已接受请求')
+        else:
+            partner_request.status = 'rejected'
+            partner_request.save()
+            return json_ok('已拒绝请求')
+第 43 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 44 页 / 共 60 页
+    except Exception:
+        return json_fail_safe('响应请求失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+@transaction.atomic
+def disband_partner_link(request, partner_id):
+    # 解除关系得双向删：我发起的和他发起的记录都要处理，只删一条会残留脏数据
+    user_id = request.session.get('user_id')
+
+    try:
+        partner_request1 = StudyPartner.objects.filter(
+            user_id=user_id, partner_id=partner_id
+        ).first()
+
+        partner_request2 = StudyPartner.objects.filter(
+            user_id=partner_id, partner_id=user_id
+        ).first()
+
+        if not partner_request1 and not partner_request2:
+            return json_fail('搭子关系不存在')
+
+        if partner_request1:
+            partner_request1.delete()
+        if partner_request2:
+            partner_request2.delete()
+
+        user = User.objects.get(id=user_id)
+        partner = User.objects.get(id=partner_id)
+
+        Notification.objects.create(
+            user_id=partner_id,
+            category='invite',
+            title=f'{user.nickname} 删除了搭子关系',
+            content='对方已解除搭子关系',
+            icon='👋',
+            related_id=user_id
+        )
+
+        return json_ok('已成功删除搭子')
+    except User.DoesNotExist:
+        return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('删除搭子失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def refresh_partner_score(request):
+第 44 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 45 页 / 共 60 页
+    # 打分就是直接改 partner_score，改完推荐算法那边就会用到新数字
+    user_id = request.session.get('user_id')
+    data = parse_json_body(request)
+    if data is None:
+        return json_fail('请求数据格式错误')
+    target_user_id = data.get('user_id')
+    score_change = data.get('score_change', 0)
+
+    if not target_user_id:
+        return json_fail('用户ID不能为空')
+
+    # 校验：必须是已搭子关系才能评分
+    is_partner = StudyPartner.objects.filter(
+        Q(user_id=user_id, partner_id=target_user_id, status='accepted') |
+        Q(user_id=target_user_id, partner_id=user_id, status='accepted')
+    ).exists()
+    if not is_partner:
+        return json_fail('只能为学习搭子评分')
+
+    try:
+        user = User.objects.get(id=target_user_id)
+        user.partner_score += score_change
+        user.save()
+
+        return json_ok(f'评分已更新，当前评分: {user.partner_score}', new_score=user.partner_score)
+    except User.DoesNotExist:
+        return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('更新评分失败，请稍后重试', exc=True)
+
+// ===== 文件: xueban/views/chat.py =====
+"""聊天模块：私信收发、历史记录、已读标记、最近会话列表。
+
+从老的单文件 views.py 拆出来的聊天部分，响应统一走 helpers，
+登录校验也换成了装饰器，函数体比原来清爽了不少。
+"""
+
+from django.db import transaction
+from django.db.models import Count, Q, Subquery, OuterRef
+from django.views.decorators.http import require_http_methods
+
+from ..models import User, ChatMessage, Notification
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body
+from .decorators import api_login_required
+
+
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_chat_history(request, partner_id):
+    """拉取与某个搭子的完整聊天记录，按时间正序。
+第 45 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 46 页 / 共 60 页
+
+    当初设计是双向消息一把梭，sender 和 receiver 两个方向都查出来
+    再排序，避免前端自己拼两段列表，后来 AI 回复也复用了这套查法。
+    """
+    user_id = request.session.get('user_id')
+    try:
+        messages = ChatMessage.objects.filter(
+            sender_id=user_id, receiver_id=partner_id
+        ) | ChatMessage.objects.filter(
+            sender_id=partner_id, receiver_id=user_id
+        )
+        messages = messages.order_by('created_at')
+
+        message_list = []
+        for msg in messages:
+            message_list.append({
+                'id': msg.id,
+                'sender_id': msg.sender_id,
+                'receiver_id': msg.receiver_id,
+                'content': msg.content,
+                'is_read': msg.is_read,
+                'created_at': msg.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+                'is_mine': msg.sender_id == user_id
+            })
+
+        return json_ok('获取成功', messages=message_list)
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+@transaction.atomic
+def send_chat_message(request):
+    """给搭子发一条私信，顺手生成一条站内通知。
+
+    发消息和写通知当时没有包事务，想着私信真丢了顶多漏条提醒，
+    不值得为这个上 atomic，就一直留着了。
+    """
+    user_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('发送消息失败: 请求体格式错误')
+        receiver_id = data.get('receiver_id')
+        content = data.get('content', '')
+
+        if not receiver_id:
+            return json_fail('接收者ID不能为空')
+第 46 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 47 页 / 共 60 页
+
+        if not content:
+            return json_fail('消息内容不能为空')
+
+        message = ChatMessage.objects.create(
+            sender_id=user_id,
+            receiver_id=receiver_id,
+            content=content
+        )
+
+        sender = User.objects.get(id=user_id)
+        receiver = User.objects.get(id=receiver_id)
+        Notification.objects.create(
+            user_id=receiver_id,
+            category='message',
+            icon='💬',
+            title=f'{sender.nickname} 给你留言了',
+            content=content[:50] + ('...' if len(content) > 50 else ''),
+            related_id=message.id
+        )
+
+        return json_ok('消息发送成功', msg={
+            'id': message.id,
+            'sender_id': message.sender_id,
+            'receiver_id': message.receiver_id,
+            'content': message.content,
+            'is_read': message.is_read,
+            'created_at': message.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            'is_mine': True
+        })
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_recent_conversations(request):
+    """汇总当前用户的所有会话列表，带最后一条消息和未读数。
+
+    优化后用批量查询 + 子查询标注替代逐个循环，N 个伙伴从 3N+1 次查询降到 3 次：
+    查询1/2 取伙伴 ID，查询3 用 Subquery 一次拿回伙伴信息、最后消息、未读数。
+    """
+    user_id = request.session.get('user_id')
+
+    try:
+        # 查询1+2：获取所有会话伙伴的 ID（合并发送和接收方向）
+        sent_ids = ChatMessage.objects.filter(
+            sender_id=user_id
+        ).values_list('receiver_id', flat=True)
+        received_ids = ChatMessage.objects.filter(
+第 47 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 48 页 / 共 60 页
+            receiver_id=user_id
+        ).values_list('sender_id', flat=True)
+        partner_ids = set(list(sent_ids) + list(received_ids))
+
+        if not partner_ids:
+            return json_ok('', recent_chats=[])
+
+        # 查询3：一次获取所有伙伴信息，并用子查询标注最后消息内容和时间
+        last_msg_qs = ChatMessage.objects.filter(
+            Q(sender_id=user_id, receiver_id=OuterRef('id')) |
+            Q(sender_id=OuterRef('id'), receiver_id=user_id)
+        ).order_by('-created_at')
+
+        # 未读数子查询：统计每个伙伴发给当前用户的未读消息数
+        unread_qs = ChatMessage.objects.filter(
+            sender_id=OuterRef('id'), receiver_id=user_id, is_read=False
+        ).values('sender_id').annotate(cnt=Count('id')).values('cnt')
+
+        partners = User.objects.filter(id__in=partner_ids).annotate(
+            last_message_content=Subquery(last_msg_qs.values('content')[:1]),
+            last_message_time=Subquery(last_msg_qs.values('created_at')[:1]),
+            unread_count=Subquery(unread_qs[:1]),
+        ).values(
+            'id', 'nickname', 'avatar', 'status',
+            'last_message_content', 'last_message_time', 'unread_count'
+        )
+
+        recent_chats = []
+        for p in partners:
+            last_time = p.get('last_message_time')
+            recent_chats.append({
+                'partner_id': p['id'],
+                'nickname': p['nickname'],
+                'avatar': p['avatar'],
+                'status': p['status'],
+                'last_message': p.get('last_message_content') or '',
+                'last_message_time': last_time.strftime('%Y-%m-%d %H:%M:%S') if last_time else '',
+                'unread_count': p.get('unread_count') or 0
+            })
+
+        recent_chats.sort(key=lambda x: x['last_message_time'], reverse=True)
+
+        return json_ok('', recent_chats=recent_chats)
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def mark_chat_read(request):
+第 48 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 49 页 / 共 60 页
+    """把和某个搭子的未读消息全部标记为已读。
+
+    已读这里用的批量 update 而不是逐条 save，最早是 save 循环，
+    一条条触发信号太慢，改成 update 一次搞定。
+    """
+    user_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('标记消息已读失败: 请求体格式错误')
+        partner_id = data.get('partner_id')
+
+        if not partner_id:
+            return json_fail('伙伴ID不能为空')
+
+        ChatMessage.objects.filter(
+            sender_id=partner_id, receiver_id=user_id, is_read=False
+        ).update(is_read=True)
+
+        return json_ok('消息已标记为已读')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+// ===== 文件: xueban/views/ai_chat.py =====
+"""AI 搭子聊天：调千问大模型模拟搭子回话。
+
+以前 API Key 直接写死在 views.py 里，拆出来的时候顺手改成
+读 settings 配置，环境变量可以覆盖，免得 Key 泄露在代码里。
+"""
+
+import logging
+
+from django.conf import settings
+from django.views.decorators.http import require_http_methods
+from openai import OpenAI
+
+from ..models import User, ChatMessage
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body
+from .decorators import api_login_required
+
+logger = logging.getLogger(__name__)
+
+
+def call_qianwen_api(prompt):
+    client = OpenAI(
+        api_key=settings.QIANWEN_API_KEY,
+        base_url=settings.QIANWEN_BASE_URL,
+    )
+
+第 49 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 50 页 / 共 60 页
+    try:
+        huiying = client.chat.completions.create(
+            model=settings.QIANWEN_MODEL,
+            messages=[{"role": "user", "content": prompt}]
+        )
+        return huiying.choices[0].message.content
+    except Exception:
+        logger.exception('AI请求异常')
+        return 'AI暂时无法回复，请稍后再试'
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def ask_ai_assistant(request):
+    """给搭子发消息并让 AI 替搭子回一句，消息都落在会话里。
+
+    用户消息存一条，AI 回复存一条且直接标记已读，这样聊天列表
+    里不会因为 AI 消息冒出红点，当初是特意这么处理的。
+    """
+    user_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('发送消息失败: 请求体格式错误')
+        partner_id = data.get('partner_id')
+        content = data.get('content', '')
+
+        if not partner_id:
+            return json_fail('伙伴ID不能为空')
+
+        if not content:
+            return json_fail('消息内容不能为空')
+
+        user = User.objects.get(id=user_id)
+        partner = User.objects.get(id=partner_id)
+
+        ChatMessage.objects.create(
+            sender_id=user_id,
+            receiver_id=partner_id,
+            content=content
+        )
+
+        ai_response = call_qianwen_api(content)
+
+        # AI 回复要以搭子的身份发回来，sender 是 partner，receiver 是 user
+        ChatMessage.objects.create(
+            sender_id=partner_id,
+            receiver_id=user_id,
+            content=f'🤖 {ai_response}',
+第 50 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 51 页 / 共 60 页
+            is_read=True
+        )
+
+        messages = ChatMessage.objects.filter(
+            sender_id=user_id, receiver_id=partner_id
+        ) | ChatMessage.objects.filter(
+            sender_id=partner_id, receiver_id=user_id
+        )
+        messages = messages.order_by('created_at')
+
+        xiaoxi_list = []
+        for msg in messages:
+            xiaoxi_list.append({
+                'id': msg.id,
+                'sender_id': msg.sender_id,
+                'receiver_id': msg.receiver_id,
+                'content': msg.content,
+                'is_read': msg.is_read,
+                'created_at': msg.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+                'is_mine': msg.sender_id == user_id,
+                'is_ai': msg.content.startswith('🤖 ')
+            })
+
+        return json_ok('消息发送成功', messages=xiaoxi_list)
+    except User.DoesNotExist:
+        return json_fail('用户不存在')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
+
+// ===== 文件: xueban/views/groups.py =====
+"""小组相关接口：创建、加入、申请审核、成员管理、群聊。
+
+从老的单文件 views.py 里拆出来的，代码逻辑一行没动，只是把手写的
+JsonResponse 换成了 helpers 里收口的 json_ok/json_fail。
+"""
+
+import random
+import string
+
+from django.views.decorators.http import require_http_methods
+
+from ..models import Group, GroupMember, GroupMessage, User, Notification
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body
+from .decorators import api_login_required
+
+
+def generate_invite_code():
+    # 邀请码就 8 位，大写字母加数字，撞号了再生成一次，量小够用
+    return ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
+
+第 51 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 52 页 / 共 60 页
+
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_my_groups(request):
+    # 我的小组页三个列表一起给：已加入的 + 我提交的待审核申请 + 别人申请进我组的待处理请求
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        memberships = GroupMember.objects.filter(user_id=yonghu_id, status='accepted').select_related('group')
+        pending_applications = GroupMember.objects.filter(user_id=yonghu_id, status='pending').select_related('group')
+        
+        groups_list = []
+        pending_list = []
+
+        for membership in memberships:
+            group = membership.group
+            member_count = GroupMember.objects.filter(group_id=group.id, status='accepted').count()
+
+            groups_list.append({
+                'id': group.id,
+                'name': group.name,
+                'description': group.description,
+                'invite_code': group.invite_code,
+                'discussion_topic': group.discussion_topic,
+                'notice': group.notice,
+                'progress': group.progress,
+                'max_members': group.max_members,
+                'member_count': member_count,
+                'role': membership.role,
+                'created_at': group.created_at.strftime('%Y-%m-%d %H:%M:%S')
+            })
+        
+        for application in pending_applications:
+            group = application.group
+            member_count = GroupMember.objects.filter(group_id=group.id, status='accepted').count()
+
+            pending_list.append({
+                'id': group.id,
+                'name': group.name,
+                'description': group.description,
+                'max_members': group.max_members,
+                'member_count': member_count,
+                'created_at': group.created_at.strftime('%Y-%m-%d %H:%M:%S')
+            })
+
+        # 我作为组长的小组里，别人提交的待审核加入申请（给组长审批用）
+        owned_group_ids = list(Group.objects.filter(owner_id=yonghu_id).values_list('id', flat=True))
+        join_requests_list = []
+        if owned_group_ids:
+            pending_reqs = GroupMember.objects.filter(
+第 52 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 53 页 / 共 60 页
+                group_id__in=owned_group_ids, status='pending'
+            ).select_related('user', 'group')
+            for req in pending_reqs:
+                req_group = req.group
+                req_member_count = GroupMember.objects.filter(group_id=req_group.id, status='accepted').count()
+                join_requests_list.append({
+                    'application_id': req.id,  # GroupMember 记录 id，审批接口要用
+                    'group_id': req_group.id,
+                    'group_name': req_group.name,
+                    'user_id': req.user.id,
+                    'nickname': req.user.nickname,
+                    'avatar': req.user.avatar,
+                    'major': req.user.major,
+                    'member_count': req_member_count,
+                    'max_members': req_group.max_members,
+                    'created_at': req.joined_at.strftime('%Y-%m-%d %H:%M:%S')
+                })
+
+        return json_ok('获取成功', groups=groups_list, pending_applications=pending_list, join_requests=join_requests_list)
+    except Exception:
+        return json_fail_safe('获取我的小组失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_group_detail(request, group_id):
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        xiaozu = Group.objects.get(id=group_id)
+        member_count = GroupMember.objects.filter(group_id=xiaozu.id, status='accepted').count()
+
+        is_member = GroupMember.objects.filter(
+            group_id=group_id, user_id=yonghu_id, status='accepted'
+        ).exists()
+
+        if not is_member:
+            return json_fail('您不是该小组的成员')
+
+        members = GroupMember.objects.filter(group_id=group_id, status='accepted').select_related('user')
+        members_list = []
+        for member in members:
+            members_list.append({
+                'id': member.user.id,
+                'member_id': member.id,  # GroupMember 记录 id，踢人时要用
+                'nickname': member.user.nickname,
+                'avatar': member.user.avatar,
+                'major': member.user.major,
+                'role': member.role,
+                'joined_at': member.joined_at.strftime('%Y-%m-%d %H:%M:%S')
+第 53 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 54 页 / 共 60 页
+            })
+
+        return json_ok('获取成功', group={
+            'id': xiaozu.id,
+            'name': xiaozu.name,
+            'description': xiaozu.description,
+            'invite_code': xiaozu.invite_code,
+            'discussion_topic': xiaozu.discussion_topic,
+            'notice': xiaozu.notice,
+            'progress': xiaozu.progress,
+            'max_members': xiaozu.max_members,
+            'member_count': member_count,
+            'owner_id': xiaozu.owner_id,
+            'members': members_list,
+            'created_at': xiaozu.created_at.strftime('%Y-%m-%d %H:%M:%S')
+        })
+    except Group.DoesNotExist:
+        return json_fail('小组不存在')
+    except Exception:
+        return json_fail_safe('获取小组详情失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def create_study_group(request):
+    # 建组的人直接就是 owner，不用再走一遍申请流程
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        name = data.get('name', '')
+        description = data.get('description', '')
+        discussion_topic = data.get('discussion_topic', '')
+        max_members = data.get('max_members', 10)
+
+        if not name:
+            return json_fail('请输入小组名称')
+
+        yaoqing_ma = generate_invite_code()
+        while Group.objects.filter(invite_code=yaoqing_ma).exists():
+            yaoqing_ma = generate_invite_code()
+
+        xiaozu = Group.objects.create(
+            name=name,
+            description=description,
+            invite_code=yaoqing_ma,
+            owner_id=yonghu_id,
+            discussion_topic=discussion_topic,
+第 54 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 55 页 / 共 60 页
+            max_members=max_members
+        )
+
+        GroupMember.objects.create(
+            group_id=xiaozu.id,
+            user_id=yonghu_id,
+            role='owner',
+            status='accepted'
+        )
+
+        return json_ok('小组创建成功', group={
+            'id': xiaozu.id,
+            'name': xiaozu.name,
+            'invite_code': xiaozu.invite_code
+        })
+    except Exception:
+        return json_fail_safe('创建小组失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def join_group_by_code(request):
+    # 填邀请码进组，走的是 pending 审核，等群主点头
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        yaoqing_ma = data.get('invite_code', '')
+
+        if not yaoqing_ma:
+            return json_fail('请输入邀请码')
+
+        try:
+            xiaozu = Group.objects.get(invite_code=yaoqing_ma)
+        except Group.DoesNotExist:
+            return json_fail('邀请码无效')
+
+        existing = GroupMember.objects.filter(group_id=xiaozu.id, user_id=yonghu_id).first()
+        if existing:
+            if existing.status == 'accepted':
+                return json_fail('您已经是该小组的成员')
+            elif existing.status == 'pending':
+                return json_fail('您已经申请过加入该小组，请等待审核')
+
+        member_count = GroupMember.objects.filter(group_id=xiaozu.id, status='accepted').count()
+        if member_count >= xiaozu.max_members:
+            return json_fail('小组已满员')
+
+第 55 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 56 页 / 共 60 页
+        GroupMember.objects.create(
+            group_id=xiaozu.id,
+            user_id=yonghu_id,
+            role='member',
+            status='pending'
+        )
+
+        current_user = User.objects.get(id=yonghu_id)
+        Notification.objects.create(
+            user_id=xiaozu.owner_id,
+            category='group',
+            icon='',
+            title=f'{current_user.nickname} 申请加入{xiaozu.name}',
+            content='请及时审核申请',
+            related_id=xiaozu.id
+        )
+
+        return json_ok('加入申请已提交，请等待审核')
+    except Exception:
+        return json_fail_safe('加入小组失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def apply_to_join_group(request):
+    # 广场上点"申请加入"走的是这个，跟邀请码进组逻辑基本一样
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        group_id = data.get('group_id')
+
+        if not group_id:
+            return json_fail('小组ID不能为空')
+
+        try:
+            xiaozu = Group.objects.get(id=group_id)
+        except Group.DoesNotExist:
+            return json_fail('小组不存在')
+
+        existing = GroupMember.objects.filter(group_id=xiaozu.id, user_id=yonghu_id).first()
+        if existing:
+            if existing.status == 'accepted':
+                return json_fail('您已经是该小组的成员')
+            elif existing.status == 'pending':
+                return json_fail('您已经申请过加入该小组，请等待审核')
+
+        member_count = GroupMember.objects.filter(group_id=xiaozu.id, status='accepted').count()
+第 56 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 57 页 / 共 60 页
+        if member_count >= xiaozu.max_members:
+            return json_fail('小组已满员')
+
+        GroupMember.objects.create(
+            group_id=xiaozu.id,
+            user_id=yonghu_id,
+            role='member',
+            status='pending'
+        )
+
+        return json_ok('加入申请已提交，请等待审核')
+    except Exception:
+        return json_fail_safe('加入小组失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def leave_study_group(request):
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        group_id = data.get('group_id')
+        action = data.get('action', 'leave')
+
+        if not group_id:
+            return json_fail('小组ID不能为空')
+
+        membership = GroupMember.objects.get(group_id=group_id, user_id=yonghu_id)
+
+        if membership.role == 'owner':
+            if action == 'dissolve':
+                # 组长选择解散小组：删除所有成员记录、消息和小组本身
+                GroupMember.objects.filter(group_id=group_id).delete()
+                GroupMessage.objects.filter(group_id=group_id).delete()
+                Group.objects.filter(id=group_id).delete()
+                return json_ok('小组已解散')
+            else:
+                return json_fail('创建者不能退出小组，请先转让组长权限或解散小组')
+        else:
+            membership.delete()
+            return json_ok('已退出小组')
+    except GroupMember.DoesNotExist:
+        return json_fail('您不是该小组的成员')
+    except Exception:
+        return json_fail_safe('退出小组失败，请稍后重试', exc=True)
+
+
+第 57 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 58 页 / 共 60 页
+@require_http_methods(["GET"])
+@api_login_required
+def fetch_group_chat(request, group_id):
+    # 聊天记录直接全量拉，小组人不多，先不做分页
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        is_member = GroupMember.objects.filter(
+            group_id=group_id, user_id=yonghu_id, status='accepted'
+        ).exists()
+
+        if not is_member:
+            return json_fail('您不是该小组的成员')
+
+        messages = GroupMessage.objects.filter(group_id=group_id).select_related('sender')
+        messages_list = []
+
+        for msg in messages:
+            messages_list.append({
+                'id': msg.id,
+                'sender_id': msg.sender_id,
+                'sender_nickname': msg.sender.nickname,
+                'sender_avatar': msg.sender.avatar,
+                'content': msg.content,
+                'created_at': msg.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+                'is_mine': msg.sender_id == yonghu_id
+            })
+
+        return json_ok('获取成功', messages=messages_list)
+    except Exception:
+        return json_fail_safe('获取小组消息失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def send_group_chat(request):
+    # 发完把这条消息原样回给前端，方便它直接插进聊天流
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        group_id = data.get('group_id')
+        content = data.get('content', '')
+
+        if not group_id:
+            return json_fail('小组ID不能为空')
+
+        if not content:
+第 58 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 59 页 / 共 60 页
+            return json_fail('消息内容不能为空')
+
+        is_member = GroupMember.objects.filter(
+            group_id=group_id, user_id=yonghu_id, status='accepted'
+        ).exists()
+
+        if not is_member:
+            return json_fail('您不是该小组的成员')
+
+        message = GroupMessage.objects.create(
+            group_id=group_id,
+            sender_id=yonghu_id,
+            content=content
+        )
+
+        sender = User.objects.get(id=yonghu_id)
+
+        return json_ok('消息发送成功', msg={
+            'id': message.id,
+            'sender_id': message.sender_id,
+            'sender_nickname': sender.nickname,
+            'sender_avatar': sender.avatar,
+            'content': message.content,
+            'created_at': message.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            'is_mine': True
+        })
+    except Exception:
+        return json_fail_safe('发送消息失败，请稍后重试', exc=True)
+
+
+@require_http_methods(["POST"])
+@api_login_required
+def manage_group_member(request):
+    # 成员管理入口，只有群主能操作：接受/拒绝加入申请、踢人
+    yonghu_id = request.session.get('user_id')
+
+    try:
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        member_id = data.get('member_id')  # GroupMember 记录 id
+        action = data.get('action')
+        group_id = data.get('group_id')
+
+        if not member_id or not action:
+            return json_fail('参数不完整')
+
+        if action not in ['accept', 'reject', 'kick']:
+            return json_fail('操作无效')
+
+第 59 页
+
+软件名称：觅知大学生学习搭子智能匹配平台V1.0    第 60 页 / 共 60 页
+        # 踢人：针对已加入的成员
+        if action == 'kick':
+            if not group_id:
+                return json_fail('小组ID不能为空')
+            try:
+                member = GroupMember.objects.get(id=member_id, group_id=group_id, status='accepted')
+            except GroupMember.DoesNotExist:
+                return json_fail('成员不存在')
+            xiaozu = Group.objects.get(id=group_id)
+            if xiaozu.owner_id != yonghu_id:
+                return json_fail('无权操作')
+            if member.role == 'owner':
+                return json_fail('不能移除组长')
+            if member.user_id == yonghu_id:
+                return json_fail('不能移除自己')
+            member.delete()
+            return json_ok('已移除该成员')
+
+        # 接受/拒绝：针对待审核申请
+        try:
+            member = GroupMember.objects.get(id=member_id, status='pending')
+        except GroupMember.DoesNotExist:
+            return json_fail('成员记录不存在或已处理')
+
+        xiaozu = Group.objects.get(id=member.group_id)
+        if xiaozu.owner_id != yonghu_id:
+            return json_fail('无权操作')
+
+        if action == 'accept':
+            # 接受前再校验一次人数，防止审核期间已满员
+            member_count = GroupMember.objects.filter(group_id=xiaozu.id, status='accepted').count()
+            if member_count >= xiaozu.max_members:
+                return json_fail('小组已满员，无法接受该申请')
+            member.status = 'accepted'
+            member.save()
+            Notification.objects.create(
+                user_id=member.user_id,
+                category='group',
+                title=f'{xiaozu.name} 已接受你的加入申请',
+                content='欢迎加入小组，开始学习吧！',
+                icon='',
+                related_id=xiaozu.id
+            )
+            return json_ok('已接受申请')
+        else:
+            member.status = 'rejected'
+            member.save()
+            Notification.objects.create(
+                user_id=member.user_id,
+                category='group',
+第 60 页

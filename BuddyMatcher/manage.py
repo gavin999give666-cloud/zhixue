@@ -6,7 +6,7 @@ import sys
 
 def main():
     """执行 django-admin 命令。"""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'zhixue.settings')
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'zhixue.settings.dev')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

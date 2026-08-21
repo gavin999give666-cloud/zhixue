@@ -1,0 +1,70 @@
+{% extends "help_base.html" %}
+
+{% block title %}{{ info_title }} - 挚学{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== 通用说明页：平台介绍/联系我们/隐私政策/用户协议共用 ===== */
+.info-page { max-width: 760px; margin: 0 auto; }
+
+.info-header { margin-bottom: var(--space-xl); }
+.info-header .info-page-title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--color-text);
+}
+.info-header .info-page-meta {
+    margin-top: var(--space-xs);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+/* 一个 section 一个卡片，标题前加一枚小色条区分层次 */
+.info-section { margin-bottom: var(--space-lg); }
+.info-section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: var(--space-md);
+}
+.info-section-title::before {
+    content: '';
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--color-primary), var(--color-primary-light));
+    flex-shrink: 0;
+}
+.info-section p {
+    font-size: var(--text-base);
+    line-height: 1.9;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-sm);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="info-page">
+    <div class="info-header">
+        <div class="info-page-title">{{ info_title }}</div>
+        {% if info_updated %}
+        <div class="info-page-meta">最近更新：{{ info_updated }}</div>
+        {% endif %}
+    </div>
+
+    {% for section in info_sections %}
+    <div class="card info-section">
+        <div class="card-body">
+            <div class="info-section-title">{{ section.heading }}</div>
+            {% for paragraph in section.paragraphs %}
+            <p>{{ paragraph }}</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

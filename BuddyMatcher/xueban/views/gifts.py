@@ -4,14 +4,12 @@ GIFT_PRICES 原来放在大 views.py 里，拆模块的时候跟着函数一起�
 前端判断礼物合法性全看这个表，加新礼物要记得两头一起改。
 """
 
-import json
-
-from django.views.decorators.csrf import csrf_exempt
+from django.db import transaction
 from django.views.decorators.http import require_http_methods
 
 from ..models import User, Notification
 from .decorators import api_login_required
-from .helpers import json_ok, json_fail
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body
 
 
 GIFT_PRICES = {
@@ -22,38 +20,44 @@ GIFT_PRICES = {
 }
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
+@transaction.atomic
 def send_buddy_gift(request):
-    yonghu_id = request.session['user_id']
+    user_id = request.session['user_id']
 
     try:
-        data = json.loads(request.body)
-        dazi_id = data.get('partner_id')
-        liwu_leixing = data.get('gift_type')
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
+        partner_id = data.get('partner_id')
+        gift_type = data.get('gift_type')
 
-        if not dazi_id or not liwu_leixing:
+        if not partner_id or not gift_type:
             return json_fail('参数不完整')
 
-        liwu_jia = GIFT_PRICES.get(liwu_leixing, 0)
-        if liwu_jia == 0:
+        gift_price = GIFT_PRICES.get(gift_type, 0)
+        if gift_price == 0:
             return json_fail('无效的礼物类型')
 
-        fasongzhe = User.objects.get(id=yonghu_id)
-        jieshouzhe = User.objects.get(id=dazi_id)
+        sender = User.objects.select_for_update().get(id=user_id)
+        receiver = User.objects.select_for_update().get(id=partner_id)
 
-        if fasongzhe.points < liwu_jia:
+        if sender.points < gift_price:
             return json_fail('积分不足')
 
-        fasongzhe.points -= liwu_jia
-        fasongzhe.save()
+        # 礼物是两个人的互动，光收礼方有进账没人愿意送：
+        # 送方扣积分但补 10% 搭子评分，收方拿 30% 积分 + 15% 搭子评分
+        sender.points -= gift_price
+        sender.partner_score += round(gift_price * 0.1, 1)
+        sender.save()
 
-        # 收礼方拿 10% 积分和 5% 搭子评分，数字是先拍脑袋定的，后面看数据调
-        duifang_huode = round(liwu_jia * 0.1, 1)
-        jieshouzhe.points += duifang_huode
-        jieshouzhe.partner_score += duifang_huode * 0.5
-        jieshouzhe.save()
+        receiver_gain = round(gift_price * 0.3, 1)
+        receiver_score_gain = round(gift_price * 0.15, 1)
+        sender_score_gain = round(gift_price * 0.1, 1)
+        receiver.points += receiver_gain
+        receiver.partner_score += receiver_score_gain
+        receiver.save()
 
         gift_names = {
             'flower': '送你花花',
@@ -61,42 +65,41 @@ def send_buddy_gift(request):
             'coffee': '喝杯茶吧',
             'best_partner': '最棒搭档'
         }
-        liwu_mingcheng = gift_names.get(liwu_leixing, '礼物')
+        gift_name = gift_names.get(gift_type, '礼物')
 
         # 赠送方也记一条通知，不然前端不知道刚才那笔积分去哪了
         Notification.objects.create(
-            user_id=yonghu_id,
+            user_id=user_id,
             category='gift',
             icon='🎁',
-            title=f'成功赠送{liwu_mingcheng}',
-            content=f'消耗积分-{liwu_jia}，对方获得积分+{duifang_huode}',
-            related_id=jieshouzhe.id
+            title=f'成功赠送{gift_name}',
+            content=f'消耗积分-{gift_price}，搭子评分+{sender_score_gain}，对方获得积分+{receiver_gain}',
+            related_id=receiver.id
         )
 
         # 接收方那边再补一条，这接口一次要写两条通知，漏一条就要被用户吐槽
         Notification.objects.create(
-            user_id=dazi_id,
+            user_id=partner_id,
             category='gift',
             icon='🎁',
-            title=f'收到{fasongzhe.nickname}赠送的{liwu_mingcheng}',
-            content=f'获得积分+{duifang_huode}，搭子评分+{duifang_huode * 0.5}',
-            related_id=fasongzhe.id
+            title=f'收到{sender.nickname}赠送的{gift_name}',
+            content=f'获得积分+{receiver_gain}，搭子评分+{receiver_score_gain}',
+            related_id=sender.id
         )
 
         return json_ok(
             '礼物赠送成功',
             data={
-                'cost': liwu_jia,
-                'receiver_got': duifang_huode,
-                'score_added': duifang_huode * 0.5,
-                'sender_remaining_points': fasongzhe.points,
-                'receiver_points': jieshouzhe.points,
-                'receiver_score': jieshouzhe.partner_score
+                'cost': gift_price,
+                'receiver_got': receiver_gain,
+                'score_added': receiver_score_gain,
+                'sender_score_added': sender_score_gain,
+                'sender_remaining_points': sender.points,
+                'receiver_points': receiver.points,
+                'receiver_score': receiver.partner_score
             }
         )
     except User.DoesNotExist:
         return json_fail('用户不存在')
-    except json.JSONDecodeError:
-        return json_fail('请求数据格式错误')
-    except Exception as e:
-        return json_fail(f'赠送礼物失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('赠送礼物失败，请稍后重试', exc=True)

@@ -7,11 +7,10 @@ JsonResponse 换成了 helpers 里收口的 json_ok/json_fail。
 import random
 import string
 
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from ..models import Group, GroupMember, GroupMessage, User, Notification
-from .helpers import json_ok, json_fail, parse_json_body
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body
 from .decorators import api_login_required
 
 
@@ -20,11 +19,10 @@ def generate_invite_code():
     return ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_my_groups(request):
-    # 我的小组页两个列表一起给：已加入的 + 正在等审核的
+    # 我的小组页三个列表一起给：已加入的 + 我提交的待审核申请 + 别人申请进我组的待处理请求
     yonghu_id = request.session.get('user_id')
 
     try:
@@ -65,12 +63,34 @@ def fetch_my_groups(request):
                 'created_at': group.created_at.strftime('%Y-%m-%d %H:%M:%S')
             })
 
-        return json_ok('获取成功', groups=groups_list, pending_applications=pending_list)
-    except Exception as e:
-        return json_fail(f'获取我的小组失败: {str(e)}')
+        # 我作为组长的小组里，别人提交的待审核加入申请（给组长审批用）
+        owned_group_ids = list(Group.objects.filter(owner_id=yonghu_id).values_list('id', flat=True))
+        join_requests_list = []
+        if owned_group_ids:
+            pending_reqs = GroupMember.objects.filter(
+                group_id__in=owned_group_ids, status='pending'
+            ).select_related('user', 'group')
+            for req in pending_reqs:
+                req_group = req.group
+                req_member_count = GroupMember.objects.filter(group_id=req_group.id, status='accepted').count()
+                join_requests_list.append({
+                    'application_id': req.id,  # GroupMember 记录 id，审批接口要用
+                    'group_id': req_group.id,
+                    'group_name': req_group.name,
+                    'user_id': req.user.id,
+                    'nickname': req.user.nickname,
+                    'avatar': req.user.avatar,
+                    'major': req.user.major,
+                    'member_count': req_member_count,
+                    'max_members': req_group.max_members,
+                    'created_at': req.joined_at.strftime('%Y-%m-%d %H:%M:%S')
+                })
+
+        return json_ok('获取成功', groups=groups_list, pending_applications=pending_list, join_requests=join_requests_list)
+    except Exception:
+        return json_fail_safe('获取我的小组失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_group_detail(request, group_id):
@@ -92,8 +112,10 @@ def fetch_group_detail(request, group_id):
         for member in members:
             members_list.append({
                 'id': member.user.id,
+                'member_id': member.id,  # GroupMember 记录 id，踢人时要用
                 'nickname': member.user.nickname,
                 'avatar': member.user.avatar,
+                'major': member.user.major,
                 'role': member.role,
                 'joined_at': member.joined_at.strftime('%Y-%m-%d %H:%M:%S')
             })
@@ -114,11 +136,10 @@ def fetch_group_detail(request, group_id):
         })
     except Group.DoesNotExist:
         return json_fail('小组不存在')
-    except Exception as e:
-        return json_fail(f'获取小组详情失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('获取小组详情失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def create_study_group(request):
@@ -127,6 +148,8 @@ def create_study_group(request):
 
     try:
         data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         name = data.get('name', '')
         description = data.get('description', '')
         discussion_topic = data.get('discussion_topic', '')
@@ -160,11 +183,10 @@ def create_study_group(request):
             'name': xiaozu.name,
             'invite_code': xiaozu.invite_code
         })
-    except Exception as e:
-        return json_fail(f'创建小组失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('创建小组失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def join_group_by_code(request):
@@ -173,6 +195,8 @@ def join_group_by_code(request):
 
     try:
         data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         yaoqing_ma = data.get('invite_code', '')
 
         if not yaoqing_ma:
@@ -212,11 +236,10 @@ def join_group_by_code(request):
         )
 
         return json_ok('加入申请已提交，请等待审核')
-    except Exception as e:
-        return json_fail(f'加入小组失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('加入小组失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def apply_to_join_group(request):
@@ -225,6 +248,8 @@ def apply_to_join_group(request):
 
     try:
         data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         group_id = data.get('group_id')
 
         if not group_id:
@@ -254,11 +279,10 @@ def apply_to_join_group(request):
         )
 
         return json_ok('加入申请已提交，请等待审核')
-    except Exception as e:
-        return json_fail(f'加入小组失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('加入小组失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def leave_study_group(request):
@@ -266,7 +290,10 @@ def leave_study_group(request):
 
     try:
         data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         group_id = data.get('group_id')
+        action = data.get('action', 'leave')
 
         if not group_id:
             return json_fail('小组ID不能为空')
@@ -274,18 +301,23 @@ def leave_study_group(request):
         membership = GroupMember.objects.get(group_id=group_id, user_id=yonghu_id)
 
         if membership.role == 'owner':
-            return json_fail('创建者不能退出小组，请先转让组长权限')
-
-        membership.delete()
-
-        return json_ok('已退出小组')
+            if action == 'dissolve':
+                # 组长选择解散小组：删除所有成员记录、消息和小组本身
+                GroupMember.objects.filter(group_id=group_id).delete()
+                GroupMessage.objects.filter(group_id=group_id).delete()
+                Group.objects.filter(id=group_id).delete()
+                return json_ok('小组已解散')
+            else:
+                return json_fail('创建者不能退出小组，请先转让组长权限或解散小组')
+        else:
+            membership.delete()
+            return json_ok('已退出小组')
     except GroupMember.DoesNotExist:
         return json_fail('您不是该小组的成员')
-    except Exception as e:
-        return json_fail(f'退出小组失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('退出小组失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_group_chat(request, group_id):
@@ -315,11 +347,10 @@ def fetch_group_chat(request, group_id):
             })
 
         return json_ok('获取成功', messages=messages_list)
-    except Exception as e:
-        return json_fail(f'获取小组消息失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('获取小组消息失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def send_group_chat(request):
@@ -328,6 +359,8 @@ def send_group_chat(request):
 
     try:
         data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         group_id = data.get('group_id')
         content = data.get('content', '')
 
@@ -361,28 +394,49 @@ def send_group_chat(request):
             'created_at': message.created_at.strftime('%Y-%m-%d %H:%M:%S'),
             'is_mine': True
         })
-    except Exception as e:
-        return json_fail(f'发送消息失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('发送消息失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def manage_group_member(request):
-    # 审核申请的入口，只有群主能点接受/拒绝
+    # 成员管理入口，只有群主能操作：接受/拒绝加入申请、踢人
     yonghu_id = request.session.get('user_id')
 
     try:
         data = parse_json_body(request)
-        member_id = data.get('member_id')
+        if data is None:
+            return json_fail('请求数据格式错误')
+        member_id = data.get('member_id')  # GroupMember 记录 id
         action = data.get('action')
+        group_id = data.get('group_id')
 
         if not member_id or not action:
             return json_fail('参数不完整')
 
-        if action not in ['accept', 'reject']:
+        if action not in ['accept', 'reject', 'kick']:
             return json_fail('操作无效')
 
+        # 踢人：针对已加入的成员
+        if action == 'kick':
+            if not group_id:
+                return json_fail('小组ID不能为空')
+            try:
+                member = GroupMember.objects.get(id=member_id, group_id=group_id, status='accepted')
+            except GroupMember.DoesNotExist:
+                return json_fail('成员不存在')
+            xiaozu = Group.objects.get(id=group_id)
+            if xiaozu.owner_id != yonghu_id:
+                return json_fail('无权操作')
+            if member.role == 'owner':
+                return json_fail('不能移除组长')
+            if member.user_id == yonghu_id:
+                return json_fail('不能移除自己')
+            member.delete()
+            return json_ok('已移除该成员')
+
+        # 接受/拒绝：针对待审核申请
         try:
             member = GroupMember.objects.get(id=member_id, status='pending')
         except GroupMember.DoesNotExist:
@@ -393,6 +447,10 @@ def manage_group_member(request):
             return json_fail('无权操作')
 
         if action == 'accept':
+            # 接受前再校验一次人数，防止审核期间已满员
+            member_count = GroupMember.objects.filter(group_id=xiaozu.id, status='accepted').count()
+            if member_count >= xiaozu.max_members:
+                return json_fail('小组已满员，无法接受该申请')
             member.status = 'accepted'
             member.save()
             Notification.objects.create(
@@ -407,6 +465,14 @@ def manage_group_member(request):
         else:
             member.status = 'rejected'
             member.save()
+            Notification.objects.create(
+                user_id=member.user_id,
+                category='group',
+                title=f'{xiaozu.name} 拒绝了你的加入申请',
+                content='继续寻找其他学习小组吧',
+                icon='',
+                related_id=xiaozu.id
+            )
             return json_ok('已拒绝申请')
-    except Exception as e:
-        return json_fail(f'操作失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>觅知大学生学习搭子智能匹配平台 - 软件说明书</title>
+<style>
+:root {
+    --primary: #FF7A2E;
+    --primary-light: #FF9A5E;
+    --primary-bg: #FFF8F0;
+    --text: #1a1a2e;
+    --text-2: #4b5563;
+    --text-3: #6b7280;
+    --border: #e5e7eb;
+    --bg: #f5f6fa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.7;
+    font-size: 14px;
+}
+.page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 56px;
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    min-height: 100vh;
+}
+h1 { font-size: 26px; text-align: center; margin-bottom: 6px; }
+h2 {
+    font-size: 20px;
+    margin: 36px 0 16px;
+    padding: 10px 16px;
+    background: var(--primary-bg);
+    border-left: 4px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    color: var(--primary);
+}
+h3 { font-size: 16px; margin: 22px 0 10px; color: var(--text); }
+p { margin-bottom: 10px; }
+ul, ol { padding-left: 22px; margin-bottom: 12px; }
+li { margin-bottom: 4px; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 13px;
+}
+th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+}
+th { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+.code {
+    background: #f8f9fa;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+.cover {
+    text-align: center;
+    padding: 80px 0 60px;
+}
+.cover .logo {
+    width: 84px; height: 84px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    font-size: 42px;
+    font-weight: 700;
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    box-shadow: 0 8px 24px rgba(255,122,46,0.3);
+}
+.cover h1 { font-size: 32px; }
+.cover .sub { color: var(--text-3); margin-top: 10px; }
+.cover .meta { margin-top: 48px; color: var(--text-3); font-size: 13px; line-height: 2; }
+.cover .meta b { color: var(--text); }
+.note {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #0369a1;
+    margin-bottom: 16px;
+}
+.toc { columns: 2; column-gap: 40px; font-size: 13px; }
+.toc a { color: var(--text-2); text-decoration: none; }
+.toc a:hover { color: var(--primary); }
+.toc li { margin-bottom: 6px; }
+.pgbrk { page-break-before: always; }
+.alg-flow {
+    background: var(--primary-bg);
+    border: 1px solid #fde3cf;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.alg-flow .step {
+    display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start;
+}
+.alg-flow .num {
+    width: 28px; height: 28px;
+    background: var(--primary);
+    color: #fff; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+}
+.alg-flow .txt b { display: block; margin-bottom: 2px; }
+.alg-flow .txt span { font-size: 13px; color: var(--text-2); }
+.footer { text-align: center; color: var(--text-3); font-size: 12px; padding: 30px 0 10px; border-top: 1px solid var(--border); margin-top: 40px; }
+</style>
+</head>
+<body>
+<div style="background:#b91c1c;color:#fff;font-weight:bold;font-size:16px;text-align:center;padding:12px 16px;letter-spacing:1px;">【已废弃】本文件为旧版觅知品牌材料，请以 鉴别材料\ 目录下的挚学版用户操作手册为准。</div>
+<div class="page">
+
+    <!-- ==================== 封面 ==================== -->
+    <div class="cover">
+        <div class="logo">觅</div>
+        <h1>觅知大学生学习搭子智能匹配平台</h1>
+        <div class="sub">软件说明书（用户操作手册）</div>
+        <div class="meta">
+            <div>软件名称：<b>觅知大学生学习搭子智能匹配平台V1.0</b></div>
+            <div>软件简称：<b>觅知</b></div>
+            <div>软件版本：<b>V1.0</b></div>
+            <div>开发完成日期：<b>2026年8月</b></div>
+        </div>
+    </div>
+
+    <!-- ==================== 目录 ==================== -->
+    <div class="pgbrk"></div>
+    <h2>目录</h2>
+    <ol class="toc">
+        <li><a href="#s1">一、软件概述</a></li>
+        <li><a href="#s2">二、运行环境</a></li>
+        <li><a href="#s3">三、软件安装与部署</a></li>
+        <li><a href="#s4">四、用户注册与登录</a></li>
+        <li><a href="#s5">五、核心功能模块</a></li>
+        <li><a href="#s6">六、学习搭子多维匹配算法说明</a></li>
+        <li><a href="#s7">七、管理看板</a></li>
+        <li><a href="#s8">八、数据库设计</a></li>
+        <li><a href="#s9">九、常见问题</a></li>
+    </ol>
+
+    <!-- ==================== 一、软件概述 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s1">一、软件概述</h2>
+    <p>觅知大学生学习搭子智能匹配平台（以下简称"觅知"）是一款面向高校学生的学习社交软件。平台以"找到志同道合的学习伙伴，一起进步不孤单"为核心理念，通过采集学生真实的图书馆行为数据（借阅记录、入馆门禁记录、座位预约记录）构建多维学习画像，结合平台内填写的学习偏好信息，运用原创的多维相似度算法为用户智能推荐学习搭子，并提供即时消息、学习小组、专注计时、成长轨迹、资源共享等完整的学习社交功能。</p>
+    <h3>1.1 软件定位</h3>
+    <ul>
+        <li>目标用户：在校大学生、研究生</li>
+        <li>应用场景：寻找学习搭子、组队学习、资源共享、学习监督与成长记录</li>
+        <li>技术架构：B/S 架构，Django Web 框架 + 原生 JavaScript 前端 + SQLite 数据库</li>
+    </ul>
+    <h3>1.2 主要特性</h3>
+    <ul>
+        <li><b>真实数据驱动的搭子匹配</b>：基于超过百万条真实图书馆行为数据，从借阅偏好、入馆时段、空间偏好、行为可靠性四个维度计算用户相似度，匹配结果真实可信</li>
+        <li><b>完整的学习社交闭环</b>：找搭子 → 邀请 → 聊天 → 组队小组 → 发帖交流 → 资源共享</li>
+        <li><b>科学的成长激励体系</b>：专注计时积分、上传奖励积分、连续打卡记录、学习里程碑</li>
+        <li><b>隐私保护设计</b>：隐身模式、资料可见性控制、免打扰模式、举报与拉黑机制</li>
+        <li><b>现代化统一UI视觉体系</b>：全站统一的设计语言、响应式布局、侧边栏导航</li>
+    </ul>
+
+    <!-- ==================== 二、运行环境 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s2">二、运行环境</h2>
+    <h3>2.1 服务器端</h3>
+    <table>
+        <tr><th>项目</th><th>要求</th></tr>
+        <tr><td>操作系统</td><td>Windows 10/11 / Linux / macOS</td></tr>
+        <tr><td>Python 版本</td><td>Python 3.10 及以上</td></tr>
+        <tr><td>Web 框架</td><td>Django 4.x</td></tr>
+        <tr><td>数据库</td><td>SQLite（内置，免安装）</td></tr>
+        <tr><td>依赖库</td><td>django、django-ratelimit 等（见 requirements.txt）</td></tr>
+    </table>
+    <h3>2.2 客户端</h3>
+    <table>
+        <tr><th>项目</th><th>要求</th></tr>
+        <tr><td>浏览器</td><td>Chrome / Edge / Firefox 等现代浏览器（建议 1280×720 及以上分辨率）</td></tr>
+        <tr><td>网络</td><td>可访问服务器地址</td></tr>
+    </table>
+
+    <!-- ==================== 三、安装部署 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s3">三、软件安装与部署</h2>
+    <h3>3.1 安装步骤</h3>
+    <ol>
+        <li>安装 Python 3.10+ 并配置环境变量</li>
+        <li>在项目根目录执行依赖安装：</li>
+    </ol>
+    <div class="code">pip install -r requirements.txt</div>
+    <h3>3.2 数据库初始化</h3>
+    <div class="code">python manage.py migrate</div>
+    <h3>3.3 启动服务</h3>
+    <div class="code">python manage.py runserver 8000</div>
+    <p>启动成功后，浏览器访问 <b>http://localhost:8000</b> 即可进入平台首页。</p>
+    <div class="note">说明：平台内置三张真实图书馆行为数据表（借阅/门禁/预约），置于 library_data 目录，系统启动时自动加载并构建用户学习画像，无需人工导入。</div>
+
+    <!-- ==================== 四、注册登录 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s4">四、用户注册与登录</h2>
+    <h3>4.1 三步注册流程</h3>
+    <p>用户点击首页"免费注册"进入注册流程，分为三个步骤：</p>
+    <table>
+        <tr><th>步骤</th><th>填写内容</th><th>说明</th></tr>
+        <tr><td>第一步：账号信息</td><td>昵称、手机号、密码</td><td>手机号作为登录账号，需唯一</td></tr>
+        <tr><td>第二步：学习信息</td><td>学号、真实姓名、专业、学院</td><td>学号用于关联真实图书馆行为数据</td></tr>
+        <tr><td>第三步：学习偏好</td><td>学习时段、节奏、目标、每日时长、MBTI、未来规划</td><td>构成平台内学习画像，参与匹配</td></tr>
+    </table>
+    <h3>4.2 登录</h3>
+    <p>用户使用手机号 + 密码登录。登录成功后进入个人仪表盘，侧边栏显示用户信息与通知。</p>
+
+    <!-- ==================== 五、核心功能模块 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s5">五、核心功能模块</h2>
+    <table>
+        <tr><th>模块</th><th>功能说明</th></tr>
+        <tr><td>仪表盘</td><td>学习统计概览（本周时长/连续打卡/搭子评分）、学习热度趋势图、待办与动态、搭子邀请处理、45分钟专注计时</td></tr>
+        <tr><td>找搭子</td><td>多维相似度算法推荐学习搭子，支持关键词/专业/目标筛选、匹配度展示、真实行为匹配明细、发送邀请</td></tr>
+        <tr><td>学习搭子</td><td>已建立关系的搭子列表、搭子详情、礼物赠送、待处理邀请、解除关系</td></tr>
+        <tr><td>消息</td><td>与搭子即时聊天、AI自动回复模式、未读消息角标、消息已读</td></tr>
+        <tr><td>学习小组</td><td>创建/加入小组（邀请码）、成员管理（审批/踢人）、小组聊天（10秒轮询）、解散/退出</td></tr>
+        <tr><td>帖子广场</td><td>帖子发布（分类）、点赞、评论（支持回复）、举报拉黑、分页加载</td></tr>
+        <tr><td>成长轨迹</td><td>学习趋势折线图、打卡日历、学习里程碑、专注记录、积分统计</td></tr>
+        <tr><td>资源站</td><td>文件上传（50MB限制）、个人存储空间管理、公开/私有切换、分享到资源广场</td></tr>
+        <tr><td>资源广场</td><td>浏览公开资源、分类筛选、搜索、下载</td></tr>
+        <tr><td>个人设置</td><td>资料编辑、头像上传、密码修改、通知开关、免打扰时段、隐私设置、黑名单管理</td></tr>
+        <tr><td>帮助中心</td><td>使用指南（分章节目录）、常见问题（搜索/分类/折叠）、意见反馈</td></tr>
+        <tr><td>管理看板</td><td>平台数据总览、真实数据统计、最近注册用户、待办事项（举报/话题审核）</td></tr>
+    </table>
+
+    <!-- ==================== 六、核心算法 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s6">六、学习搭子多维匹配算法说明</h2>
+    <p>本平台的核心创新在于<b>基于真实图书馆行为数据的学习搭子多维匹配算法</b>。算法不再依赖用户自评的简单信息比对，而是从真实行为数据中提取四个维度的学习画像特征，加权融合计算用户间的学习行为相似度。</p>
+
+    <h3>6.1 数据基础</h3>
+    <p>平台内置三张真实图书馆行为数据表，规模如下：</p>
+    <table>
+        <tr><th>数据表</th><th>记录数</th><th>覆盖用户数</th><th>提取特征</th></tr>
+        <tr><td>借阅记录 borrow</td><td>46,343 条</td><td>3,795 人</td><td>书籍集合、借阅频次</td></tr>
+        <tr><td>门禁进出记录 visit</td><td>721,652 条</td><td>24,473 人</td><td>入馆频次、累计时长、入馆时段分布</td></tr>
+        <tr><td>座位预约记录 reservation</td><td>395,637 条</td><td>15,657 人</td><td>预约频次、空间偏好、签到率、违约率</td></tr>
+    </table>
+
+    <h3>6.2 四维画像构建</h3>
+    <p>系统按用户ID（学号/卡号）将三类行为数据归并，构建每个用户的多维学习画像：</p>
+    <div class="alg-flow">
+        <div class="step"><div class="num">1</div><div class="txt"><b>书籍偏好维度</b><span>统计用户借阅的全部书籍集合与借阅次数，反映阅读兴趣与知识领域</span></div></div>
+        <div class="step"><div class="num">2</div><div class="txt"><b>时间偏好维度</b><span>按入馆时间统计24小时时段分布向量，反映作息规律与学习时段习惯</span></div></div>
+        <div class="step"><div class="num">3</div><div class="txt"><b>空间偏好维度</b><span>统计用户常去的预约空间区域集合（自习区/研习区/单人研习位等）</span></div></div>
+        <div class="step"><div class="num">4</div><div class="txt"><b>行为可靠性维度</b><span>由预约签到率与违约率计算，反映学习自律性</span></div></div>
+    </div>
+
+    <h3>6.3 相似度计算公式</h3>
+    <p>两用户间的综合相似度由四个维度加权融合（权重经样本区分度实验确定）：</p>
+    <div class="code">
+综合相似度 S = 0.35 × 书籍偏好相似度 + 0.30 × 时间偏好相似度
+              + 0.20 × 空间偏好相似度 + 0.15 × 行为可靠性相似度
+
+书籍偏好相似度 = Jaccard(用户A书籍集合, 用户B书籍集合) = |A∩B| / |A∪B|
+时间偏好相似度 = Cosine(时段向量A, 时段向量B) = (A·B) / (|A|·|B|)
+空间偏好相似度 = Jaccard(用户A空间集合, 用户B空间集合)
+行为可靠性相似度 = 1 - |签到率A - 签到率B|
+    </div>
+
+    <h3>6.4 最终匹配度计算</h3>
+    <p>最终匹配度（0~100分）由<b>平台内画像匹配分</b>与<b>真实行为相似度匹配分</b>两部分合成：</p>
+    <div class="code">
+最终匹配度 = 平台四维匹配分（0~80）
+           + 真实行为相似度匹配分（0~20，由综合相似度S映射）
+
+平台四维匹配分：学习时段一致 +20、学习节奏一致 +20、学习目标一致 +20、每日时长一致 +20
+真实行为相似度匹配分 = S &lt; 0.05 ? 0 : min(int(S × 20) + 1, 20)
+    </div>
+
+    <h3>6.5 匹配结果展示</h3>
+    <p>推荐列表中，每个搭子卡片展示匹配度进度条与真实画像标签（如"借阅31册""泡馆达人""共同借阅12本"），详情弹窗展示"真实学习行为匹配"面板，包含共同借阅书籍数、借阅偏好相似度、入馆时段契合度、空间偏好相似度四项明细，让匹配结果可解释、可追溯。</p>
+
+    <!-- ==================== 七、管理看板 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s7">七、管理看板</h2>
+    <p>平台内置管理看板模块（侧边栏"管理"分组），供运营人员实时掌握平台运行状况：</p>
+    <ul>
+        <li><b>平台统计</b>：用户数、搭子关系数、学习小组数、帖子数、资源文件数、反馈数、待处理举报数、待审核话题数</li>
+        <li><b>真实数据统计</b>：借阅/门禁/预约记录数及覆盖用户数，直观展示算法数据基础</li>
+        <li><b>平台数据总览</b>：最近注册用户列表</li>
+        <li><b>待办事项</b>：待处理举报与待审核话题清单</li>
+    </ul>
+    <p>同时提供标准的 Django 管理后台（/admin/），可对用户、帖子、举报、反馈等全部业务数据进行检索、筛选与维护。</p>
+
+    <!-- ==================== 八、数据库设计 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s8">八、数据库设计</h2>
+    <p>平台共设计 17 张数据表，覆盖用户、社交关系、内容、资源、行为记录等全部业务：</p>
+    <table>
+        <tr><th>数据表</th><th>说明</th><th>主要字段</th></tr>
+        <tr><td>user</td><td>用户表</td><td>昵称、手机号、密码、学号、专业、学院、积分、搭子评分、隐私设置、免打扰设置</td></tr>
+        <tr><td>study_partner</td><td>搭子关系表</td><td>发起用户、目标用户、匹配度、状态</td></tr>
+        <tr><td>chat_message</td><td>聊天消息表</td><td>发送者、接收者、内容、已读状态</td></tr>
+        <tr><td>group / group_member / group_message</td><td>学习小组相关表</td><td>小组信息、成员角色与状态、群聊消息</td></tr>
+        <tr><td>task</td><td>学习任务表</td><td>任务名称、完成状态、重复类型</td></tr>
+        <tr><td>study_stat</td><td>学习统计表</td><td>本周时长、完成任务数、连续打卡</td></tr>
+        <tr><td>focus_record</td><td>专注记录表</td><td>用户、专注时长、状态</td></tr>
+        <tr><td>topic / topic_comment</td><td>话题与评论表</td><td>话题标题、审核状态、评论内容</td></tr>
+        <tr><td>post / post_comment / post_like</td><td>帖子广场相关表</td><td>帖子内容、分类、点赞数、评论数、浏览数</td></tr>
+        <tr><td>uploaded_file</td><td>文件资源表</td><td>文件名、大小、类型、公开状态</td></tr>
+        <tr><td>notification</td><td>通知表</td><td>通知类型、标题、内容、已读状态</td></tr>
+        <tr><td>feedback</td><td>意见反馈表</td><td>反馈类型、内容、满意度、联系方式</td></tr>
+        <tr><td>user_report / user_block</td><td>举报与拉黑表</td><td>举报人、被举报人、类型、状态、处理时间</td></tr>
+    </table>
+
+    <!-- ==================== 九、常见问题 ==================== -->
+    <div class="pgbrk"></div>
+    <h2 id="s9">九、常见问题</h2>
+    <h3>9.1 为什么我的匹配度能反映真实情况？</h3>
+    <p>匹配度由平台学习偏好（80分）与真实图书馆行为相似度（20分）合成。若您与对方的学号均在真实数据中命中，系统会基于借阅书籍、入馆时段、预约空间等真实行为计算相似度，并展示"真实学习行为匹配"明细，结果可追溯。</p>
+    <h3>9.2 未填写学号会影响匹配吗？</h3>
+    <p>未填写学号的用户无法关联真实行为数据，此时匹配度仅由平台学习偏好四维构成（满分80分）。建议在注册时填写真实学号以获取更精准的匹配。</p>
+    <h3>9.3 积分如何获取与使用？</h3>
+    <p>通过专注学习（每10分钟0.5分，每日上限10分）、上传资源（每日上限3分）等行为获取积分。积分可用于向搭子赠送礼物。</p>
+    <h3>9.4 如何保护个人隐私？</h3>
+    <p>平台提供隐身模式（他人不可见）、资料可见性（所有人/仅搭子/仅自己）、免打扰模式、公开学习数据开关、举报与拉黑等功能，用户可自行配置。</p>
+
+    <div class="footer">
+        <p>觅知大学生学习搭子智能匹配平台V1.0 · 软件说明书</p>
+        <p>© 2026 觅知开发团队 · 版权所有</p>
+    </div>
+</div>
+</body>
+</html>

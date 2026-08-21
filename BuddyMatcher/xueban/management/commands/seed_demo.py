@@ -4,7 +4,7 @@
 重复执行会先清空再重建，方便截图前反复调整数据。
 
 数据设计成一套"大二学生期末周"的典型场景：几个备考伙伴、两个学习小组、
-一批考研资料和一个话题广场，这样截图上不会显得空。
+一批考研资料和一排热门话题，这样截图上不会显得空。
 """
 
 import os
@@ -16,8 +16,9 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from xueban.models import (
-    User, ChatMessage, Task, StudyPartner, StudyStat, Topic, TopicComment,
+    User, ChatMessage, Task, StudyPartner, StudyStat,
     Group, GroupMember, GroupMessage, UploadedFile, Notification, Feedback,
+    Post, PostComment,
 )
 from xueban.views.auth import hash_password
 from xueban.library_score import calculate_single_user_score
@@ -40,7 +41,7 @@ class Command(BaseCommand):
 
     def _clean(self):
         for model in (Feedback, Notification, UploadedFile, GroupMessage, GroupMember,
-                      Group, TopicComment, Topic, ChatMessage, StudyPartner, Task,
+                      Group, PostComment, Post, ChatMessage, StudyPartner, Task,
                       StudyStat, User):
             model.objects.all().delete()
         AuthUser.objects.filter(username='admin').delete()
@@ -79,7 +80,9 @@ class Command(BaseCommand):
                 mbti=mbti,
                 future_plan=plan,
                 status=status,
-                partner_score=calculate_single_user_score(int(sid)),
+                # 演示用户学号 1~12 在真实行为数据里查不到，兜底一档
+                # 有区分度的分数，保证截图上不至于全是 0 分
+                partner_score=calculate_single_user_score(int(sid)) or (58 + int(sid) * 7 % 37),
                 is_verified=True,
             )
             StudyStat.objects.create(
@@ -100,7 +103,13 @@ class Command(BaseCommand):
             users.append(u)
 
         AuthUser.objects.create_superuser('admin', 'admin@zhixue.local', 'admin123')
+
+        # 第一个学生账号（陈晨 13800000001）兼任平台管理员，
+        # 便于登录 /admin-dashboard/ 演示管理看板，开箱即用
+        users[0].role = 'admin'
+        users[0].save(update_fields=['role'])
         self.stdout.write('  已创建 12 个学生用户 + 1 个后台管理员')
+        self.stdout.write('  平台管理员：陈晨 13800000001 / demo123456')
         return users
 
     def _create_relations(self, users):
@@ -149,25 +158,26 @@ class Command(BaseCommand):
         self.stdout.write('  已创建 3 个学习小组及群聊')
 
     def _create_topics(self, users):
+        # 话题并进帖子广场后就是 post_type='topic' 的轻量帖，参与人数按评论实时算
         topics = [
-            ('期末复习互助', '大家期末周都是怎么安排作息和复习节奏的？我先分享一个番茄钟+周计划表的方法。', 18, 0),
-            ('考研数学经验贴', '数一 130+ 学长经验：真题刷三遍，错题本按章节归类，考前只看错题。', 26, 1),
-            ('图书馆座位预约攻略', '预约系统放号时间实测：每天 6:00 放号，提前 5 分钟守着成功率更高。', 15, 2),
-            ('自学日语一年的心得', '从五十音到 N3 的路径，用的教材和 APP 都列出来了。', 9, 3),
-            ('六级听力提分技巧', '精听 + 影子跟读，坚持一个月听力从 140 提到 180。', 21, 4),
+            ('期末复习互助', 18, 0),
+            ('考研数学经验贴', 26, 1),
+            ('图书馆座位预约攻略', 15, 2),
+            ('自学日语一年的心得', 9, 3),
+            ('六级听力提分技巧', 21, 4),
         ]
-        created = []
-        for i, (title, content, count, author) in enumerate(topics):
-            t = Topic.objects.create(title=title, creator=users[author], status='approved',
-                                     participant_count=count, topic_rank=i + 1)
-            created.append(t)
+        for title, count, author in topics:
+            t = Post.objects.create(author=users[author], title=title, content='',
+                                    category='话题', post_type='topic', status='approved')
             for j in range(3):
-                TopicComment.objects.create(
-                    topic=t, user=users[(author + j + 1) % 12],
+                PostComment.objects.create(
+                    post=t, author=users[(author + j + 1) % 12],
                     content=['学到了，这就去试', '同求，蹲一个后续更新', '感谢分享，收藏了'][j])
-        Topic.objects.create(title='待审核示例话题', creator=users[0], status='pending',
-                             participant_count=0, topic_rank=6)
-        self.stdout.write('  已创建 5 个已审核话题 + 3 条评论/个 + 1 个待审核话题')
+            t.comments_count = 3
+            t.save(update_fields=['comments_count'])
+        Post.objects.create(author=users[0], title='待审核示例话题', content='',
+                            category='话题', post_type='topic', status='pending')
+        self.stdout.write('  已创建 5 个已审核话题（各 3 条评论）+ 1 个待审核话题')
 
     def _create_chat(self, users):
         pairs = [(0, 1), (2, 5), (4, 9)]

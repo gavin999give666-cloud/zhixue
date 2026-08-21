@@ -5,19 +5,17 @@
 函数名顺手改成了更好懂的说法，路由那边后续会对齐。
 """
 
-import json
-
-from django.db import models
-from django.views.decorators.csrf import csrf_exempt
+from django.db import models, transaction
+from django.db.models import Q, Case, When, Value, IntegerField
 from django.views.decorators.http import require_http_methods
 
 from ..library_score import calculate_partner_score_similarity
+from ..similarity_engine import calculate_real_match, library_similarity_to_score, buchong_partner_with_match
 from ..models import Notification, StudyPartner, StudyStat, User
 from .decorators import api_login_required
-from .helpers import json_fail, json_ok
+from .helpers import json_fail, json_fail_safe, json_ok, parse_json_body
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_partner_list(request):
@@ -33,10 +31,10 @@ def fetch_partner_list(request):
 
         partners_list = []
         pending_list = []
-        yi_jian_guo = set()
+        seen_ids = set()
 
         for sp in sent_partners:
-            if sp.partner.id not in yi_jian_guo:
+            if sp.partner.id not in seen_ids:
                 partners_list.append({
                     'id': sp.partner.id,
                     'nickname': sp.partner.nickname,
@@ -45,13 +43,14 @@ def fetch_partner_list(request):
                     'major': sp.partner.major,
                     'college': sp.partner.college,
                     'match_rate': sp.match_rate,
-                    'is_online': True,
+                    # 隐身模式用户对他人显示为离线，避免暴露其在线状态
+                    'is_online': not sp.partner.is_hidden,
                     'relationship': 'accepted'
                 })
-                yi_jian_guo.add(sp.partner.id)
+                seen_ids.add(sp.partner.id)
 
         for sp in received_partners:
-            if sp.user.id not in yi_jian_guo:
+            if sp.user.id not in seen_ids:
                 partners_list.append({
                     'id': sp.user.id,
                     'nickname': sp.user.nickname,
@@ -60,13 +59,14 @@ def fetch_partner_list(request):
                     'major': sp.user.major,
                     'college': sp.user.college,
                     'match_rate': sp.match_rate,
-                    'is_online': True,
+                    # 隐身模式用户对他人显示为离线，避免暴露其在线状态
+                    'is_online': not sp.user.is_hidden,
                     'relationship': 'accepted'
                 })
-                yi_jian_guo.add(sp.user.id)
+                seen_ids.add(sp.user.id)
 
         for sp in pending_invites:
-            if sp.partner.id not in yi_jian_guo:
+            if sp.partner.id not in seen_ids:
                 pending_list.append({
                     'id': sp.partner.id,
                     'nickname': sp.partner.nickname,
@@ -78,14 +78,13 @@ def fetch_partner_list(request):
                     'is_online': False,
                     'relationship': 'pending'
                 })
-                yi_jian_guo.add(sp.partner.id)
+                seen_ids.add(sp.partner.id)
 
         return json_ok('', partners=partners_list, pending_invites=pending_list)
-    except Exception as e:
-        return json_fail(f'获取学习搭子列表失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('获取学习搭子列表失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_partner_detail(request, partner_id):
@@ -113,6 +112,24 @@ def fetch_partner_detail(request, partner_id):
         except StudyPartner.DoesNotExist:
             match_rate = 0
 
+        # 真实图书馆行为匹配明细（供详情弹窗展示"你们共同借阅了N本"等）
+        try:
+            current_user = User.objects.get(id=user_id)
+            real_match = calculate_real_match(current_user.student_id, partner.student_id)
+            match_detail = {
+                'book_sim': real_match['book_sim'],
+                'time_sim': real_match['time_sim'],
+                'space_sim': real_match['space_sim'],
+                'kekaoxing_sim': real_match['kekaoxing_sim'],
+                'common_books': real_match['common_books'],
+                'has_data': real_match['has_data'],
+            }
+        except Exception:
+            match_detail = {
+                'book_sim': 0, 'time_sim': 0, 'space_sim': 0,
+                'kekaoxing_sim': 0, 'common_books': 0, 'has_data': False,
+            }
+
         return json_ok('', partner={
             'id': partner.id,
             'nickname': partner.nickname,
@@ -125,78 +142,186 @@ def fetch_partner_detail(request, partner_id):
             'current_goal': partner.current_goal,
             'mbti': partner.mbti,
             'match_rate': match_rate,
+            'match_detail': match_detail,
             'week_study_hours': week_study_hours,
             'completed_tasks': completed_tasks,
-            'consecutive_checkins': consecutive_checkins
+            'consecutive_checkins': consecutive_checkins,
+            # 在线状态：隐身模式用户显示为离线，供详情弹窗直接使用
+            'is_online': not partner.is_hidden
         })
     except User.DoesNotExist:
         return json_fail('用户不存在')
-    except Exception as e:
-        return json_fail(f'获取学习搭子详情失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('获取学习搭子详情失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def recommend_study_buddies(request):
-    # 推荐算法：学习时段、节奏、目标、每日时长四个维度各占 20 分，
-    # 再叠加上图书馆画像的相似度，加起来封顶 100。分数越高排越前，只取前 5 个。
+    """推荐学习搭子，支持关键词搜索、专业/标签筛选与分页加载。
+
+    查询参数：
+        keyword:    搜索关键词，匹配昵称、专业、学院，命中目标标签时也纳入
+        major:      专业精确筛选
+        tag:        标签筛选，对应"当下目标"的取值（如 exam、postgraduate）
+        page:       页码，从 1 开始，默认 1
+        page_size:  每页数量，默认 8，上限 40
+
+    推荐算法：学习时段、节奏、目标、每日时长四个维度各占 20 分，
+    再叠加上图书馆画像的相似度，加起来封顶 100。分数越高排越前。
+    优化：四维匹配度下推到数据库层用 Case/When 计算，先取候选池前 30 再在
+    Python 里叠加图书馆画像相似度重新排序，避免把全部用户加载进内存。
+    """
     user_id = request.session.get('user_id')
 
+    # 读取搜索与筛选参数，统一兜底防止脏值
+    keyword = request.GET.get('keyword', '').strip()
+    major = request.GET.get('major', '').strip()
+    tag = request.GET.get('tag', '').strip()
     try:
-        dang_qian_yonghu = User.objects.get(id=user_id)
-        potential_partners = User.objects.exclude(id=user_id)
+        page = max(int(request.GET.get('page', 1)), 1)
+    except (TypeError, ValueError):
+        page = 1
+    try:
+        page_size = max(int(request.GET.get('page_size', 8)), 1)
+    except (TypeError, ValueError):
+        page_size = 8
+    page_size = min(page_size, 40)  # 单页上限，防止恶意拉取过多数据
 
-        # 已经搭过对、或者已经发过邀请的人不再推，避免同一个人的卡片反复出现
-        related_ids = StudyPartner.objects.filter(
-            models.Q(user_id=user_id) | models.Q(partner_id=user_id)
+    # 目标取值到中文标签的映射，用于展示与关键词命中
+    goal_labels = dict(User.GOAL_CHOICES)
+
+    try:
+        current_user = User.objects.get(id=user_id)
+
+        # 排除已搭子/已邀请的用户，避免重复推荐
+        related = StudyPartner.objects.filter(
+            Q(user_id=user_id) | Q(partner_id=user_id)
         ).values_list('user_id', 'partner_id')
-        yijing_lianxi = {rid for pair in related_ids for rid in pair}
-        potential_partners = potential_partners.exclude(id__in=yijing_lianxi)
+        contacted_ids = {rid for pair in related for rid in pair}
+
+        # 基础候选集：排除自己和已联系的人，且对方未开启隐身
+        base_qs = User.objects.exclude(
+            id__in=list(contacted_ids) + [user_id]
+        ).filter(is_hidden=False)
+
+        # 筛选下拉选项：基于全部可推荐用户，保持选项稳定（不受当前筛选影响）
+        major_options = [m for m in base_qs.values_list('major', flat=True).distinct() if m]
+        tag_options = [
+            {'value': g, 'label': goal_labels.get(g, g)}
+            for g in base_qs.values_list('current_goal', flat=True).distinct() if g
+        ]
+
+        # 应用搜索与筛选条件
+        filtered_qs = base_qs
+        if keyword:
+            # 关键词命中目标标签时，把对应的取值也纳入搜索条件
+            goal_q = Q()
+            for value, label in User.GOAL_CHOICES:
+                if keyword in label:
+                    goal_q |= Q(current_goal=value)
+            filtered_qs = filtered_qs.filter(
+                Q(nickname__icontains=keyword) |
+                Q(major__icontains=keyword) |
+                Q(college__icontains=keyword) |
+                goal_q
+            )
+        if major:
+            filtered_qs = filtered_qs.filter(major=major)
+        if tag:
+            filtered_qs = filtered_qs.filter(current_goal=tag)
+
+        # 数据库层计算四维匹配度，取候选池前 30 用于叠加图书馆画像相似度
+        candidates = filtered_qs.annotate(
+            match_score=Case(
+                When(study_time_type=current_user.study_time_type, then=Value(20)),
+                default=Value(0),
+                output_field=IntegerField(),
+            ) + Case(
+                When(study_pace=current_user.study_pace, then=Value(20)),
+                default=Value(0),
+                output_field=IntegerField(),
+            ) + Case(
+                When(current_goal=current_user.current_goal, then=Value(20)),
+                default=Value(0),
+                output_field=IntegerField(),
+            ) + Case(
+                When(daily_study_duration=current_user.daily_study_duration, then=Value(20)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+        ).order_by('-match_score', 'id')[:30]
 
         partners_list = []
-        for partner in potential_partners:
-            pipai_du = 0
-            if partner.study_time_type == dang_qian_yonghu.study_time_type:
-                pipai_du += 20
-            if partner.study_pace == dang_qian_yonghu.study_pace:
-                pipai_du += 20
-            if partner.current_goal == dang_qian_yonghu.current_goal:
-                pipai_du += 20
-            if partner.daily_study_duration == dang_qian_yonghu.daily_study_duration:
-                pipai_du += 20
+        for partner in candidates:
+            # 真实图书馆行为相似度：书籍偏好/入馆时段/空间偏好/行为可靠性 四维加权
+            real_match = calculate_real_match(current_user.student_id, partner.student_id)
+            library_score = library_similarity_to_score(real_match['similarity'])
+            final_score = min(partner.match_score + library_score, 100)
 
-            score_similarity = calculate_partner_score_similarity(dang_qian_yonghu.partner_score, partner.partner_score)
-            pipai_du += score_similarity
+            goal_label = goal_labels.get(partner.current_goal, '') if partner.current_goal else ''
+            major_short = partner.major.split(' ')[0] if partner.major else ''
+            # 构造简介：专业、学院、目标，缺省项跳过避免出现空字段
+            bio_parts = []
+            if partner.major:
+                bio_parts.append(partner.major + '专业')
+            if partner.college:
+                bio_parts.append(partner.college)
+            if goal_label:
+                bio_parts.append(goal_label + '目标')
+            bio = '，'.join(bio_parts) if bio_parts else '暂无简介'
 
-            pipai_du = min(pipai_du, 100)
-
-            partners_list.append({
+            item = {
                 'id': partner.id,
                 'nickname': partner.nickname,
-                'match_rate': pipai_du,
-                'bio': f'{partner.major}专业，{partner.college}，{partner.current_goal}目标',
-                'tags': [partner.current_goal, partner.major.split(' ')[0] if partner.major else '']
-            })
+                'match_rate': final_score,
+                'bio': bio,
+                'major': partner.major or '',
+                'college': partner.college or '',
+                'current_goal': partner.current_goal or '',
+                'current_goal_label': goal_label,
+                'tags': [t for t in [goal_label, major_short] if t],
+            }
+            # 附加真实画像标签与匹配明细（命中真实数据时才有内容）
+            buchong_partner_with_match(partner.student_id, current_user.student_id, item)
+            partners_list.append(item)
 
+        # 按最终匹配度排序（叠加了图书馆画像相似度后重新排序）
         partners_list.sort(key=lambda x: x['match_rate'], reverse=True)
-        partners_list = partners_list[:5]
 
-        return json_ok('', partners=partners_list)
-    except Exception as e:
-        return json_fail(f'获取推荐伙伴失败: {str(e)}')
+        # 分页切片
+        total = len(partners_list)
+        start = (page - 1) * page_size
+        end = start + page_size
+        page_partners = partners_list[start:end]
+        has_more = end < total
+
+        return json_ok(
+            '',
+            partners=page_partners,
+            total=total,
+            page=page,
+            page_size=page_size,
+            has_more=has_more,
+            majors=major_options,
+            tags=tag_options,
+        )
+    except Exception:
+        return json_fail_safe('获取推荐伙伴失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
+@transaction.atomic
 def send_buddy_invite(request):
     # 发邀请前先按推荐页同一套算法算匹配度，两边数字保持一致，不然前端会懵
     # 双向各建一条通知：发的人看到"等待对方确认"，收的人看到"有人邀请你"
     user_id = request.session.get('user_id')
 
     try:
-        data = json.loads(request.body)
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         partner_id = data.get('partner_id')
 
         if not partner_id:
@@ -209,32 +334,33 @@ def send_buddy_invite(request):
         current_user = User.objects.get(id=user_id)
         partner = User.objects.get(id=partner_id)
 
-        pipai_du = 0
+        match_score = 0
         if partner.study_time_type == current_user.study_time_type:
-            pipai_du += 20
+            match_score += 20
         if partner.study_pace == current_user.study_pace:
-            pipai_du += 20
+            match_score += 20
         if partner.current_goal == current_user.current_goal:
-            pipai_du += 20
+            match_score += 20
         if partner.daily_study_duration == current_user.daily_study_duration:
-            pipai_du += 20
+            match_score += 20
 
-        score_similarity = calculate_partner_score_similarity(current_user.partner_score, partner.partner_score)
-        pipai_du += score_similarity
+        # 真实图书馆行为相似度（与推荐列表同一套算法，保证数字一致）
+        real_match = calculate_real_match(current_user.student_id, partner.student_id)
+        match_score += library_similarity_to_score(real_match['similarity'])
 
-        pipai_du = min(pipai_du, 100)
+        match_score = min(match_score, 100)
 
         StudyPartner.objects.create(
             user_id=user_id,
             partner_id=partner_id,
-            match_rate=pipai_du
+            match_rate=match_score
         )
 
         Notification.objects.create(
             user_id=partner_id,
             category='invite',
             title=f'{current_user.nickname} 发送了学习搭子邀请',
-            content=f'匹配度 {pipai_du}%，快来看看吧！',
+            content=f'匹配度 {match_score}%，快来看看吧！',
             icon='🤝',
             related_id=user_id
         )
@@ -243,7 +369,7 @@ def send_buddy_invite(request):
             user_id=user_id,
             category='invite',
             title=f'已向{partner.nickname}发出搭子邀请',
-            content=f'匹配度 {pipai_du}%，等待对方确认',
+            content=f'匹配度 {match_score}%，等待对方确认',
             icon='🤝',
             related_id=partner_id
         )
@@ -251,11 +377,10 @@ def send_buddy_invite(request):
         return json_ok('已向伙伴发送联系请求')
     except User.DoesNotExist:
         return json_fail('用户不存在')
-    except Exception as e:
-        return json_fail(f'发送请求失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('发送请求失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_pending_invites(request):
@@ -267,9 +392,9 @@ def fetch_pending_invites(request):
             partner_id=user_id, status='pending'
         ).select_related('user')
 
-        qing_qiu_list = []
+        request_list = []
         for req in pending_requests:
-            qing_qiu_list.append({
+            request_list.append({
                 'id': req.id,
                 'from_user_id': req.user.id,
                 'from_user_nickname': req.user.nickname,
@@ -279,12 +404,11 @@ def fetch_pending_invites(request):
                 'created_at': req.created_at.strftime('%Y-%m-%d %H:%M:%S')
             })
 
-        return json_ok('', requests=qing_qiu_list)
-    except Exception as e:
-        return json_fail(f'获取待处理请求失败: {str(e)}')
+        return json_ok('', requests=request_list)
+    except Exception:
+        return json_fail_safe('获取待处理请求失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def handle_buddy_invite(request):
@@ -292,7 +416,9 @@ def handle_buddy_invite(request):
     user_id = request.session.get('user_id')
 
     try:
-        data = json.loads(request.body)
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         request_id = data.get('request_id')
         action = data.get('action')
 
@@ -325,14 +451,14 @@ def handle_buddy_invite(request):
             partner_request.status = 'rejected'
             partner_request.save()
             return json_ok('已拒绝请求')
-    except Exception as e:
-        return json_fail(f'响应请求失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('响应请求失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
-def disband_partner_link(request, partner_id):
+@transaction.atomic
+def jiesan_partner_link(request, partner_id):
     # 解除关系得双向删：我发起的和他发起的记录都要处理，只删一条会残留脏数据
     user_id = request.session.get('user_id')
 
@@ -368,29 +494,39 @@ def disband_partner_link(request, partner_id):
         return json_ok('已成功删除搭子')
     except User.DoesNotExist:
         return json_fail('用户不存在')
-    except Exception as e:
-        return json_fail(f'删除搭子失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('删除搭子失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def refresh_partner_score(request):
     # 打分就是直接改 partner_score，改完推荐算法那边就会用到新数字
+    user_id = request.session.get('user_id')
+    data = parse_json_body(request)
+    if data is None:
+        return json_fail('请求数据格式错误')
+    target_user_id = data.get('user_id')
+    score_change = data.get('score_change', 0)
+
+    if not target_user_id:
+        return json_fail('用户ID不能为空')
+
+    # 校验：必须是已搭子关系才能评分
+    is_partner = StudyPartner.objects.filter(
+        Q(user_id=user_id, partner_id=target_user_id, status='accepted') |
+        Q(user_id=target_user_id, partner_id=user_id, status='accepted')
+    ).exists()
+    if not is_partner:
+        return json_fail('只能为学习搭子评分')
+
     try:
-        data = json.loads(request.body)
-        target_user_id = data.get('user_id')
-        fen_shu_bian_hua = data.get('score_change', 0)
-
-        if not target_user_id:
-            return json_fail('用户ID不能为空')
-
         user = User.objects.get(id=target_user_id)
-        user.partner_score += fen_shu_bian_hua
+        user.partner_score += score_change
         user.save()
 
         return json_ok(f'评分已更新，当前评分: {user.partner_score}', new_score=user.partner_score)
     except User.DoesNotExist:
         return json_fail('用户不存在')
-    except Exception as e:
-        return json_fail(f'更新评分失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('更新评分失败，请稍后重试', exc=True)

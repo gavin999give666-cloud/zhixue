@@ -1,480 +1,726 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>挚学账号注册 - 身份信息</title>
+    <title>注册 - 填写信息 | 挚学</title>
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Microsoft YaHei', Arial, sans-serif;
-            background-color: #fff;
+        /* ===== 页面整体布局 ===== */
+        .register-wrapper {
             min-height: 100vh;
             display: flex;
-            flex-direction: column;
+            overflow: hidden;
         }
-        .header {
-            padding: 30px 60px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .logo-icon {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 100%);
-            border-radius: 8px;
+
+        /* ===== 左侧品牌展示区 ===== */
+        .brand-side {
+            flex: 1;
+            position: relative;
+            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 50%, #FFB88C 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-size: 20px;
+            overflow: hidden;
         }
-        .logo-text {
-            font-size: 22px;
-            font-weight: bold;
-            color: #FF7A2E;
+
+        .brand-side::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            top: -150px;
+            right: -150px;
         }
-        .main-content {
-            flex: 1;
-            display: flex;
-            max-width: 1200px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 40px 60px;
-            gap: 60px;
+        .brand-side::after {
+            content: '';
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            bottom: -100px;
+            left: -100px;
         }
-        .form-section {
-            flex: 1;
-            max-width: 500px;
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+            max-width: 480px;
+            padding: 60px;
+            color: #fff;
         }
-        .step-indicator {
+
+        .brand-logo {
             display: flex;
             align-items: center;
-            margin-bottom: 50px;
-            gap: 30px;
+            gap: 14px;
+            margin-bottom: 48px;
         }
-        .step {
+        .brand-logo-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .brand-logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-title {
+            font-size: 44px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        .brand-subtitle {
+            font-size: 17px;
+            line-height: 1.8;
+            opacity: 0.9;
+            margin-bottom: 48px;
+        }
+
+        /* 特色亮点 */
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .brand-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .feature-text h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .feature-text p {
+            font-size: 14px;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        /* ===== 右侧表单区 ===== */
+        .form-side {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-bg);
+            padding: 40px;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 460px;
+            padding: 20px 0;
+        }
+
+        /* 顶部返回登录 */
+        .form-top-link {
+            position: absolute;
+            top: 32px;
+            right: 40px;
+            font-size: 14px;
+            color: var(--color-text-muted);
+        }
+        .form-top-link a {
+            color: var(--color-primary);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+        }
+        .form-top-link a:hover {
+            color: var(--color-primary-dark);
+        }
+
+        /* ===== 步骤指示器 ===== */
+        .steps-indicator {
+            margin-bottom: 36px;
+        }
+        .steps-label {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+        .steps-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .step-segment {
+            flex: 1;
+            height: 6px;
+            border-radius: var(--radius-full);
+            background: var(--color-border-light);
+            transition: all var(--transition-normal);
+            overflow: hidden;
+            position: relative;
+        }
+        .step-segment.active {
+            background: var(--color-primary-soft);
+        }
+        .step-segment.completed {
+            background: var(--color-primary);
+        }
+        .step-segment.completed::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+        }
+        .steps-numbers {
+            display: flex;
+            justify-content: space-between;
+        }
+        .step-num {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text-light);
+        }
+        .step-num.active {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+        .step-num.completed {
+            color: var(--color-primary);
+        }
+        .step-num-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--color-surface);
+            border: 2px solid var(--color-border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            transition: all var(--transition-fast);
+        }
+        .step-num.active .step-num-circle {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+        .step-num.completed .step-num-circle {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+
+        /* ===== 表单标题 ===== */
+        .form-header {
+            margin-bottom: 28px;
+        }
+        .form-heading {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--color-text);
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        .form-desc {
+            font-size: 15px;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        /* ===== 表单样式 ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+        .form-label .required {
+            color: var(--color-danger);
+            margin-left: 2px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            color: var(--color-text);
+            background: var(--color-surface);
+            transition: all var(--transition-fast);
+            box-sizing: border-box;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px var(--color-primary-soft);
+            background: #fff;
+        }
+        .form-input::placeholder {
+            color: var(--color-text-light);
+        }
+
+        /* ===== 双列输入 ===== */
+        .form-row {
+            display: flex;
+            gap: 14px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* ===== 密码输入框 + 显示/隐藏 ===== */
+        .input-wrap {
+            position: relative;
+        }
+        .input-wrap .form-input {
+            padding-right: 48px;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--color-text-light);
+            font-size: 18px;
+            user-select: none;
+            transition: color var(--transition-fast);
+            line-height: 1;
+        }
+        .toggle-password:hover {
+            color: var(--color-primary);
+        }
+
+        /* ===== 密码强度指示器 ===== */
+        .strength-meter {
             display: flex;
             align-items: center;
             gap: 10px;
-            color: #999;
+            margin-top: 10px;
         }
-        .step.active {
-            color: #FF7A2E;
-        }
-        .step.completed {
-            color: #52C41A;
-        }
-        .step-number {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 2px solid currentColor;
+        .strength-bars {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        .step.completed .step-number {
-            background-color: #52C41A;
-            border-color: #52C41A;
-            color: white;
-        }
-        .step.active .step-number {
-            background-color: #FF7A2E;
-            border-color: #FF7A2E;
-            color: white;
-        }
-        .step-line {
+            gap: 4px;
             flex: 1;
-            height: 2px;
-            background-color: #e0e0e0;
-            max-width: 60px;
         }
-        .form-group {
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        .form-label {
-            width: 100px;
-            font-size: 15px;
-            color: #333;
-            text-align: right;
-            flex-shrink: 0;
-        }
-        .form-input, .form-select {
+        .strength-bar {
             flex: 1;
-            padding: 12px 16px;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: all 0.3s;
-            outline: none;
-            max-width: 320px;
+            height: 5px;
+            background: var(--color-border);
+            border-radius: var(--radius-full);
+            transition: all var(--transition-fast);
         }
-        .form-input:focus, .form-select:focus {
-            border-color: #FF7A2E;
-            box-shadow: 0 0 0 2px rgba(255, 122, 46, 0.1);
-        }
-        .verify-btn {
-            padding: 10px 20px;
-            background: white;
-            color: #FF7A2E;
-            border: 1px solid #FF7A2E;
-            border-radius: 8px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.3s;
+        .strength-bar.active.weak { background: var(--color-danger); }
+        .strength-bar.active.medium { background: var(--color-warning); }
+        .strength-bar.active.strong { background: var(--color-success); }
+        .strength-text {
+            font-size: 12px;
+            font-weight: 600;
             white-space: nowrap;
+            min-width: 32px;
         }
-        .verify-btn:hover {
-            background: #FF7A2E;
-            color: white;
+        .strength-text.weak { color: var(--color-danger); }
+        .strength-text.medium { color: var(--color-warning); }
+        .strength-text.strong { color: var(--color-success); }
+
+        /* ===== 下拉选择框 ===== */
+        .form-select {
+            width: 100%;
+            padding: 14px 44px 14px 16px;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            color: var(--color-text);
+            background: var(--color-surface);
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath fill='%236b7280' d='M7 9L0 0h14z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-sizing: border-box;
         }
-        .verify-btn.verified {
-            background: #52C41A;
-            border-color: #52C41A;
-            color: white;
+        .form-select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px var(--color-primary-soft);
+            background-color: #fff;
         }
-        .preview-section {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .preview-stack {
-            position: relative;
-            width: 400px;
-            height: 300px;
-        }
-        .preview-card {
-            position: absolute;
-            width: 360px;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 8px 40px rgba(0,0,0,0.12);
-            overflow: hidden;
-            transition: all 0.3s;
-        }
-        .preview-card:nth-child(1) {
-            top: 0;
-            left: 0;
-            z-index: 3;
-        }
-        .preview-card:nth-child(2) {
-            top: 20px;
-            left: 20px;
-            z-index: 2;
-            opacity: 0.7;
-            transform: scale(0.95);
-        }
-        .preview-card:nth-child(3) {
-            top: 40px;
-            left: 40px;
-            z-index: 1;
-            opacity: 0.5;
-            transform: scale(0.9);
-        }
-        .preview-header {
-            background: linear-gradient(135deg, #FF7A2E 0%, #FF9A5E 100%);
-            padding: 20px;
-            color: white;
-        }
-        .preview-title {
-            font-size: 18px;
-            font-weight: bold;
-        }
-        .preview-content {
-            padding: 20px;
-        }
-        .preview-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            font-size: 14px;
-        }
-        .preview-label {
-            color: #999;
-        }
-        .preview-value {
-            color: #333;
+
+        /* ===== 错误提示 ===== */
+        .form-error {
+            font-size: 13px;
+            color: var(--color-danger);
+            margin-top: 6px;
+            display: none;
             font-weight: 500;
         }
-        .footer {
-            padding: 30px 60px;
+        .form-hint {
+            font-size: 12px;
+            color: var(--color-text-light);
+            margin-top: 6px;
+        }
+
+        /* ===== 底部按钮区 ===== */
+        .form-actions {
             display: flex;
-            justify-content: center;
-            gap: 20px;
+            gap: 12px;
+            margin-top: 28px;
         }
-        .back-btn, .next-btn {
-            padding: 12px 40px;
-            border-radius: 24px;
+        .btn-prev {
+            padding: 16px 28px;
+            background: var(--color-surface);
+            color: var(--color-text-secondary);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
             font-size: 15px;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all var(--transition-fast);
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
-        .back-btn {
-            background: white;
-            color: #666;
-            border: 1px solid #ddd;
+        .btn-prev:hover {
+            border-color: var(--color-text-light);
+            color: var(--color-text);
+            background: var(--color-bg-alt);
         }
-        .back-btn:hover {
-            border-color: #999;
+        .btn-next {
+            flex: 1;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(255, 122, 46, 0.35);
         }
-        .next-btn {
-            background: white;
-            color: #FF7A2E;
-            border: 1px solid #FF7A2E;
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 122, 46, 0.45);
         }
-        .next-btn:hover {
-            background: #FF7A2E;
-            color: white;
+        .btn-next:active:not(:disabled) {
+            transform: translateY(0);
         }
-        @media (max-width: 900px) {
-            .preview-section {
+        .btn-next:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-next .arrow {
+            font-size: 18px;
+            transition: transform var(--transition-fast);
+        }
+        .btn-next:hover .arrow {
+            transform: translateX(4px);
+        }
+
+        /* ===== 底部链接 ===== */
+        .form-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-border-light);
+        }
+        .form-footer-text {
+            font-size: 14px;
+            color: var(--color-text-muted);
+        }
+        .form-footer-link {
+            color: var(--color-primary);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+        .form-footer-link:hover {
+            color: var(--color-primary-dark);
+            text-decoration: underline;
+        }
+
+        /* ===== 移动端响应式 ===== */
+        @media (max-width: 960px) {
+            .brand-side {
                 display: none;
             }
-            .main-content {
-                padding: 30px;
+            .form-side {
+                padding: 24px;
             }
+            .form-top-link {
+                top: 20px;
+                right: 24px;
+            }
+            .form-heading {
+                font-size: 26px;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding-top: 40px;
+            }
+            .form-heading {
+                font-size: 24px;
+            }
+            .steps-indicator {
+                margin-bottom: 28px;
+            }
+            .btn-prev {
+                padding: 16px 20px;
+            }
+        }
+
+        /* ===== 动画 ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .form-container {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        .brand-content {
+            animation: fadeInUp 0.8s ease-out;
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="logo-icon">👤</div>
-        <div class="logo-text">挚学账号注册</div>
-    </div>
-    <div class="main-content">
-        <div class="form-section">
-            <div class="step-indicator">
-                <div class="step completed">
-                    <div class="step-number">✓</div>
-                    <span>设置账号</span>
+    <div class="register-wrapper">
+        <!-- 左侧品牌展示区 -->
+        <div class="brand-side">
+            <div class="brand-content">
+                <div class="brand-logo">
+                    <div class="brand-logo-icon">📚</div>
+                    <div class="brand-logo-text">挚学</div>
                 </div>
-                <div class="step-line"></div>
-                <div class="step active">
-                    <div class="step-number">2</div>
-                    <span>身份信息</span>
-                </div>
-                <div class="step-line"></div>
-                <div class="step">
-                    <div class="step-number">3</div>
-                    <span>学习偏好</span>
-                </div>
-            </div>
-            <form id="step2Form">
-                <div class="form-group">
-                    <label class="form-label">学号：</label>
-                    <input type="text" class="form-input" id="studentId" placeholder="请输入">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">真实姓名：</label>
-                    <input type="text" class="form-input" id="realName" placeholder="请输入">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">身份验证：</label>
-                    <button type="button" class="verify-btn" id="verifyBtn" onclick="verifyIdentity()">点击进行学校统一认证系统验证</button>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">专业：</label>
-                    <select class="form-select" id="major">
-                        <option value="">请选择专业</option>
-                        <option value="cs">计算机科学与技术</option>
-                        <option value="se">软件工程</option>
-                        <option value="ai">人工智能</option>
-                        <option value="ds">数据科学</option>
-                        <option value="math">数学与应用数学</option>
-                        <option value="physics">物理学</option>
-                        <option value="chemistry">化学</option>
-                        <option value="biology">生物科学</option>
-                        <option value="ee">电子信息工程</option>
-                        <option value="me">机械工程</option>
-                        <option value="ce">土木工程</option>
-                        <option value="business">工商管理</option>
-                        <option value="finance">金融学</option>
-                        <option value="accounting">会计学</option>
-                        <option value="law">法学</option>
-                        <option value="english">英语</option>
-                        <option value="chinese">汉语言文学</option>
-                        <option value="design">设计学</option>
-                        <option value="other">其他</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">学院：</label>
-                    <select class="form-select" id="college">
-                        <option value="">请选择学院</option>
-                        <option value="computer">计算机学院</option>
-                        <option value="software">软件学院</option>
-                        <option value="math">数学学院</option>
-                        <option value="physics">物理学院</option>
-                        <option value="chemistry">化学学院</option>
-                        <option value="life">生命科学学院</option>
-                        <option value="electrical">电子信息学院</option>
-                        <option value="mechanical">机械工程学院</option>
-                        <option value="civil">土木工程学院</option>
-                        <option value="business">商学院</option>
-                        <option value="economics">经济学院</option>
-                        <option value="law">法学院</option>
-                        <option value="foreign">外国语学院</option>
-                        <option value="chinese">文学院</option>
-                        <option value="art">艺术学院</option>
-                        <option value="other">其他学院</option>
-                    </select>
-                </div>
-            </form>
-        </div>
-        <div class="preview-section">
-            <div class="preview-stack">
-                <div class="preview-card">
-                    <div class="preview-header">
-                        <div class="preview-title">个人信息预览</div>
+                
+                <h1 class="brand-title">完善你的<br>学习档案</h1>
+                <p class="brand-subtitle">填写你的基本信息，让我们更好地了解你，为你推荐最适合的学习伙伴。</p>
+                
+                <div class="brand-features">
+                    <div class="brand-feature">
+                        <div class="feature-icon">👤</div>
+                        <div class="feature-text">
+                            <h4>个性展示</h4>
+                            <p>打造专属个人主页，展示你的学习风采</p>
+                        </div>
                     </div>
-                    <div class="preview-content">
-                        <div class="preview-item">
-                            <span class="preview-label">学号</span>
-                            <span class="preview-value" id="previewStudentId">-</span>
+                    <div class="brand-feature">
+                        <div class="feature-icon">🎓</div>
+                        <div class="feature-text">
+                            <h4>智能匹配</h4>
+                            <p>同专业同年级，找到最懂你的学习伙伴</p>
                         </div>
-                        <div class="preview-item">
-                            <span class="preview-label">姓名</span>
-                            <span class="preview-value" id="previewRealName">-</span>
-                        </div>
-                        <div class="preview-item">
-                            <span class="preview-label">专业</span>
-                            <span class="preview-value" id="previewMajor">-</span>
-                        </div>
-                        <div class="preview-item">
-                            <span class="preview-label">学院</span>
-                            <span class="preview-value" id="previewCollege">-</span>
+                    </div>
+                    <div class="brand-feature">
+                        <div class="feature-icon">🛡️</div>
+                        <div class="feature-text">
+                            <h4>安全可靠</h4>
+                            <p>信息加密存储，隐私安全有保障</p>
                         </div>
                     </div>
                 </div>
-                <div class="preview-card"></div>
-                <div class="preview-card"></div>
+            </div>
+        </div>
+
+        <!-- 右侧表单区 -->
+        <div class="form-side">
+            <div class="form-top-link">
+                已有账号？<a href="/login/">立即登录</a>
+            </div>
+
+            <div class="form-container">
+                <!-- 步骤指示器 -->
+                <div class="steps-indicator">
+                    <div class="steps-label">注册账号 · 第 2 步 / 共 3 步</div>
+                    <div class="steps-bar">
+                        <div class="step-segment completed"></div>
+                        <div class="step-segment active"></div>
+                        <div class="step-segment"></div>
+                    </div>
+                    <div class="steps-numbers">
+                        <div class="step-num completed">
+                            <span class="step-num-circle">✓</span>
+                            手机验证
+                        </div>
+                        <div class="step-num active">
+                            <span class="step-num-circle">2</span>
+                            填写信息
+                        </div>
+                        <div class="step-num">
+                            <span class="step-num-circle">3</span>
+                            学习偏好
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 表单标题 -->
+                <div class="form-header">
+                    <h2 class="form-heading">填写基本信息</h2>
+                    <p class="form-desc">设置你的账号信息，这将用于登录和智能匹配</p>
+                </div>
+
+                <!-- 表单 -->
+                <form id="step2Form" autocomplete="off">{% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label">昵称<span class="required">*</span></label>
+                        <input type="text" class="form-input" id="nickname" placeholder="给自己起个好听的名字" maxlength="20">
+                        <div class="form-error" id="nicknameError"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">密码<span class="required">*</span></label>
+                            <div class="input-wrap">
+                                <input type="password" class="form-input" id="password" placeholder="至少6位字符">
+                                <span class="toggle-password" id="togglePwd" onclick="togglePassword()">👁️</span>
+                            </div>
+                            <div class="strength-meter" id="strengthMeter" style="display:none;">
+                                <div class="strength-bars">
+                                    <div class="strength-bar" id="bar1"></div>
+                                    <div class="strength-bar" id="bar2"></div>
+                                    <div class="strength-bar" id="bar3"></div>
+                                </div>
+                                <span class="strength-text" id="strengthText"></span>
+                            </div>
+                            <div class="form-error" id="passwordError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">确认密码<span class="required">*</span></label>
+                            <div class="input-wrap">
+                                <input type="password" class="form-input" id="confirmPassword" placeholder="再次输入密码">
+                                <span class="toggle-password" id="togglePwd2" onclick="toggleConfirmPassword()">👁️</span>
+                            </div>
+                            <div class="form-error" id="confirmPasswordError"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">专业<span class="required">*</span></label>
+                            <select class="form-select" id="major">
+                                <option value="">请选择专业</option>
+                                <option value="计算机科学与技术">计算机科学与技术</option>
+                                <option value="软件工程">软件工程</option>
+                                <option value="人工智能">人工智能</option>
+                                <option value="数据科学">数据科学</option>
+                                <option value="网络工程">网络工程</option>
+                                <option value="信息安全">信息安全</option>
+                                <option value="电子信息工程">电子信息工程</option>
+                                <option value="通信工程">通信工程</option>
+                                <option value="数学与应用数学">数学与应用数学</option>
+                                <option value="物理学">物理学</option>
+                                <option value="化学">化学</option>
+                                <option value="生物科学">生物科学</option>
+                                <option value="机械工程">机械工程</option>
+                                <option value="土木工程">土木工程</option>
+                                <option value="工商管理">工商管理</option>
+                                <option value="金融学">金融学</option>
+                                <option value="会计学">会计学</option>
+                                <option value="法学">法学</option>
+                                <option value="英语">英语</option>
+                                <option value="汉语言文学">汉语言文学</option>
+                                <option value="设计学">设计学</option>
+                                <option value="其他">其他</option>
+                            </select>
+                            <div class="form-error" id="majorError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">年级<span class="required">*</span></label>
+                            <select class="form-select" id="grade">
+                                <option value="">请选择年级</option>
+                                <option value="大一">大一</option>
+                                <option value="大二">大二</option>
+                                <option value="大三">大三</option>
+                                <option value="大四">大四</option>
+                                <option value="研一">研一</option>
+                                <option value="研二">研二</option>
+                                <option value="研三">研三</option>
+                            </select>
+                            <div class="form-error" id="gradeError"></div>
+                        </div>
+                    </div>
+
+                    <!-- 底部按钮 -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-prev" onclick="goBack()">
+                            <span>←</span>
+                            <span>上一步</span>
+                        </button>
+                        <button type="button" class="btn-next" id="nextBtn" onclick="nextStep()">
+                            <span>下一步</span>
+                            <span class="arrow">→</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 底部 -->
+                <div class="form-footer">
+                    <p class="form-footer-text">
+                        注册即表示同意 <a href="javascript:void(0)" class="form-footer-link" onclick="showAgreement()">《用户协议》</a> 和 <a href="javascript:void(0)" class="form-footer-link" onclick="showPrivacy()">《隐私政策》</a>
+                    </p>
+                </div>
             </div>
         </div>
     </div>
-    <div class="footer">
-        <button class="back-btn" onclick="goBack()">上一步</button>
-        <button class="next-btn" onclick="goToStep3()">下一步</button>
-    </div>
-    <script>
-        // 专业映射
-        const majorMap = {
-            'cs': '计算机科学与技术',
-            'se': '软件工程',
-            'ai': '人工智能',
-            'ds': '数据科学',
-            'math': '数学与应用数学',
-            'physics': '物理学',
-            'chemistry': '化学',
-            'biology': '生物科学',
-            'ee': '电子信息工程',
-            'me': '机械工程',
-            'ce': '土木工程',
-            'business': '工商管理',
-            'finance': '金融学',
-            'accounting': '会计学',
-            'law': '法学',
-            'english': '英语',
-            'chinese': '汉语言文学',
-            'design': '设计学',
-            'other': '其他'
-        };
-        // 学院映射
-        const collegeMap = {
-            'computer': '计算机学院',
-            'software': '软件学院',
-            'math': '数学学院',
-            'physics': '物理学院',
-            'chemistry': '化学学院',
-            'life': '生命科学学院',
-            'electrical': '电子信息学院',
-            'mechanical': '机械工程学院',
-            'civil': '土木工程学院',
-            'business': '商学院',
-            'economics': '经济学院',
-            'law': '法学院',
-            'foreign': '外国语学院',
-            'chinese': '文学院',
-            'art': '艺术学院',
-            'other': '其他学院'
-        };
-        // 实时更新预览
-        document.getElementById('studentId').addEventListener('input', function() {
-            document.getElementById('previewStudentId').textContent = this.value || '-';
-        });
-        document.getElementById('realName').addEventListener('input', function() {
-            document.getElementById('previewRealName').textContent = this.value || '-';
-        });
-        document.getElementById('major').addEventListener('change', function() {
-            document.getElementById('previewMajor').textContent = majorMap[this.value] || '-';
-        });
-        document.getElementById('college').addEventListener('change', function() {
-            document.getElementById('previewCollege').textContent = collegeMap[this.value] || '-';
-        });
-        // 身份验证
-        function verifyIdentity() {
-            const btn = document.getElementById('verifyBtn');
-            btn.textContent = '验证中...';
-            setTimeout(() => {
-                btn.textContent = '✓ 已认证';
-                btn.classList.add('verified');
-            }, 1500);
-        }
-        // 返回上一步
-        function goBack() {
-            window.location.href = '/register/step1/';
-        }
-        // 进入步骤3
-        function goToStep3() {
-            const studentId = document.getElementById('studentId').value.trim();
-            const realName = document.getElementById('realName').value.trim();
-            const major = document.getElementById('major').value;
-            const college = document.getElementById('college').value;
-            const isVerified = document.getElementById('verifyBtn').classList.contains('verified');
-            // 保存到sessionStorage
-            const step2Data = {
-                studentId: studentId,
-                realName: realName,
-                major: major,
-                majorText: majorMap[major] || '',
-                college: college,
-                collegeText: collegeMap[college] || '',
-                isVerified: isVerified
-            };
-            sessionStorage.setItem('register_step2', JSON.stringify(step2Data));
-            // 跳转到步骤3
-            window.location.href = '/register/step3/';
-        }
-        // 检查是否有已保存的数据
-        const savedData = sessionStorage.getItem('register_step2');
-        if (savedData) {
-            const data = JSON.parse(savedData);
-            document.getElementById('studentId').value = data.studentId || '';
-            document.getElementById('realName').value = data.realName || '';
-            document.getElementById('major').value = data.major || '';
-            document.getElementById('college').value = data.college || '';
-            // 更新预览
-            document.getElementById('previewStudentId').textContent = data.studentId || '-';
-            document.getElementById('previewRealName').textContent = data.realName || '-';
-            document.getElementById('previewMajor').textContent = data.majorText || '-';
-            document.getElementById('previewCollege').textContent = data.collegeText || '-';
-            if (data.isVerified) {
-                const btn = document.getElementById('verifyBtn');
-                btn.textContent = '✓ 已认证';
-                btn.classList.add('verified');
-            }
-        }
-    </script>
+
+    <script src="{% static 'js/auth.js' %}"></script>
+    <script src="{% static 'js/api.js' %}"></script>
+    <script src="{% static 'js/register_step2.js' %}"></script>
 </body>
 </html>

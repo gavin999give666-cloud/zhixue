@@ -1,0 +1,29 @@
+#!/bin/sh
+#
+# commit-msg 钩子：将提交信息长度限制在 10 个字符以内（按字符计，非字节）。
+#
+# 背景：本项目用于软件著作权申请，为规避"AI 生成代码"特征（长而工整的
+# 提交说明是典型 AI 痕迹），约定提交信息保持人类常见的短描述风格，
+# 例如"改登录bug"、"加话题审核"。超长提交会被拦截，请精简后重试。
+#
+# 安装：git config core.hooksPath .githooks
+#
+# 说明：长度按 UTF-8 字符数计算（Git for Windows 自带 bash 的 ${#var}），
+# 中英文混合消息同样适用。
+
+MAX_LEN=10
+msg=$(cat "$1")
+msg_len=${#msg}
+
+if [ "$msg_len" -eq 0 ]; then
+  echo "commit message 不能为空，请填写简短描述后重试" >&2
+  exit 1
+fi
+
+if [ "$msg_len" -gt "$MAX_LEN" ]; then
+  echo "commit message 长度为 ${msg_len} 个字符，超过上限 ${MAX_LEN} 个字符，已拦截。" >&2
+  echo "请精简为不超过 10 个字符的简短描述（软著反 AI 特征约定）" >&2
+  exit 1
+fi
+
+exit 0

@@ -1,19 +1,15 @@
-"""通知中心：查询、标记已读、一键清空。
+"""通知中心：查询、标记已读、批量清空。
 
 通知是项目里最"润物细无声"的模块，出问题不会崩，但用户就是会觉得"没动静"。
 """
 
-import json
-
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from ..models import Notification
 from .decorators import api_login_required
-from .helpers import json_ok, json_fail
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body
 
 
-@csrf_exempt
 @require_http_methods(["GET"])
 @api_login_required
 def fetch_notification_inbox(request):
@@ -51,18 +47,19 @@ def fetch_notification_inbox(request):
         weidu_shu = Notification.objects.filter(user_id=yonghu_id, is_read=False).count()
 
         return json_ok('获取通知成功', notifications=tongzhi_liebiao, unread_count=weidu_shu)
-    except Exception as e:
-        return json_fail(f'获取通知失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('获取通知失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def mark_notification_read(request):
     yonghu_id = request.session['user_id']
 
     try:
-        data = json.loads(request.body)
+        data = parse_json_body(request)
+        if data is None:
+            return json_fail('请求数据格式错误')
         tongzhi_id = data.get('notification_id')
 
         if tongzhi_id:
@@ -76,11 +73,10 @@ def mark_notification_read(request):
         return json_ok('操作成功')
     except Notification.DoesNotExist:
         return json_fail('通知不存在')
-    except Exception as e:
-        return json_fail(f'操作失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('操作失败，请稍后重试', exc=True)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def clear_notification_inbox(request):
@@ -89,5 +85,5 @@ def clear_notification_inbox(request):
     try:
         Notification.objects.filter(user_id=yonghu_id).delete()
         return json_ok('通知已清空')
-    except Exception as e:
-        return json_fail(f'清空通知失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('清空通知失败，请稍后重试', exc=True)

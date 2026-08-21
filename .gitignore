@@ -22,6 +22,9 @@ BuddyMatcher/myapp/config/
 BuddyMatcher/myapp/sql/
 
 # 软著申请材料不入库（公开仓库只推代码）
+软著修改/
+鉴别材料/
+原始数据/
 软著修改总体规划.md
 软著雷同问题诊断报告.md
 BuddyMatcher/软著申请指南.md

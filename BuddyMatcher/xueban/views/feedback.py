@@ -6,17 +6,15 @@
 
 import logging
 
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from ..models import Feedback
 from .decorators import api_login_required
-from .helpers import json_ok, json_fail, parse_json_body
+from .helpers import json_ok, json_fail, json_fail_safe, parse_json_body
 
 logger = logging.getLogger(__name__)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 @api_login_required
 def submit_feedback(request):
@@ -27,14 +25,19 @@ def submit_feedback(request):
 
         leixing = shuju.get('type', '')
         neirong = shuju.get('content', '')
-        pingfen = shuju.get('rating', 0)
+        pingfen = shuju.get('rating', 5) or 5
         lianxi = shuju.get('contact', '')
 
         if not neirong:
             return json_fail('反馈内容不能为空')
 
-        if not pingfen or pingfen < 1 or pingfen > 5:
-            return json_fail('请选择评价星级')
+        try:
+            pingfen = int(pingfen)
+        except (TypeError, ValueError):
+            pingfen = 5
+
+        if pingfen < 1 or pingfen > 5:
+            pingfen = 5
 
         Feedback.objects.create(
             user_id=request.session.get('user_id'),
@@ -45,5 +48,5 @@ def submit_feedback(request):
         )
         logger.info('收到反馈，类型=%s，评分=%s', leixing, pingfen)
         return json_ok('反馈提交成功，感谢你的建议')
-    except Exception as e:
-        return json_fail(f'提交反馈失败: {str(e)}')
+    except Exception:
+        return json_fail_safe('提交反馈失败，请稍后重试', exc=True)

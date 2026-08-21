@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: buddymatcher-dev
+    env_file: .env
+    environment:
+      - DJANGO_SETTINGS_MODULE=zhixue.settings.dev
+      - DJANGO_DEBUG=True
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - ./media:/app/media
+    command: python manage.py runserver 0.0.0.0:8000
+    restart: unless-stopped
